@@ -328,6 +328,12 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getCollaborateSeasonRatingTtl() !== null) {
             $json["collaborateSeasonRatingTtl"] = $this->request->getCollaborateSeasonRatingTtl();
         }
+        if ($this->request->getEnableCollaborateChat() !== null) {
+            $json["enableCollaborateChat"] = $this->request->getEnableCollaborateChat();
+        }
+        if ($this->request->getCollaborateChatNamespaceId() !== null) {
+            $json["collaborateChatNamespaceId"] = $this->request->getCollaborateChatNamespaceId();
+        }
         if ($this->request->getChangeRatingScript() !== null) {
             $json["changeRatingScript"] = $this->request->getChangeRatingScript()->toJson();
         }
@@ -559,6 +565,12 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getCollaborateSeasonRatingTtl() !== null) {
             $json["collaborateSeasonRatingTtl"] = $this->request->getCollaborateSeasonRatingTtl();
+        }
+        if ($this->request->getEnableCollaborateChat() !== null) {
+            $json["enableCollaborateChat"] = $this->request->getEnableCollaborateChat();
+        }
+        if ($this->request->getCollaborateChatNamespaceId() !== null) {
+            $json["collaborateChatNamespaceId"] = $this->request->getCollaborateChatNamespaceId();
         }
         if ($this->request->getChangeRatingScript() !== null) {
             $json["changeRatingScript"] = $this->request->getChangeRatingScript()->toJson();

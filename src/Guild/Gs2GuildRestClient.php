@@ -368,6 +368,12 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getDeleteGuildScript() !== null) {
             $json["deleteGuildScript"] = $this->request->getDeleteGuildScript()->toJson();
         }
+        if ($this->request->getEnableCollaborateChat() !== null) {
+            $json["enableCollaborateChat"] = $this->request->getEnableCollaborateChat();
+        }
+        if ($this->request->getCollaborateChatNamespaceId() !== null) {
+            $json["collaborateChatNamespaceId"] = $this->request->getCollaborateChatNamespaceId();
+        }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
         }
@@ -590,6 +596,12 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getDeleteGuildScript() !== null) {
             $json["deleteGuildScript"] = $this->request->getDeleteGuildScript()->toJson();
+        }
+        if ($this->request->getEnableCollaborateChat() !== null) {
+            $json["enableCollaborateChat"] = $this->request->getEnableCollaborateChat();
+        }
+        if ($this->request->getCollaborateChatNamespaceId() !== null) {
+            $json["collaborateChatNamespaceId"] = $this->request->getCollaborateChatNamespaceId();
         }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();

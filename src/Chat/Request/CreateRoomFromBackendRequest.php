@@ -18,6 +18,7 @@
 namespace Gs2\Chat\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\Chat\Model\VerifyAction;
 
 /**
  * Request for createRoomFromBackend: Create Room from Backend
@@ -37,6 +38,8 @@ class CreateRoomFromBackendRequest extends Gs2BasicRequest {
     private $password;
     /** @var array List of user IDs with access to the room */
     private $whiteListUserIds;
+    /** @var array Verify Actions on Access */
+    private $verifyActions;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -137,6 +140,22 @@ class CreateRoomFromBackendRequest extends Gs2BasicRequest {
 		$this->whiteListUserIds = $whiteListUserIds;
 		return $this;
 	}
+    /** @return array|null Verify Actions on Access */
+	public function getVerifyActions(): ?array {
+		return $this->verifyActions;
+	}
+    /** @param array|null $verifyActions Verify Actions on Access */
+	public function setVerifyActions(?array $verifyActions) {
+		$this->verifyActions = $verifyActions;
+	}
+    /**
+     * @param array|null $verifyActions Verify Actions on Access
+     * @return CreateRoomFromBackendRequest
+     */
+	public function withVerifyActions(?array $verifyActions): CreateRoomFromBackendRequest {
+		$this->verifyActions = $verifyActions;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -183,6 +202,12 @@ class CreateRoomFromBackendRequest extends Gs2BasicRequest {
                 },
                 $data['whiteListUserIds']
             ))
+            ->withVerifyActions(!array_key_exists('verifyActions', $data) || $data['verifyActions'] === null ? null : array_map(
+                function ($item) {
+                    return VerifyAction::fromJson($item);
+                },
+                $data['verifyActions']
+            ))
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -198,6 +223,12 @@ class CreateRoomFromBackendRequest extends Gs2BasicRequest {
                     return $item;
                 },
                 $this->getWhiteListUserIds()
+            ),
+            "verifyActions" => $this->getVerifyActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getVerifyActions()
             ),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );

@@ -51,6 +51,10 @@ class Room implements IModel {
 	 */
 	private $whiteListUserIds;
 	/**
+     * @var array Verify Actions on Access
+	 */
+	private $verifyActions;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -158,6 +162,22 @@ class Room implements IModel {
 		$this->whiteListUserIds = $whiteListUserIds;
 		return $this;
 	}
+    /** @return array|null Verify Actions on Access */
+	public function getVerifyActions(): ?array {
+		return $this->verifyActions;
+	}
+    /** @param array|null $verifyActions Verify Actions on Access */
+	public function setVerifyActions(?array $verifyActions) {
+		$this->verifyActions = $verifyActions;
+	}
+    /**
+     * @param array|null $verifyActions Verify Actions on Access
+     * @return Room
+     */
+	public function withVerifyActions(?array $verifyActions): Room {
+		$this->verifyActions = $verifyActions;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -223,6 +243,12 @@ class Room implements IModel {
                 },
                 $data['whiteListUserIds']
             ))
+            ->withVerifyActions(!array_key_exists('verifyActions', $data) || $data['verifyActions'] === null ? null : array_map(
+                function ($item) {
+                    return VerifyAction::fromJson($item);
+                },
+                $data['verifyActions']
+            ))
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -240,6 +266,12 @@ class Room implements IModel {
                     return $item;
                 },
                 $this->getWhiteListUserIds()
+            ),
+            "verifyActions" => $this->getVerifyActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getVerifyActions()
             ),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

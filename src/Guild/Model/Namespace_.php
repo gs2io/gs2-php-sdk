@@ -103,6 +103,14 @@ class Namespace_ implements IModel {
 	 */
 	private $deleteGuildScript;
 	/**
+     * @var string Enable Chat Collaboration
+	 */
+	private $enableCollaborateChat;
+	/**
+     * @var string Chat Namespace GRN
+	 */
+	private $collaborateChatNamespaceId;
+	/**
      * @var LogSetting Log Output Setting
 	 */
 	private $logSetting;
@@ -429,6 +437,38 @@ class Namespace_ implements IModel {
 		$this->deleteGuildScript = $deleteGuildScript;
 		return $this;
 	}
+    /** @return string|null Enable Chat Collaboration */
+	public function getEnableCollaborateChat(): ?string {
+		return $this->enableCollaborateChat;
+	}
+    /** @param string|null $enableCollaborateChat Enable Chat Collaboration */
+	public function setEnableCollaborateChat(?string $enableCollaborateChat) {
+		$this->enableCollaborateChat = $enableCollaborateChat;
+	}
+    /**
+     * @param string|null $enableCollaborateChat Enable Chat Collaboration
+     * @return Namespace_
+     */
+	public function withEnableCollaborateChat(?string $enableCollaborateChat): Namespace_ {
+		$this->enableCollaborateChat = $enableCollaborateChat;
+		return $this;
+	}
+    /** @return string|null Chat Namespace GRN */
+	public function getCollaborateChatNamespaceId(): ?string {
+		return $this->collaborateChatNamespaceId;
+	}
+    /** @param string|null $collaborateChatNamespaceId Chat Namespace GRN */
+	public function setCollaborateChatNamespaceId(?string $collaborateChatNamespaceId) {
+		$this->collaborateChatNamespaceId = $collaborateChatNamespaceId;
+	}
+    /**
+     * @param string|null $collaborateChatNamespaceId Chat Namespace GRN
+     * @return Namespace_
+     */
+	public function withCollaborateChatNamespaceId(?string $collaborateChatNamespaceId): Namespace_ {
+		$this->collaborateChatNamespaceId = $collaborateChatNamespaceId;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -518,6 +558,8 @@ class Namespace_ implements IModel {
             ->withLeaveGuildScript(array_key_exists('leaveGuildScript', $data) && $data['leaveGuildScript'] !== null ? ScriptSetting::fromJson($data['leaveGuildScript']) : null)
             ->withChangeRoleScript(array_key_exists('changeRoleScript', $data) && $data['changeRoleScript'] !== null ? ScriptSetting::fromJson($data['changeRoleScript']) : null)
             ->withDeleteGuildScript(array_key_exists('deleteGuildScript', $data) && $data['deleteGuildScript'] !== null ? ScriptSetting::fromJson($data['deleteGuildScript']) : null)
+            ->withEnableCollaborateChat(array_key_exists('enableCollaborateChat', $data) && $data['enableCollaborateChat'] !== null ? $data['enableCollaborateChat'] : null)
+            ->withCollaborateChatNamespaceId(array_key_exists('collaborateChatNamespaceId', $data) && $data['collaborateChatNamespaceId'] !== null ? $data['collaborateChatNamespaceId'] : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -545,6 +587,8 @@ class Namespace_ implements IModel {
             "leaveGuildScript" => $this->getLeaveGuildScript() !== null ? $this->getLeaveGuildScript()->toJson() : null,
             "changeRoleScript" => $this->getChangeRoleScript() !== null ? $this->getChangeRoleScript()->toJson() : null,
             "deleteGuildScript" => $this->getDeleteGuildScript() !== null ? $this->getDeleteGuildScript()->toJson() : null,
+            "enableCollaborateChat" => $this->getEnableCollaborateChat(),
+            "collaborateChatNamespaceId" => $this->getCollaborateChatNamespaceId(),
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

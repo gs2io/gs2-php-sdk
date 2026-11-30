@@ -1227,6 +1227,14 @@ class CreateRoomFromBackendTask extends Gs2RestSessionTask {
             }
             $json["whiteListUserIds"] = $array;
         }
+        if ($this->request->getVerifyActions() !== null) {
+            $array = [];
+            foreach ($this->request->getVerifyActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["verifyActions"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -1439,6 +1447,14 @@ class UpdateRoomFromBackendTask extends Gs2RestSessionTask {
         }
         if ($this->request->getUserId() !== null) {
             $json["userId"] = $this->request->getUserId();
+        }
+        if ($this->request->getVerifyActions() !== null) {
+            $array = [];
+            foreach ($this->request->getVerifyActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["verifyActions"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

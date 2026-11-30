@@ -63,6 +63,10 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $collaborateSeasonRatingNamespaceId;
     /** @var int Season Rating Result TTL (seconds) */
     private $collaborateSeasonRatingTtl;
+    /** @var string Enable Chat Collaboration */
+    private $enableCollaborateChat;
+    /** @var string Chat Namespace GRN */
+    private $collaborateChatNamespaceId;
     /** @var ScriptSetting Script setting to be executed when the rating value changes */
     private $changeRatingScript;
     /** @var NotificationSetting Join Notification */
@@ -338,6 +342,38 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->collaborateSeasonRatingTtl = $collaborateSeasonRatingTtl;
 		return $this;
 	}
+    /** @return string|null Enable Chat Collaboration */
+	public function getEnableCollaborateChat(): ?string {
+		return $this->enableCollaborateChat;
+	}
+    /** @param string|null $enableCollaborateChat Enable Chat Collaboration */
+	public function setEnableCollaborateChat(?string $enableCollaborateChat) {
+		$this->enableCollaborateChat = $enableCollaborateChat;
+	}
+    /**
+     * @param string|null $enableCollaborateChat Enable Chat Collaboration
+     * @return UpdateNamespaceRequest
+     */
+	public function withEnableCollaborateChat(?string $enableCollaborateChat): UpdateNamespaceRequest {
+		$this->enableCollaborateChat = $enableCollaborateChat;
+		return $this;
+	}
+    /** @return string|null Chat Namespace GRN */
+	public function getCollaborateChatNamespaceId(): ?string {
+		return $this->collaborateChatNamespaceId;
+	}
+    /** @param string|null $collaborateChatNamespaceId Chat Namespace GRN */
+	public function setCollaborateChatNamespaceId(?string $collaborateChatNamespaceId) {
+		$this->collaborateChatNamespaceId = $collaborateChatNamespaceId;
+	}
+    /**
+     * @param string|null $collaborateChatNamespaceId Chat Namespace GRN
+     * @return UpdateNamespaceRequest
+     */
+	public function withCollaborateChatNamespaceId(?string $collaborateChatNamespaceId): UpdateNamespaceRequest {
+		$this->collaborateChatNamespaceId = $collaborateChatNamespaceId;
+		return $this;
+	}
     /** @return ScriptSetting|null Script setting to be executed when the rating value changes */
 	public function getChangeRatingScript(): ?ScriptSetting {
 		return $this->changeRatingScript;
@@ -456,6 +492,8 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
             ->withEnableCollaborateSeasonRating(array_key_exists('enableCollaborateSeasonRating', $data) && $data['enableCollaborateSeasonRating'] !== null ? $data['enableCollaborateSeasonRating'] : null)
             ->withCollaborateSeasonRatingNamespaceId(array_key_exists('collaborateSeasonRatingNamespaceId', $data) && $data['collaborateSeasonRatingNamespaceId'] !== null ? $data['collaborateSeasonRatingNamespaceId'] : null)
             ->withCollaborateSeasonRatingTtl(array_key_exists('collaborateSeasonRatingTtl', $data) && $data['collaborateSeasonRatingTtl'] !== null ? $data['collaborateSeasonRatingTtl'] : null)
+            ->withEnableCollaborateChat(array_key_exists('enableCollaborateChat', $data) && $data['enableCollaborateChat'] !== null ? $data['enableCollaborateChat'] : null)
+            ->withCollaborateChatNamespaceId(array_key_exists('collaborateChatNamespaceId', $data) && $data['collaborateChatNamespaceId'] !== null ? $data['collaborateChatNamespaceId'] : null)
             ->withChangeRatingScript(array_key_exists('changeRatingScript', $data) && $data['changeRatingScript'] !== null ? ScriptSetting::fromJson($data['changeRatingScript']) : null)
             ->withJoinNotification(array_key_exists('joinNotification', $data) && $data['joinNotification'] !== null ? NotificationSetting::fromJson($data['joinNotification']) : null)
             ->withLeaveNotification(array_key_exists('leaveNotification', $data) && $data['leaveNotification'] !== null ? NotificationSetting::fromJson($data['leaveNotification']) : null)
@@ -482,6 +520,8 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
             "enableCollaborateSeasonRating" => $this->getEnableCollaborateSeasonRating(),
             "collaborateSeasonRatingNamespaceId" => $this->getCollaborateSeasonRatingNamespaceId(),
             "collaborateSeasonRatingTtl" => $this->getCollaborateSeasonRatingTtl(),
+            "enableCollaborateChat" => $this->getEnableCollaborateChat(),
+            "collaborateChatNamespaceId" => $this->getCollaborateChatNamespaceId(),
             "changeRatingScript" => $this->getChangeRatingScript() !== null ? $this->getChangeRatingScript()->toJson() : null,
             "joinNotification" => $this->getJoinNotification() !== null ? $this->getJoinNotification()->toJson() : null,
             "leaveNotification" => $this->getLeaveNotification() !== null ? $this->getLeaveNotification()->toJson() : null,

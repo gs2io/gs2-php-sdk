@@ -151,6 +151,8 @@ use Gs2\Formation\Request\SetFormByUserIdRequest;
 use Gs2\Formation\Result\SetFormByUserIdResult;
 use Gs2\Formation\Request\SetFormWithSignatureRequest;
 use Gs2\Formation\Result\SetFormWithSignatureResult;
+use Gs2\Formation\Request\SetFormWithVerifyRequest;
+use Gs2\Formation\Result\SetFormWithVerifyResult;
 use Gs2\Formation\Request\AcquireActionsToFormPropertiesRequest;
 use Gs2\Formation\Result\AcquireActionsToFormPropertiesResult;
 use Gs2\Formation\Request\DeleteFormRequest;
@@ -185,6 +187,8 @@ use Gs2\Formation\Request\SetPropertyFormByUserIdRequest;
 use Gs2\Formation\Result\SetPropertyFormByUserIdResult;
 use Gs2\Formation\Request\SetPropertyFormWithSignatureRequest;
 use Gs2\Formation\Result\SetPropertyFormWithSignatureResult;
+use Gs2\Formation\Request\SetPropertyFormWithVerifyRequest;
+use Gs2\Formation\Result\SetPropertyFormWithVerifyResult;
 use Gs2\Formation\Request\AcquireActionsToPropertyFormPropertiesRequest;
 use Gs2\Formation\Result\AcquireActionsToPropertyFormPropertiesResult;
 use Gs2\Formation\Request\DeletePropertyFormRequest;
@@ -4067,6 +4071,77 @@ class SetFormWithSignatureTask extends Gs2RestSessionTask {
     }
 }
 
+class SetFormWithVerifyTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetFormWithVerifyRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetFormWithVerifyTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetFormWithVerifyRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetFormWithVerifyRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetFormWithVerifyResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "formation", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/mold/{moldModelName}/form/{index}/verify";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{moldModelName}", $this->request->getMoldModelName() === null|| strlen($this->request->getMoldModelName()) == 0 ? "null" : $this->request->getMoldModelName(), $url);
+        $url = str_replace("{index}", $this->request->getIndex() === null ? "null" : $this->request->getIndex(), $url);
+
+        $json = [];
+        if ($this->request->getSlots() !== null) {
+            $array = [];
+            foreach ($this->request->getSlots() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["slots"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class AcquireActionsToFormPropertiesTask extends Gs2RestSessionTask {
 
     /**
@@ -5185,6 +5260,77 @@ class SetPropertyFormWithSignatureTask extends Gs2RestSessionTask {
         }
         if ($this->request->getKeyId() !== null) {
             $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SetPropertyFormWithVerifyTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetPropertyFormWithVerifyRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetPropertyFormWithVerifyTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetPropertyFormWithVerifyRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetPropertyFormWithVerifyRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetPropertyFormWithVerifyResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "formation", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/property/{propertyFormModelName}/form/{propertyId}/verify";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{propertyFormModelName}", $this->request->getPropertyFormModelName() === null|| strlen($this->request->getPropertyFormModelName()) == 0 ? "null" : $this->request->getPropertyFormModelName(), $url);
+        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
+
+        $json = [];
+        if ($this->request->getSlots() !== null) {
+            $array = [];
+            foreach ($this->request->getSlots() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["slots"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -7501,6 +7647,39 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Update forms after verifying possession
+     *
+     * @param SetFormWithVerifyRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/formation/sdk/#setformwithverify
+     */
+    public function setFormWithVerifyAsync(
+            SetFormWithVerifyRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetFormWithVerifyTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Update forms after verifying possession
+     *
+     * @param SetFormWithVerifyRequest $request
+     * @return SetFormWithVerifyResult
+     * @see https://docs.gs2.io/api_reference/formation/sdk/#setformwithverify
+     */
+    public function setFormWithVerify (
+            SetFormWithVerifyRequest $request
+    ): SetFormWithVerifyResult {
+        return $this->setFormWithVerifyAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Apply acquire action to Form Properties by User ID
      *
      * @param AcquireActionsToFormPropertiesRequest $request
@@ -8057,6 +8236,39 @@ class Gs2FormationRestClient extends AbstractGs2Client {
             SetPropertyFormWithSignatureRequest $request
     ): SetPropertyFormWithSignatureResult {
         return $this->setPropertyFormWithSignatureAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Update Property Form after verifying possession
+     *
+     * @param SetPropertyFormWithVerifyRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/formation/sdk/#setpropertyformwithverify
+     */
+    public function setPropertyFormWithVerifyAsync(
+            SetPropertyFormWithVerifyRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetPropertyFormWithVerifyTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Update Property Form after verifying possession
+     *
+     * @param SetPropertyFormWithVerifyRequest $request
+     * @return SetPropertyFormWithVerifyResult
+     * @see https://docs.gs2.io/api_reference/formation/sdk/#setpropertyformwithverify
+     */
+    public function setPropertyFormWithVerify (
+            SetPropertyFormWithVerifyRequest $request
+    ): SetPropertyFormWithVerifyResult {
+        return $this->setPropertyFormWithVerifyAsync(
             $request
         )->wait();
     }

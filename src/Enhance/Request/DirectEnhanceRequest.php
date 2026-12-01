@@ -33,7 +33,7 @@ class DirectEnhanceRequest extends Gs2BasicRequest {
     private $rateName;
     /** @var string User ID */
     private $accessToken;
-    /** @var string GRN of the Item Set to be enhanced */
+    /** @var string GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
     private $targetItemSetId;
     /** @var array List of Material */
     private $materials;
@@ -89,16 +89,16 @@ class DirectEnhanceRequest extends Gs2BasicRequest {
 		$this->accessToken = $accessToken;
 		return $this;
 	}
-    /** @return string|null GRN of the Item Set to be enhanced */
+    /** @return string|null GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
 	public function getTargetItemSetId(): ?string {
 		return $this->targetItemSetId;
 	}
-    /** @param string|null $targetItemSetId GRN of the Item Set to be enhanced */
+    /** @param string|null $targetItemSetId GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
 	public function setTargetItemSetId(?string $targetItemSetId) {
 		$this->targetItemSetId = $targetItemSetId;
 	}
     /**
-     * @param string|null $targetItemSetId GRN of the Item Set to be enhanced
+     * @param string|null $targetItemSetId GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory
      * @return DirectEnhanceRequest
      */
 	public function withTargetItemSetId(?string $targetItemSetId): DirectEnhanceRequest {

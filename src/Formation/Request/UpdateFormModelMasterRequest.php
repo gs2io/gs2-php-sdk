@@ -36,6 +36,10 @@ class UpdateFormModelMasterRequest extends Gs2BasicRequest {
     private $metadata;
     /** @var array List of Slot Model */
     private $slots;
+    /** @var string Prohibit Duplicate Property IDs Between Slots */
+    private $enableUniquePropertyId;
+    /** @var string Regular Expression to Extract the Part Used for the Duplicate Check */
+    private $uniquePropertyIdRegex;
     /** @return string|null Namespace name */
 	public function getNamespaceName(): ?string {
 		return $this->namespaceName;
@@ -116,6 +120,38 @@ class UpdateFormModelMasterRequest extends Gs2BasicRequest {
 		$this->slots = $slots;
 		return $this;
 	}
+    /** @return string|null Prohibit Duplicate Property IDs Between Slots */
+	public function getEnableUniquePropertyId(): ?string {
+		return $this->enableUniquePropertyId;
+	}
+    /** @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots */
+	public function setEnableUniquePropertyId(?string $enableUniquePropertyId) {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+	}
+    /**
+     * @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots
+     * @return UpdateFormModelMasterRequest
+     */
+	public function withEnableUniquePropertyId(?string $enableUniquePropertyId): UpdateFormModelMasterRequest {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+		return $this;
+	}
+    /** @return string|null Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function getUniquePropertyIdRegex(): ?string {
+		return $this->uniquePropertyIdRegex;
+	}
+    /** @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function setUniquePropertyIdRegex(?string $uniquePropertyIdRegex) {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+	}
+    /**
+     * @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check
+     * @return UpdateFormModelMasterRequest
+     */
+	public function withUniquePropertyIdRegex(?string $uniquePropertyIdRegex): UpdateFormModelMasterRequest {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?UpdateFormModelMasterRequest {
         if ($data === null) {
@@ -131,7 +167,9 @@ class UpdateFormModelMasterRequest extends Gs2BasicRequest {
                     return SlotModel::fromJson($item);
                 },
                 $data['slots']
-            ));
+            ))
+            ->withEnableUniquePropertyId(array_key_exists('enableUniquePropertyId', $data) && $data['enableUniquePropertyId'] !== null ? $data['enableUniquePropertyId'] : null)
+            ->withUniquePropertyIdRegex(array_key_exists('uniquePropertyIdRegex', $data) && $data['uniquePropertyIdRegex'] !== null ? $data['uniquePropertyIdRegex'] : null);
     }
 
     public function toJson(): array {
@@ -146,6 +184,8 @@ class UpdateFormModelMasterRequest extends Gs2BasicRequest {
                 },
                 $this->getSlots()
             ),
+            "enableUniquePropertyId" => $this->getEnableUniquePropertyId(),
+            "uniquePropertyIdRegex" => $this->getUniquePropertyIdRegex(),
         );
     }
 }

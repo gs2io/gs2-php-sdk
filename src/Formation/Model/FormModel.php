@@ -42,6 +42,14 @@ class FormModel implements IModel {
      * @var array List of Slot Model
 	 */
 	private $slots;
+	/**
+     * @var string Prohibit Duplicate Property IDs Between Slots
+	 */
+	private $enableUniquePropertyId;
+	/**
+     * @var string Regular Expression to Extract the Part Used for the Duplicate Check
+	 */
+	private $uniquePropertyIdRegex;
     /** @return string|null Form Model GRN */
 	public function getFormModelId(): ?string {
 		return $this->formModelId;
@@ -106,6 +114,38 @@ class FormModel implements IModel {
 		$this->slots = $slots;
 		return $this;
 	}
+    /** @return string|null Prohibit Duplicate Property IDs Between Slots */
+	public function getEnableUniquePropertyId(): ?string {
+		return $this->enableUniquePropertyId;
+	}
+    /** @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots */
+	public function setEnableUniquePropertyId(?string $enableUniquePropertyId) {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+	}
+    /**
+     * @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots
+     * @return FormModel
+     */
+	public function withEnableUniquePropertyId(?string $enableUniquePropertyId): FormModel {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+		return $this;
+	}
+    /** @return string|null Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function getUniquePropertyIdRegex(): ?string {
+		return $this->uniquePropertyIdRegex;
+	}
+    /** @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function setUniquePropertyIdRegex(?string $uniquePropertyIdRegex) {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+	}
+    /**
+     * @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check
+     * @return FormModel
+     */
+	public function withUniquePropertyIdRegex(?string $uniquePropertyIdRegex): FormModel {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?FormModel {
         if ($data === null) {
@@ -120,7 +160,9 @@ class FormModel implements IModel {
                     return SlotModel::fromJson($item);
                 },
                 $data['slots']
-            ));
+            ))
+            ->withEnableUniquePropertyId(array_key_exists('enableUniquePropertyId', $data) && $data['enableUniquePropertyId'] !== null ? $data['enableUniquePropertyId'] : null)
+            ->withUniquePropertyIdRegex(array_key_exists('uniquePropertyIdRegex', $data) && $data['uniquePropertyIdRegex'] !== null ? $data['uniquePropertyIdRegex'] : null);
     }
 
     public function toJson(): array {
@@ -134,6 +176,8 @@ class FormModel implements IModel {
                 },
                 $this->getSlots()
             ),
+            "enableUniquePropertyId" => $this->getEnableUniquePropertyId(),
+            "uniquePropertyIdRegex" => $this->getUniquePropertyIdRegex(),
         );
     }
 }

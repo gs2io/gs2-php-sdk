@@ -47,6 +47,14 @@ class PropertyFormModelMaster implements IModel {
 	 */
 	private $slots;
 	/**
+     * @var string Prohibit Duplicate Property IDs Between Slots
+	 */
+	private $enableUniquePropertyId;
+	/**
+     * @var string Regular Expression to Extract the Part Used for the Duplicate Check
+	 */
+	private $uniquePropertyIdRegex;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -138,6 +146,38 @@ class PropertyFormModelMaster implements IModel {
 		$this->slots = $slots;
 		return $this;
 	}
+    /** @return string|null Prohibit Duplicate Property IDs Between Slots */
+	public function getEnableUniquePropertyId(): ?string {
+		return $this->enableUniquePropertyId;
+	}
+    /** @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots */
+	public function setEnableUniquePropertyId(?string $enableUniquePropertyId) {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+	}
+    /**
+     * @param string|null $enableUniquePropertyId Prohibit Duplicate Property IDs Between Slots
+     * @return PropertyFormModelMaster
+     */
+	public function withEnableUniquePropertyId(?string $enableUniquePropertyId): PropertyFormModelMaster {
+		$this->enableUniquePropertyId = $enableUniquePropertyId;
+		return $this;
+	}
+    /** @return string|null Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function getUniquePropertyIdRegex(): ?string {
+		return $this->uniquePropertyIdRegex;
+	}
+    /** @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check */
+	public function setUniquePropertyIdRegex(?string $uniquePropertyIdRegex) {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+	}
+    /**
+     * @param string|null $uniquePropertyIdRegex Regular Expression to Extract the Part Used for the Duplicate Check
+     * @return PropertyFormModelMaster
+     */
+	public function withUniquePropertyIdRegex(?string $uniquePropertyIdRegex): PropertyFormModelMaster {
+		$this->uniquePropertyIdRegex = $uniquePropertyIdRegex;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -202,6 +242,8 @@ class PropertyFormModelMaster implements IModel {
                 },
                 $data['slots']
             ))
+            ->withEnableUniquePropertyId(array_key_exists('enableUniquePropertyId', $data) && $data['enableUniquePropertyId'] !== null ? $data['enableUniquePropertyId'] : null)
+            ->withUniquePropertyIdRegex(array_key_exists('uniquePropertyIdRegex', $data) && $data['uniquePropertyIdRegex'] !== null ? $data['uniquePropertyIdRegex'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -219,6 +261,8 @@ class PropertyFormModelMaster implements IModel {
                 },
                 $this->getSlots()
             ),
+            "enableUniquePropertyId" => $this->getEnableUniquePropertyId(),
+            "uniquePropertyIdRegex" => $this->getUniquePropertyIdRegex(),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),
             "revision" => $this->getRevision(),

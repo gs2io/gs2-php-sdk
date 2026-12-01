@@ -1234,6 +1234,12 @@ class CreateFormModelMasterTask extends Gs2RestSessionTask {
             }
             $json["slots"] = $array;
         }
+        if ($this->request->getEnableUniquePropertyId() !== null) {
+            $json["enableUniquePropertyId"] = $this->request->getEnableUniquePropertyId();
+        }
+        if ($this->request->getUniquePropertyIdRegex() !== null) {
+            $json["uniquePropertyIdRegex"] = $this->request->getUniquePropertyIdRegex();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -1361,6 +1367,12 @@ class UpdateFormModelMasterTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["slots"] = $array;
+        }
+        if ($this->request->getEnableUniquePropertyId() !== null) {
+            $json["enableUniquePropertyId"] = $this->request->getEnableUniquePropertyId();
+        }
+        if ($this->request->getUniquePropertyIdRegex() !== null) {
+            $json["uniquePropertyIdRegex"] = $this->request->getUniquePropertyIdRegex();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -2114,6 +2126,12 @@ class CreatePropertyFormModelMasterTask extends Gs2RestSessionTask {
             }
             $json["slots"] = $array;
         }
+        if ($this->request->getEnableUniquePropertyId() !== null) {
+            $json["enableUniquePropertyId"] = $this->request->getEnableUniquePropertyId();
+        }
+        if ($this->request->getUniquePropertyIdRegex() !== null) {
+            $json["uniquePropertyIdRegex"] = $this->request->getUniquePropertyIdRegex();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2241,6 +2259,12 @@ class UpdatePropertyFormModelMasterTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["slots"] = $array;
+        }
+        if ($this->request->getEnableUniquePropertyId() !== null) {
+            $json["enableUniquePropertyId"] = $this->request->getEnableUniquePropertyId();
+        }
+        if ($this->request->getUniquePropertyIdRegex() !== null) {
+            $json["uniquePropertyIdRegex"] = $this->request->getUniquePropertyIdRegex();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

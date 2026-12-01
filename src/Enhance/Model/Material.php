@@ -27,23 +27,23 @@ use Gs2\Core\Model\IModel;
  */
 class Material implements IModel {
 	/**
-     * @var string GRN of Item Set that will be used as materials for enhancement
+     * @var string GRN of the item consumed as enhancement material: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory
 	 */
 	private $materialItemSetId;
 	/**
      * @var int Number of consumption
 	 */
 	private $count;
-    /** @return string|null GRN of Item Set that will be used as materials for enhancement */
+    /** @return string|null GRN of the item consumed as enhancement material: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
 	public function getMaterialItemSetId(): ?string {
 		return $this->materialItemSetId;
 	}
-    /** @param string|null $materialItemSetId GRN of Item Set that will be used as materials for enhancement */
+    /** @param string|null $materialItemSetId GRN of the item consumed as enhancement material: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
 	public function setMaterialItemSetId(?string $materialItemSetId) {
 		$this->materialItemSetId = $materialItemSetId;
 	}
     /**
-     * @param string|null $materialItemSetId GRN of Item Set that will be used as materials for enhancement
+     * @param string|null $materialItemSetId GRN of the item consumed as enhancement material: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory
      * @return Material
      */
 	public function withMaterialItemSetId(?string $materialItemSetId): Material {

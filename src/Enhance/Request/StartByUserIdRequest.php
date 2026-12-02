@@ -31,7 +31,7 @@ class StartByUserIdRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string Enhancement Rate Model name */
     private $rateName;
-    /** @var string GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
+    /** @var string GRN of the item to be enhanced */
     private $targetItemSetId;
     /** @var array List of materials */
     private $materials;
@@ -77,16 +77,16 @@ class StartByUserIdRequest extends Gs2BasicRequest {
 		$this->rateName = $rateName;
 		return $this;
 	}
-    /** @return string|null GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
+    /** @return string|null GRN of the item to be enhanced */
 	public function getTargetItemSetId(): ?string {
 		return $this->targetItemSetId;
 	}
-    /** @param string|null $targetItemSetId GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory */
+    /** @param string|null $targetItemSetId GRN of the item to be enhanced */
 	public function setTargetItemSetId(?string $targetItemSetId) {
 		$this->targetItemSetId = $targetItemSetId;
 	}
     /**
-     * @param string|null $targetItemSetId GRN of the item to be enhanced: the item set GRN for a standard inventory, or the simple item GRN for a simple inventory
+     * @param string|null $targetItemSetId GRN of the item to be enhanced
      * @return StartByUserIdRequest
      */
 	public function withTargetItemSetId(?string $targetItemSetId): StartByUserIdRequest {

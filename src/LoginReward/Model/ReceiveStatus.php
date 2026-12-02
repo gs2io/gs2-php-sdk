@@ -47,6 +47,14 @@ class ReceiveStatus implements IModel {
 	 */
 	private $lastReceivedAt;
 	/**
+     * @var bool Receivable
+	 */
+	private $receivable;
+	/**
+     * @var int Next Receivable At
+	 */
+	private $nextReceivableAt;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -138,6 +146,38 @@ class ReceiveStatus implements IModel {
 		$this->lastReceivedAt = $lastReceivedAt;
 		return $this;
 	}
+    /** @return bool|null Receivable */
+	public function getReceivable(): ?bool {
+		return $this->receivable;
+	}
+    /** @param bool|null $receivable Receivable */
+	public function setReceivable(?bool $receivable) {
+		$this->receivable = $receivable;
+	}
+    /**
+     * @param bool|null $receivable Receivable
+     * @return ReceiveStatus
+     */
+	public function withReceivable(?bool $receivable): ReceiveStatus {
+		$this->receivable = $receivable;
+		return $this;
+	}
+    /** @return int|null Next Receivable At */
+	public function getNextReceivableAt(): ?int {
+		return $this->nextReceivableAt;
+	}
+    /** @param int|null $nextReceivableAt Next Receivable At */
+	public function setNextReceivableAt(?int $nextReceivableAt) {
+		$this->nextReceivableAt = $nextReceivableAt;
+	}
+    /**
+     * @param int|null $nextReceivableAt Next Receivable At
+     * @return ReceiveStatus
+     */
+	public function withNextReceivableAt(?int $nextReceivableAt): ReceiveStatus {
+		$this->nextReceivableAt = $nextReceivableAt;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -202,6 +242,8 @@ class ReceiveStatus implements IModel {
                 $data['receivedSteps']
             ))
             ->withLastReceivedAt(array_key_exists('lastReceivedAt', $data) && $data['lastReceivedAt'] !== null ? $data['lastReceivedAt'] : null)
+            ->withReceivable(array_key_exists('receivable', $data) ? $data['receivable'] : null)
+            ->withNextReceivableAt(array_key_exists('nextReceivableAt', $data) && $data['nextReceivableAt'] !== null ? $data['nextReceivableAt'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -219,6 +261,8 @@ class ReceiveStatus implements IModel {
                 $this->getReceivedSteps()
             ),
             "lastReceivedAt" => $this->getLastReceivedAt(),
+            "receivable" => $this->getReceivable(),
+            "nextReceivableAt" => $this->getNextReceivableAt(),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),
             "revision" => $this->getRevision(),

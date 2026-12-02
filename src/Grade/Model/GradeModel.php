@@ -47,6 +47,10 @@ class GradeModel implements IModel {
 	 */
 	private $experienceModelId;
 	/**
+     * @var string Suffix appended to the property ID of the GS2-Experience status whose rank cap is set
+	 */
+	private $acquireExperienceSuffix;
+	/**
      * @var array List of Grade Entry Models
 	 */
 	private $gradeEntries;
@@ -134,6 +138,22 @@ class GradeModel implements IModel {
 		$this->experienceModelId = $experienceModelId;
 		return $this;
 	}
+    /** @return string|null Suffix appended to the property ID of the GS2-Experience status whose rank cap is set */
+	public function getAcquireExperienceSuffix(): ?string {
+		return $this->acquireExperienceSuffix;
+	}
+    /** @param string|null $acquireExperienceSuffix Suffix appended to the property ID of the GS2-Experience status whose rank cap is set */
+	public function setAcquireExperienceSuffix(?string $acquireExperienceSuffix) {
+		$this->acquireExperienceSuffix = $acquireExperienceSuffix;
+	}
+    /**
+     * @param string|null $acquireExperienceSuffix Suffix appended to the property ID of the GS2-Experience status whose rank cap is set
+     * @return GradeModel
+     */
+	public function withAcquireExperienceSuffix(?string $acquireExperienceSuffix): GradeModel {
+		$this->acquireExperienceSuffix = $acquireExperienceSuffix;
+		return $this;
+	}
     /** @return array|null List of Grade Entry Models */
 	public function getGradeEntries(): ?array {
 		return $this->gradeEntries;
@@ -182,6 +202,7 @@ class GradeModel implements IModel {
                 $data['defaultGrades']
             ))
             ->withExperienceModelId(array_key_exists('experienceModelId', $data) && $data['experienceModelId'] !== null ? $data['experienceModelId'] : null)
+            ->withAcquireExperienceSuffix(array_key_exists('acquireExperienceSuffix', $data) && $data['acquireExperienceSuffix'] !== null ? $data['acquireExperienceSuffix'] : null)
             ->withGradeEntries(!array_key_exists('gradeEntries', $data) || $data['gradeEntries'] === null ? null : array_map(
                 function ($item) {
                     return GradeEntryModel::fromJson($item);
@@ -208,6 +229,7 @@ class GradeModel implements IModel {
                 $this->getDefaultGrades()
             ),
             "experienceModelId" => $this->getExperienceModelId(),
+            "acquireExperienceSuffix" => $this->getAcquireExperienceSuffix(),
             "gradeEntries" => $this->getGradeEntries() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

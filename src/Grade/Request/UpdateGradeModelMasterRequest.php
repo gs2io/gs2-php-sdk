@@ -40,6 +40,8 @@ class UpdateGradeModelMasterRequest extends Gs2BasicRequest {
     private $defaultGrades;
     /** @var string GS2-Experience Experience Model GRN */
     private $experienceModelId;
+    /** @var string Suffix appended to the property ID of the GS2-Experience status whose rank cap is set */
+    private $acquireExperienceSuffix;
     /** @var array List of Grade Entry Models */
     private $gradeEntries;
     /** @var array List of Reward Addition Tables */
@@ -140,6 +142,22 @@ class UpdateGradeModelMasterRequest extends Gs2BasicRequest {
 		$this->experienceModelId = $experienceModelId;
 		return $this;
 	}
+    /** @return string|null Suffix appended to the property ID of the GS2-Experience status whose rank cap is set */
+	public function getAcquireExperienceSuffix(): ?string {
+		return $this->acquireExperienceSuffix;
+	}
+    /** @param string|null $acquireExperienceSuffix Suffix appended to the property ID of the GS2-Experience status whose rank cap is set */
+	public function setAcquireExperienceSuffix(?string $acquireExperienceSuffix) {
+		$this->acquireExperienceSuffix = $acquireExperienceSuffix;
+	}
+    /**
+     * @param string|null $acquireExperienceSuffix Suffix appended to the property ID of the GS2-Experience status whose rank cap is set
+     * @return UpdateGradeModelMasterRequest
+     */
+	public function withAcquireExperienceSuffix(?string $acquireExperienceSuffix): UpdateGradeModelMasterRequest {
+		$this->acquireExperienceSuffix = $acquireExperienceSuffix;
+		return $this;
+	}
     /** @return array|null List of Grade Entry Models */
 	public function getGradeEntries(): ?array {
 		return $this->gradeEntries;
@@ -189,6 +207,7 @@ class UpdateGradeModelMasterRequest extends Gs2BasicRequest {
                 $data['defaultGrades']
             ))
             ->withExperienceModelId(array_key_exists('experienceModelId', $data) && $data['experienceModelId'] !== null ? $data['experienceModelId'] : null)
+            ->withAcquireExperienceSuffix(array_key_exists('acquireExperienceSuffix', $data) && $data['acquireExperienceSuffix'] !== null ? $data['acquireExperienceSuffix'] : null)
             ->withGradeEntries(!array_key_exists('gradeEntries', $data) || $data['gradeEntries'] === null ? null : array_map(
                 function ($item) {
                     return GradeEntryModel::fromJson($item);
@@ -216,6 +235,7 @@ class UpdateGradeModelMasterRequest extends Gs2BasicRequest {
                 $this->getDefaultGrades()
             ),
             "experienceModelId" => $this->getExperienceModelId(),
+            "acquireExperienceSuffix" => $this->getAcquireExperienceSuffix(),
             "gradeEntries" => $this->getGradeEntries() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

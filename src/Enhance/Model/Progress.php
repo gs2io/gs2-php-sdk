@@ -43,7 +43,7 @@ class Progress implements IModel {
 	 */
 	private $name;
 	/**
-     * @var string Property ID to be enhanced
+     * @var string Property ID that receives the experience
 	 */
 	private $propertyId;
 	/**
@@ -130,16 +130,16 @@ class Progress implements IModel {
 		$this->name = $name;
 		return $this;
 	}
-    /** @return string|null Property ID to be enhanced */
+    /** @return string|null Property ID that receives the experience */
 	public function getPropertyId(): ?string {
 		return $this->propertyId;
 	}
-    /** @param string|null $propertyId Property ID to be enhanced */
+    /** @param string|null $propertyId Property ID that receives the experience */
 	public function setPropertyId(?string $propertyId) {
 		$this->propertyId = $propertyId;
 	}
     /**
-     * @param string|null $propertyId Property ID to be enhanced
+     * @param string|null $propertyId Property ID that receives the experience
      * @return Progress
      */
 	public function withPropertyId(?string $propertyId): Progress {

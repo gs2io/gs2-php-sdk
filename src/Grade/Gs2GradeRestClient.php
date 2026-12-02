@@ -1095,6 +1095,9 @@ class CreateGradeModelMasterTask extends Gs2RestSessionTask {
         if ($this->request->getExperienceModelId() !== null) {
             $json["experienceModelId"] = $this->request->getExperienceModelId();
         }
+        if ($this->request->getAcquireExperienceSuffix() !== null) {
+            $json["acquireExperienceSuffix"] = $this->request->getAcquireExperienceSuffix();
+        }
         if ($this->request->getGradeEntries() !== null) {
             $array = [];
             foreach ($this->request->getGradeEntries() as $item)
@@ -1241,6 +1244,9 @@ class UpdateGradeModelMasterTask extends Gs2RestSessionTask {
         }
         if ($this->request->getExperienceModelId() !== null) {
             $json["experienceModelId"] = $this->request->getExperienceModelId();
+        }
+        if ($this->request->getAcquireExperienceSuffix() !== null) {
+            $json["acquireExperienceSuffix"] = $this->request->getAcquireExperienceSuffix();
         }
         if ($this->request->getGradeEntries() !== null) {
             $array = [];

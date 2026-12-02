@@ -55,6 +55,10 @@ class ExperienceModel implements IModel {
 	 */
 	private $rankThreshold;
 	/**
+     * @var LevelSyncSetting Level Sync Setting
+	 */
+	private $levelSync;
+	/**
      * @var array List of Reward addition tables
 	 */
 	private $acquireActionRates;
@@ -170,6 +174,22 @@ class ExperienceModel implements IModel {
 		$this->rankThreshold = $rankThreshold;
 		return $this;
 	}
+    /** @return LevelSyncSetting|null Level Sync Setting */
+	public function getLevelSync(): ?LevelSyncSetting {
+		return $this->levelSync;
+	}
+    /** @param LevelSyncSetting|null $levelSync Level Sync Setting */
+	public function setLevelSync(?LevelSyncSetting $levelSync) {
+		$this->levelSync = $levelSync;
+	}
+    /**
+     * @param LevelSyncSetting|null $levelSync Level Sync Setting
+     * @return ExperienceModel
+     */
+	public function withLevelSync(?LevelSyncSetting $levelSync): ExperienceModel {
+		$this->levelSync = $levelSync;
+		return $this;
+	}
     /** @return array|null List of Reward addition tables */
 	public function getAcquireActionRates(): ?array {
 		return $this->acquireActionRates;
@@ -199,6 +219,7 @@ class ExperienceModel implements IModel {
             ->withDefaultRankCap(array_key_exists('defaultRankCap', $data) && $data['defaultRankCap'] !== null ? $data['defaultRankCap'] : null)
             ->withMaxRankCap(array_key_exists('maxRankCap', $data) && $data['maxRankCap'] !== null ? $data['maxRankCap'] : null)
             ->withRankThreshold(array_key_exists('rankThreshold', $data) && $data['rankThreshold'] !== null ? Threshold::fromJson($data['rankThreshold']) : null)
+            ->withLevelSync(array_key_exists('levelSync', $data) && $data['levelSync'] !== null ? LevelSyncSetting::fromJson($data['levelSync']) : null)
             ->withAcquireActionRates(!array_key_exists('acquireActionRates', $data) || $data['acquireActionRates'] === null ? null : array_map(
                 function ($item) {
                     return AcquireActionRate::fromJson($item);
@@ -216,6 +237,7 @@ class ExperienceModel implements IModel {
             "defaultRankCap" => $this->getDefaultRankCap(),
             "maxRankCap" => $this->getMaxRankCap(),
             "rankThreshold" => $this->getRankThreshold() !== null ? $this->getRankThreshold()->toJson() : null,
+            "levelSync" => $this->getLevelSync() !== null ? $this->getLevelSync()->toJson() : null,
             "acquireActionRates" => $this->getAcquireActionRates() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

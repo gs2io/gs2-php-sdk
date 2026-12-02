@@ -149,6 +149,30 @@ use Gs2\Experience\Request\VerifyRankByStampTaskRequest;
 use Gs2\Experience\Result\VerifyRankByStampTaskResult;
 use Gs2\Experience\Request\VerifyRankCapByStampTaskRequest;
 use Gs2\Experience\Result\VerifyRankCapByStampTaskResult;
+use Gs2\Experience\Request\GetLevelSyncRequest;
+use Gs2\Experience\Result\GetLevelSyncResult;
+use Gs2\Experience\Request\GetLevelSyncByUserIdRequest;
+use Gs2\Experience\Result\GetLevelSyncByUserIdResult;
+use Gs2\Experience\Request\SetLevelSyncRequest;
+use Gs2\Experience\Result\SetLevelSyncResult;
+use Gs2\Experience\Request\SetLevelSyncByUserIdRequest;
+use Gs2\Experience\Result\SetLevelSyncByUserIdResult;
+use Gs2\Experience\Request\SetLevelSyncCapacityByUserIdRequest;
+use Gs2\Experience\Result\SetLevelSyncCapacityByUserIdResult;
+use Gs2\Experience\Request\AddLevelSyncCapacityByUserIdRequest;
+use Gs2\Experience\Result\AddLevelSyncCapacityByUserIdResult;
+use Gs2\Experience\Request\SubLevelSyncCapacityRequest;
+use Gs2\Experience\Result\SubLevelSyncCapacityResult;
+use Gs2\Experience\Request\SubLevelSyncCapacityByUserIdRequest;
+use Gs2\Experience\Result\SubLevelSyncCapacityByUserIdResult;
+use Gs2\Experience\Request\DeleteLevelSyncByUserIdRequest;
+use Gs2\Experience\Result\DeleteLevelSyncByUserIdResult;
+use Gs2\Experience\Request\AddLevelSyncCapacityByStampSheetRequest;
+use Gs2\Experience\Result\AddLevelSyncCapacityByStampSheetResult;
+use Gs2\Experience\Request\SubLevelSyncCapacityByStampTaskRequest;
+use Gs2\Experience\Result\SubLevelSyncCapacityByStampTaskResult;
+use Gs2\Experience\Request\SetLevelSyncCapacityByStampSheetRequest;
+use Gs2\Experience\Result\SetLevelSyncCapacityByStampSheetResult;
 
 class DescribeNamespacesTask extends Gs2RestSessionTask {
 
@@ -1144,6 +1168,9 @@ class CreateExperienceModelMasterTask extends Gs2RestSessionTask {
         if ($this->request->getRankThresholdName() !== null) {
             $json["rankThresholdName"] = $this->request->getRankThresholdName();
         }
+        if ($this->request->getLevelSync() !== null) {
+            $json["levelSync"] = $this->request->getLevelSync()->toJson();
+        }
         if ($this->request->getAcquireActionRates() !== null) {
             $array = [];
             foreach ($this->request->getAcquireActionRates() as $item)
@@ -1283,6 +1310,9 @@ class UpdateExperienceModelMasterTask extends Gs2RestSessionTask {
         }
         if ($this->request->getRankThresholdName() !== null) {
             $json["rankThresholdName"] = $this->request->getRankThresholdName();
+        }
+        if ($this->request->getLevelSync() !== null) {
+            $json["levelSync"] = $this->request->getLevelSync()->toJson();
         }
         if ($this->request->getAcquireActionRates() !== null) {
             $array = [];
@@ -3172,6 +3202,9 @@ class VerifyRankTask extends Gs2RestSessionTask {
         if ($this->request->getMultiplyValueSpecifyingQuantity() !== null) {
             $json["multiplyValueSpecifyingQuantity"] = $this->request->getMultiplyValueSpecifyingQuantity();
         }
+        if ($this->request->getUseEffectiveRank() !== null) {
+            $json["useEffectiveRank"] = $this->request->getUseEffectiveRank();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -3244,6 +3277,9 @@ class VerifyRankByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getMultiplyValueSpecifyingQuantity() !== null) {
             $json["multiplyValueSpecifyingQuantity"] = $this->request->getMultiplyValueSpecifyingQuantity();
+        }
+        if ($this->request->getUseEffectiveRank() !== null) {
+            $json["useEffectiveRank"] = $this->request->getUseEffectiveRank();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -3820,6 +3856,9 @@ class MultiplyAcquireActionsByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getBaseRate() !== null) {
             $json["baseRate"] = $this->request->getBaseRate();
         }
+        if ($this->request->getUseEffectiveRank() !== null) {
+            $json["useEffectiveRank"] = $this->request->getUseEffectiveRank();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -3999,6 +4038,775 @@ class VerifyRankCapByStampTaskTask extends Gs2RestSessionTask {
         $json = [];
         if ($this->request->getStampTask() !== null) {
             $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetLevelSyncTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetLevelSyncRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetLevelSyncTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetLevelSyncRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetLevelSyncRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetLevelSyncResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/levelSync/{experienceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetLevelSyncByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetLevelSyncByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetLevelSyncByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetLevelSyncByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetLevelSyncByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetLevelSyncByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SetLevelSyncTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetLevelSyncRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetLevelSyncTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetLevelSyncRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetLevelSyncRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetLevelSyncResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/levelSync/{experienceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getPropertyIds() !== null) {
+            $array = [];
+            foreach ($this->request->getPropertyIds() as $item)
+            {
+                array_push($array, $item);
+            }
+            $json["propertyIds"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SetLevelSyncByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetLevelSyncByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetLevelSyncByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetLevelSyncByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetLevelSyncByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetLevelSyncByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getPropertyIds() !== null) {
+            $array = [];
+            foreach ($this->request->getPropertyIds() as $item)
+            {
+                array_push($array, $item);
+            }
+            $json["propertyIds"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SetLevelSyncCapacityByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetLevelSyncCapacityByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetLevelSyncCapacityByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetLevelSyncCapacityByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetLevelSyncCapacityByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetLevelSyncCapacityByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}/capacity";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getCapacity() !== null) {
+            $json["capacity"] = $this->request->getCapacity();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class AddLevelSyncCapacityByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AddLevelSyncCapacityByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AddLevelSyncCapacityByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param AddLevelSyncCapacityByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AddLevelSyncCapacityByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AddLevelSyncCapacityByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}/capacity";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getCapacity() !== null) {
+            $json["capacity"] = $this->request->getCapacity();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SubLevelSyncCapacityTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SubLevelSyncCapacityRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SubLevelSyncCapacityTask constructor.
+     * @param Gs2RestSession $session
+     * @param SubLevelSyncCapacityRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SubLevelSyncCapacityRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SubLevelSyncCapacityResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/levelSync/{experienceName}/capacity/sub";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getCapacity() !== null) {
+            $json["capacity"] = $this->request->getCapacity();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SubLevelSyncCapacityByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SubLevelSyncCapacityByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SubLevelSyncCapacityByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param SubLevelSyncCapacityByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SubLevelSyncCapacityByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SubLevelSyncCapacityByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}/capacity/sub";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $json = [];
+        if ($this->request->getCapacity() !== null) {
+            $json["capacity"] = $this->request->getCapacity();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeleteLevelSyncByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteLevelSyncByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteLevelSyncByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteLevelSyncByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteLevelSyncByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteLevelSyncByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/levelSync/{experienceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{experienceName}", $this->request->getExperienceName() === null|| strlen($this->request->getExperienceName()) == 0 ? "null" : $this->request->getExperienceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("DELETE")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class AddLevelSyncCapacityByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AddLevelSyncCapacityByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AddLevelSyncCapacityByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param AddLevelSyncCapacityByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AddLevelSyncCapacityByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AddLevelSyncCapacityByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/levelSync/capacity/add";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SubLevelSyncCapacityByStampTaskTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SubLevelSyncCapacityByStampTaskRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SubLevelSyncCapacityByStampTaskTask constructor.
+     * @param Gs2RestSession $session
+     * @param SubLevelSyncCapacityByStampTaskRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SubLevelSyncCapacityByStampTaskRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SubLevelSyncCapacityByStampTaskResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/levelSync/capacity/sub";
+
+        $json = [];
+        if ($this->request->getStampTask() !== null) {
+            $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class SetLevelSyncCapacityByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var SetLevelSyncCapacityByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * SetLevelSyncCapacityByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param SetLevelSyncCapacityByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        SetLevelSyncCapacityByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            SetLevelSyncCapacityByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/levelSync/capacity/set";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
         }
         if ($this->request->getKeyId() !== null) {
             $json["keyId"] = $this->request->getKeyId();
@@ -6009,6 +6817,402 @@ class Gs2ExperienceRestClient extends AbstractGs2Client {
             VerifyRankCapByStampTaskRequest $request
     ): VerifyRankCapByStampTaskResult {
         return $this->verifyRankCapByStampTaskAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Level Sync
+     *
+     * @param GetLevelSyncRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#getlevelsync
+     */
+    public function getLevelSyncAsync(
+            GetLevelSyncRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetLevelSyncTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Level Sync
+     *
+     * @param GetLevelSyncRequest $request
+     * @return GetLevelSyncResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#getlevelsync
+     */
+    public function getLevelSync (
+            GetLevelSyncRequest $request
+    ): GetLevelSyncResult {
+        return $this->getLevelSyncAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Level Sync by User ID
+     *
+     * @param GetLevelSyncByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#getlevelsyncbyuserid
+     */
+    public function getLevelSyncByUserIdAsync(
+            GetLevelSyncByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetLevelSyncByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Level Sync by User ID
+     *
+     * @param GetLevelSyncByUserIdRequest $request
+     * @return GetLevelSyncByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#getlevelsyncbyuserid
+     */
+    public function getLevelSyncByUserId (
+            GetLevelSyncByUserIdRequest $request
+    ): GetLevelSyncByUserIdResult {
+        return $this->getLevelSyncByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Set the slots of Level Sync
+     *
+     * @param SetLevelSyncRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsync
+     */
+    public function setLevelSyncAsync(
+            SetLevelSyncRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetLevelSyncTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Set the slots of Level Sync
+     *
+     * @param SetLevelSyncRequest $request
+     * @return SetLevelSyncResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsync
+     */
+    public function setLevelSync (
+            SetLevelSyncRequest $request
+    ): SetLevelSyncResult {
+        return $this->setLevelSyncAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Set the slots of Level Sync by User ID
+     *
+     * @param SetLevelSyncByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsyncbyuserid
+     */
+    public function setLevelSyncByUserIdAsync(
+            SetLevelSyncByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetLevelSyncByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Set the slots of Level Sync by User ID
+     *
+     * @param SetLevelSyncByUserIdRequest $request
+     * @return SetLevelSyncByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsyncbyuserid
+     */
+    public function setLevelSyncByUserId (
+            SetLevelSyncByUserIdRequest $request
+    ): SetLevelSyncByUserIdResult {
+        return $this->setLevelSyncByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Set the number of Level Sync slots by User ID
+     *
+     * @param SetLevelSyncCapacityByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsynccapacitybyuserid
+     */
+    public function setLevelSyncCapacityByUserIdAsync(
+            SetLevelSyncCapacityByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetLevelSyncCapacityByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Set the number of Level Sync slots by User ID
+     *
+     * @param SetLevelSyncCapacityByUserIdRequest $request
+     * @return SetLevelSyncCapacityByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#setlevelsynccapacitybyuserid
+     */
+    public function setLevelSyncCapacityByUserId (
+            SetLevelSyncCapacityByUserIdRequest $request
+    ): SetLevelSyncCapacityByUserIdResult {
+        return $this->setLevelSyncCapacityByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Add Level Sync slots by User ID
+     *
+     * @param AddLevelSyncCapacityByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#addlevelsynccapacitybyuserid
+     */
+    public function addLevelSyncCapacityByUserIdAsync(
+            AddLevelSyncCapacityByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AddLevelSyncCapacityByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Add Level Sync slots by User ID
+     *
+     * @param AddLevelSyncCapacityByUserIdRequest $request
+     * @return AddLevelSyncCapacityByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#addlevelsynccapacitybyuserid
+     */
+    public function addLevelSyncCapacityByUserId (
+            AddLevelSyncCapacityByUserIdRequest $request
+    ): AddLevelSyncCapacityByUserIdResult {
+        return $this->addLevelSyncCapacityByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Subtract Level Sync slots
+     *
+     * @param SubLevelSyncCapacityRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#sublevelsynccapacity
+     */
+    public function subLevelSyncCapacityAsync(
+            SubLevelSyncCapacityRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SubLevelSyncCapacityTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Subtract Level Sync slots
+     *
+     * @param SubLevelSyncCapacityRequest $request
+     * @return SubLevelSyncCapacityResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#sublevelsynccapacity
+     */
+    public function subLevelSyncCapacity (
+            SubLevelSyncCapacityRequest $request
+    ): SubLevelSyncCapacityResult {
+        return $this->subLevelSyncCapacityAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Subtract Level Sync slots by User ID
+     *
+     * @param SubLevelSyncCapacityByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#sublevelsynccapacitybyuserid
+     */
+    public function subLevelSyncCapacityByUserIdAsync(
+            SubLevelSyncCapacityByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SubLevelSyncCapacityByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Subtract Level Sync slots by User ID
+     *
+     * @param SubLevelSyncCapacityByUserIdRequest $request
+     * @return SubLevelSyncCapacityByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#sublevelsynccapacitybyuserid
+     */
+    public function subLevelSyncCapacityByUserId (
+            SubLevelSyncCapacityByUserIdRequest $request
+    ): SubLevelSyncCapacityByUserIdResult {
+        return $this->subLevelSyncCapacityByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete Level Sync by User ID
+     *
+     * @param DeleteLevelSyncByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#deletelevelsyncbyuserid
+     */
+    public function deleteLevelSyncByUserIdAsync(
+            DeleteLevelSyncByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteLevelSyncByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete Level Sync by User ID
+     *
+     * @param DeleteLevelSyncByUserIdRequest $request
+     * @return DeleteLevelSyncByUserIdResult
+     * @see https://docs.gs2.io/api_reference/experience/sdk/#deletelevelsyncbyuserid
+     */
+    public function deleteLevelSyncByUserId (
+            DeleteLevelSyncByUserIdRequest $request
+    ): DeleteLevelSyncByUserIdResult {
+        return $this->deleteLevelSyncByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Add Level Sync slots as an acquire action
+     *
+     * @param AddLevelSyncCapacityByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experienceaddlevelsynccapacitybyuserid
+     */
+    public function addLevelSyncCapacityByStampSheetAsync(
+            AddLevelSyncCapacityByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AddLevelSyncCapacityByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Add Level Sync slots as an acquire action
+     *
+     * @param AddLevelSyncCapacityByStampSheetRequest $request
+     * @return AddLevelSyncCapacityByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experienceaddlevelsynccapacitybyuserid
+     */
+    public function addLevelSyncCapacityByStampSheet (
+            AddLevelSyncCapacityByStampSheetRequest $request
+    ): AddLevelSyncCapacityByStampSheetResult {
+        return $this->addLevelSyncCapacityByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Subtract Level Sync slots as a consume action
+     *
+     * @param SubLevelSyncCapacityByStampTaskRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencesublevelsynccapacitybyuserid
+     */
+    public function subLevelSyncCapacityByStampTaskAsync(
+            SubLevelSyncCapacityByStampTaskRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SubLevelSyncCapacityByStampTaskTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Subtract Level Sync slots as a consume action
+     *
+     * @param SubLevelSyncCapacityByStampTaskRequest $request
+     * @return SubLevelSyncCapacityByStampTaskResult
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencesublevelsynccapacitybyuserid
+     */
+    public function subLevelSyncCapacityByStampTask (
+            SubLevelSyncCapacityByStampTaskRequest $request
+    ): SubLevelSyncCapacityByStampTaskResult {
+        return $this->subLevelSyncCapacityByStampTaskAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Set the number of Level Sync slots as an acquire action
+     *
+     * @param SetLevelSyncCapacityByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencesetlevelsynccapacitybyuserid
+     */
+    public function setLevelSyncCapacityByStampSheetAsync(
+            SetLevelSyncCapacityByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new SetLevelSyncCapacityByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Set the number of Level Sync slots as an acquire action
+     *
+     * @param SetLevelSyncCapacityByStampSheetRequest $request
+     * @return SetLevelSyncCapacityByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencesetlevelsynccapacitybyuserid
+     */
+    public function setLevelSyncCapacityByStampSheet (
+            SetLevelSyncCapacityByStampSheetRequest $request
+    ): SetLevelSyncCapacityByStampSheetResult {
+        return $this->setLevelSyncCapacityByStampSheetAsync(
             $request
         )->wait();
     }

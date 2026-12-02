@@ -18,6 +18,7 @@
 namespace Gs2\Experience\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\Experience\Model\LevelSyncSetting;
 use Gs2\Experience\Model\AcquireActionRate;
 
 /**
@@ -42,6 +43,8 @@ class UpdateExperienceModelMasterRequest extends Gs2BasicRequest {
     private $maxRankCap;
     /** @var string Rank Up Threshold name */
     private $rankThresholdName;
+    /** @var LevelSyncSetting Level Sync Setting */
+    private $levelSync;
     /** @var array List of Reward addition tables */
     private $acquireActionRates;
     /** @return string|null Namespace name */
@@ -172,6 +175,22 @@ class UpdateExperienceModelMasterRequest extends Gs2BasicRequest {
 		$this->rankThresholdName = $rankThresholdName;
 		return $this;
 	}
+    /** @return LevelSyncSetting|null Level Sync Setting */
+	public function getLevelSync(): ?LevelSyncSetting {
+		return $this->levelSync;
+	}
+    /** @param LevelSyncSetting|null $levelSync Level Sync Setting */
+	public function setLevelSync(?LevelSyncSetting $levelSync) {
+		$this->levelSync = $levelSync;
+	}
+    /**
+     * @param LevelSyncSetting|null $levelSync Level Sync Setting
+     * @return UpdateExperienceModelMasterRequest
+     */
+	public function withLevelSync(?LevelSyncSetting $levelSync): UpdateExperienceModelMasterRequest {
+		$this->levelSync = $levelSync;
+		return $this;
+	}
     /** @return array|null List of Reward addition tables */
 	public function getAcquireActionRates(): ?array {
 		return $this->acquireActionRates;
@@ -202,6 +221,7 @@ class UpdateExperienceModelMasterRequest extends Gs2BasicRequest {
             ->withDefaultRankCap(array_key_exists('defaultRankCap', $data) && $data['defaultRankCap'] !== null ? $data['defaultRankCap'] : null)
             ->withMaxRankCap(array_key_exists('maxRankCap', $data) && $data['maxRankCap'] !== null ? $data['maxRankCap'] : null)
             ->withRankThresholdName(array_key_exists('rankThresholdName', $data) && $data['rankThresholdName'] !== null ? $data['rankThresholdName'] : null)
+            ->withLevelSync(array_key_exists('levelSync', $data) && $data['levelSync'] !== null ? LevelSyncSetting::fromJson($data['levelSync']) : null)
             ->withAcquireActionRates(!array_key_exists('acquireActionRates', $data) || $data['acquireActionRates'] === null ? null : array_map(
                 function ($item) {
                     return AcquireActionRate::fromJson($item);
@@ -220,6 +240,7 @@ class UpdateExperienceModelMasterRequest extends Gs2BasicRequest {
             "defaultRankCap" => $this->getDefaultRankCap(),
             "maxRankCap" => $this->getMaxRankCap(),
             "rankThresholdName" => $this->getRankThresholdName(),
+            "levelSync" => $this->getLevelSync() !== null ? $this->getLevelSync()->toJson() : null,
             "acquireActionRates" => $this->getAcquireActionRates() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

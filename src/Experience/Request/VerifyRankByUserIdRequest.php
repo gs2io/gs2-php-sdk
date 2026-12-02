@@ -39,6 +39,8 @@ class VerifyRankByUserIdRequest extends Gs2BasicRequest {
     private $rankValue;
     /** @var bool Whether to multiply the value used for verification when specifying the quantity */
     private $multiplyValueSpecifyingQuantity;
+    /** @var bool Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+    private $useEffectiveRank;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -155,6 +157,22 @@ class VerifyRankByUserIdRequest extends Gs2BasicRequest {
 		$this->multiplyValueSpecifyingQuantity = $multiplyValueSpecifyingQuantity;
 		return $this;
 	}
+    /** @return bool|null Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+	public function getUseEffectiveRank(): ?bool {
+		return $this->useEffectiveRank;
+	}
+    /** @param bool|null $useEffectiveRank Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+	public function setUseEffectiveRank(?bool $useEffectiveRank) {
+		$this->useEffectiveRank = $useEffectiveRank;
+	}
+    /**
+     * @param bool|null $useEffectiveRank Whether to verify the effective rank, which takes level sync into account, instead of the rank
+     * @return VerifyRankByUserIdRequest
+     */
+	public function withUseEffectiveRank(?bool $useEffectiveRank): VerifyRankByUserIdRequest {
+		$this->useEffectiveRank = $useEffectiveRank;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -197,6 +215,7 @@ class VerifyRankByUserIdRequest extends Gs2BasicRequest {
             ->withPropertyId(array_key_exists('propertyId', $data) && $data['propertyId'] !== null ? $data['propertyId'] : null)
             ->withRankValue(array_key_exists('rankValue', $data) && $data['rankValue'] !== null ? $data['rankValue'] : null)
             ->withMultiplyValueSpecifyingQuantity(array_key_exists('multiplyValueSpecifyingQuantity', $data) ? $data['multiplyValueSpecifyingQuantity'] : null)
+            ->withUseEffectiveRank(array_key_exists('useEffectiveRank', $data) ? $data['useEffectiveRank'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -209,6 +228,7 @@ class VerifyRankByUserIdRequest extends Gs2BasicRequest {
             "propertyId" => $this->getPropertyId(),
             "rankValue" => $this->getRankValue(),
             "multiplyValueSpecifyingQuantity" => $this->getMultiplyValueSpecifyingQuantity(),
+            "useEffectiveRank" => $this->getUseEffectiveRank(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

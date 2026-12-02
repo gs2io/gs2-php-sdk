@@ -40,6 +40,8 @@ class MultiplyAcquireActionsByUserIdRequest extends Gs2BasicRequest {
     private $acquireActions;
     /** @var float Base rate */
     private $baseRate;
+    /** @var bool Whether to choose the rate by the effective rank, which takes level sync into account, instead of the rank */
+    private $useEffectiveRank;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -156,6 +158,22 @@ class MultiplyAcquireActionsByUserIdRequest extends Gs2BasicRequest {
 		$this->baseRate = $baseRate;
 		return $this;
 	}
+    /** @return bool|null Whether to choose the rate by the effective rank, which takes level sync into account, instead of the rank */
+	public function getUseEffectiveRank(): ?bool {
+		return $this->useEffectiveRank;
+	}
+    /** @param bool|null $useEffectiveRank Whether to choose the rate by the effective rank, which takes level sync into account, instead of the rank */
+	public function setUseEffectiveRank(?bool $useEffectiveRank) {
+		$this->useEffectiveRank = $useEffectiveRank;
+	}
+    /**
+     * @param bool|null $useEffectiveRank Whether to choose the rate by the effective rank, which takes level sync into account, instead of the rank
+     * @return MultiplyAcquireActionsByUserIdRequest
+     */
+	public function withUseEffectiveRank(?bool $useEffectiveRank): MultiplyAcquireActionsByUserIdRequest {
+		$this->useEffectiveRank = $useEffectiveRank;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -203,6 +221,7 @@ class MultiplyAcquireActionsByUserIdRequest extends Gs2BasicRequest {
                 $data['acquireActions']
             ))
             ->withBaseRate(array_key_exists('baseRate', $data) && $data['baseRate'] !== null ? $data['baseRate'] : null)
+            ->withUseEffectiveRank(array_key_exists('useEffectiveRank', $data) ? $data['useEffectiveRank'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -220,6 +239,7 @@ class MultiplyAcquireActionsByUserIdRequest extends Gs2BasicRequest {
                 $this->getAcquireActions()
             ),
             "baseRate" => $this->getBaseRate(),
+            "useEffectiveRank" => $this->getUseEffectiveRank(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

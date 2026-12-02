@@ -59,6 +59,10 @@ class ExperienceModelMaster implements IModel {
 	 */
 	private $rankThresholdName;
 	/**
+     * @var LevelSyncSetting Level Sync Setting
+	 */
+	private $levelSync;
+	/**
      * @var array List of Reward addition tables
 	 */
 	private $acquireActionRates;
@@ -202,6 +206,22 @@ class ExperienceModelMaster implements IModel {
 		$this->rankThresholdName = $rankThresholdName;
 		return $this;
 	}
+    /** @return LevelSyncSetting|null Level Sync Setting */
+	public function getLevelSync(): ?LevelSyncSetting {
+		return $this->levelSync;
+	}
+    /** @param LevelSyncSetting|null $levelSync Level Sync Setting */
+	public function setLevelSync(?LevelSyncSetting $levelSync) {
+		$this->levelSync = $levelSync;
+	}
+    /**
+     * @param LevelSyncSetting|null $levelSync Level Sync Setting
+     * @return ExperienceModelMaster
+     */
+	public function withLevelSync(?LevelSyncSetting $levelSync): ExperienceModelMaster {
+		$this->levelSync = $levelSync;
+		return $this;
+	}
     /** @return array|null List of Reward addition tables */
 	public function getAcquireActionRates(): ?array {
 		return $this->acquireActionRates;
@@ -280,6 +300,7 @@ class ExperienceModelMaster implements IModel {
             ->withDefaultRankCap(array_key_exists('defaultRankCap', $data) && $data['defaultRankCap'] !== null ? $data['defaultRankCap'] : null)
             ->withMaxRankCap(array_key_exists('maxRankCap', $data) && $data['maxRankCap'] !== null ? $data['maxRankCap'] : null)
             ->withRankThresholdName(array_key_exists('rankThresholdName', $data) && $data['rankThresholdName'] !== null ? $data['rankThresholdName'] : null)
+            ->withLevelSync(array_key_exists('levelSync', $data) && $data['levelSync'] !== null ? LevelSyncSetting::fromJson($data['levelSync']) : null)
             ->withAcquireActionRates(!array_key_exists('acquireActionRates', $data) || $data['acquireActionRates'] === null ? null : array_map(
                 function ($item) {
                     return AcquireActionRate::fromJson($item);
@@ -301,6 +322,7 @@ class ExperienceModelMaster implements IModel {
             "defaultRankCap" => $this->getDefaultRankCap(),
             "maxRankCap" => $this->getMaxRankCap(),
             "rankThresholdName" => $this->getRankThresholdName(),
+            "levelSync" => $this->getLevelSync() !== null ? $this->getLevelSync()->toJson() : null,
             "acquireActionRates" => $this->getAcquireActionRates() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

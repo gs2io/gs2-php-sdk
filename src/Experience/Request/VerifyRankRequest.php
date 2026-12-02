@@ -39,6 +39,8 @@ class VerifyRankRequest extends Gs2BasicRequest {
     private $rankValue;
     /** @var bool Whether to multiply the value used for verification when specifying the quantity */
     private $multiplyValueSpecifyingQuantity;
+    /** @var bool Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+    private $useEffectiveRank;
     /** @var string */
     private $duplicationAvoider;
     /** @return string|null Namespace name */
@@ -153,6 +155,22 @@ class VerifyRankRequest extends Gs2BasicRequest {
 		$this->multiplyValueSpecifyingQuantity = $multiplyValueSpecifyingQuantity;
 		return $this;
 	}
+    /** @return bool|null Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+	public function getUseEffectiveRank(): ?bool {
+		return $this->useEffectiveRank;
+	}
+    /** @param bool|null $useEffectiveRank Whether to verify the effective rank, which takes level sync into account, instead of the rank */
+	public function setUseEffectiveRank(?bool $useEffectiveRank) {
+		$this->useEffectiveRank = $useEffectiveRank;
+	}
+    /**
+     * @param bool|null $useEffectiveRank Whether to verify the effective rank, which takes level sync into account, instead of the rank
+     * @return VerifyRankRequest
+     */
+	public function withUseEffectiveRank(?bool $useEffectiveRank): VerifyRankRequest {
+		$this->useEffectiveRank = $useEffectiveRank;
+		return $this;
+	}
 
 	public function getDuplicationAvoider(): ?string {
 		return $this->duplicationAvoider;
@@ -178,7 +196,8 @@ class VerifyRankRequest extends Gs2BasicRequest {
             ->withVerifyType(array_key_exists('verifyType', $data) && $data['verifyType'] !== null ? $data['verifyType'] : null)
             ->withPropertyId(array_key_exists('propertyId', $data) && $data['propertyId'] !== null ? $data['propertyId'] : null)
             ->withRankValue(array_key_exists('rankValue', $data) && $data['rankValue'] !== null ? $data['rankValue'] : null)
-            ->withMultiplyValueSpecifyingQuantity(array_key_exists('multiplyValueSpecifyingQuantity', $data) ? $data['multiplyValueSpecifyingQuantity'] : null);
+            ->withMultiplyValueSpecifyingQuantity(array_key_exists('multiplyValueSpecifyingQuantity', $data) ? $data['multiplyValueSpecifyingQuantity'] : null)
+            ->withUseEffectiveRank(array_key_exists('useEffectiveRank', $data) ? $data['useEffectiveRank'] : null);
     }
 
     public function toJson(): array {
@@ -190,6 +209,7 @@ class VerifyRankRequest extends Gs2BasicRequest {
             "propertyId" => $this->getPropertyId(),
             "rankValue" => $this->getRankValue(),
             "multiplyValueSpecifyingQuantity" => $this->getMultiplyValueSpecifyingQuantity(),
+            "useEffectiveRank" => $this->getUseEffectiveRank(),
         );
     }
 }

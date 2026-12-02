@@ -55,6 +55,10 @@ class Status implements IModel {
 	 */
 	private $rankCapValue;
 	/**
+     * @var int Effective Rank
+	 */
+	private $effectiveRankValue;
+	/**
      * @var int Experience points required for the next rank-up
 	 */
 	private $nextRankUpExperienceValue;
@@ -182,6 +186,22 @@ class Status implements IModel {
 		$this->rankCapValue = $rankCapValue;
 		return $this;
 	}
+    /** @return int|null Effective Rank */
+	public function getEffectiveRankValue(): ?int {
+		return $this->effectiveRankValue;
+	}
+    /** @param int|null $effectiveRankValue Effective Rank */
+	public function setEffectiveRankValue(?int $effectiveRankValue) {
+		$this->effectiveRankValue = $effectiveRankValue;
+	}
+    /**
+     * @param int|null $effectiveRankValue Effective Rank
+     * @return Status
+     */
+	public function withEffectiveRankValue(?int $effectiveRankValue): Status {
+		$this->effectiveRankValue = $effectiveRankValue;
+		return $this;
+	}
     /** @return int|null Experience points required for the next rank-up */
 	public function getNextRankUpExperienceValue(): ?int {
 		return $this->nextRankUpExperienceValue;
@@ -259,6 +279,7 @@ class Status implements IModel {
             ->withExperienceValue(array_key_exists('experienceValue', $data) && $data['experienceValue'] !== null ? $data['experienceValue'] : null)
             ->withRankValue(array_key_exists('rankValue', $data) && $data['rankValue'] !== null ? $data['rankValue'] : null)
             ->withRankCapValue(array_key_exists('rankCapValue', $data) && $data['rankCapValue'] !== null ? $data['rankCapValue'] : null)
+            ->withEffectiveRankValue(array_key_exists('effectiveRankValue', $data) && $data['effectiveRankValue'] !== null ? $data['effectiveRankValue'] : null)
             ->withNextRankUpExperienceValue(array_key_exists('nextRankUpExperienceValue', $data) && $data['nextRankUpExperienceValue'] !== null ? $data['nextRankUpExperienceValue'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -274,6 +295,7 @@ class Status implements IModel {
             "experienceValue" => $this->getExperienceValue(),
             "rankValue" => $this->getRankValue(),
             "rankCapValue" => $this->getRankCapValue(),
+            "effectiveRankValue" => $this->getEffectiveRankValue(),
             "nextRankUpExperienceValue" => $this->getNextRankUpExperienceValue(),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

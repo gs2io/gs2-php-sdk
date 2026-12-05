@@ -121,16 +121,24 @@ use Gs2\Exchange\Request\AcquireRequest;
 use Gs2\Exchange\Result\AcquireResult;
 use Gs2\Exchange\Request\AcquireByUserIdRequest;
 use Gs2\Exchange\Result\AcquireByUserIdResult;
+use Gs2\Exchange\Request\CancelAwaitRequest;
+use Gs2\Exchange\Result\CancelAwaitResult;
+use Gs2\Exchange\Request\CancelAwaitByUserIdRequest;
+use Gs2\Exchange\Result\CancelAwaitByUserIdResult;
 use Gs2\Exchange\Request\AcquireForceByUserIdRequest;
 use Gs2\Exchange\Result\AcquireForceByUserIdResult;
 use Gs2\Exchange\Request\SkipByUserIdRequest;
 use Gs2\Exchange\Result\SkipByUserIdResult;
+use Gs2\Exchange\Request\RestoreAwaitByUserIdRequest;
+use Gs2\Exchange\Result\RestoreAwaitByUserIdResult;
 use Gs2\Exchange\Request\DeleteAwaitRequest;
 use Gs2\Exchange\Result\DeleteAwaitResult;
 use Gs2\Exchange\Request\DeleteAwaitByUserIdRequest;
 use Gs2\Exchange\Result\DeleteAwaitByUserIdResult;
 use Gs2\Exchange\Request\CreateAwaitByStampSheetRequest;
 use Gs2\Exchange\Result\CreateAwaitByStampSheetResult;
+use Gs2\Exchange\Request\RestoreAwaitByStampSheetRequest;
+use Gs2\Exchange\Result\RestoreAwaitByStampSheetResult;
 use Gs2\Exchange\Request\AcquireForceByStampSheetRequest;
 use Gs2\Exchange\Result\AcquireForceByStampSheetResult;
 use Gs2\Exchange\Request\SkipByStampSheetRequest;
@@ -1261,6 +1269,17 @@ class CreateRateModelMasterTask extends Gs2RestSessionTask {
             }
             $json["acquireActions"] = $array;
         }
+        if ($this->request->getCancelMode() !== null) {
+            $json["cancelMode"] = $this->request->getCancelMode();
+        }
+        if ($this->request->getCancelAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getCancelAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["cancelAcquireActions"] = $array;
+        }
         if ($this->request->getVerifyActions() !== null) {
             $array = [];
             foreach ($this->request->getVerifyActions() as $item)
@@ -1410,6 +1429,17 @@ class UpdateRateModelMasterTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["acquireActions"] = $array;
+        }
+        if ($this->request->getCancelMode() !== null) {
+            $json["cancelMode"] = $this->request->getCancelMode();
+        }
+        if ($this->request->getCancelAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getCancelAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["cancelAcquireActions"] = $array;
         }
         if ($this->request->getVerifyActions() !== null) {
             $array = [];
@@ -2765,6 +2795,14 @@ class CreateAwaitByUserIdTask extends Gs2RestSessionTask {
             }
             $json["config"] = $array;
         }
+        if ($this->request->getRevertAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getRevertAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["revertAcquireActions"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -3193,6 +3231,147 @@ class AcquireByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class CancelAwaitTask extends Gs2RestSessionTask {
+
+    /**
+     * @var CancelAwaitRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * CancelAwaitTask constructor.
+     * @param Gs2RestSession $session
+     * @param CancelAwaitRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        CancelAwaitRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            CancelAwaitResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "exchange", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/exchange/await/{awaitName}/cancel";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{awaitName}", $this->request->getAwaitName() === null|| strlen($this->request->getAwaitName()) == 0 ? "null" : $this->request->getAwaitName(), $url);
+
+        $json = [];
+        if ($this->request->getConfig() !== null) {
+            $array = [];
+            foreach ($this->request->getConfig() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["config"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class CancelAwaitByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var CancelAwaitByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * CancelAwaitByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param CancelAwaitByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        CancelAwaitByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            CancelAwaitByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "exchange", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/exchange/await/{awaitName}/cancel";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{awaitName}", $this->request->getAwaitName() === null|| strlen($this->request->getAwaitName()) == 0 ? "null" : $this->request->getAwaitName(), $url);
+
+        $json = [];
+        if ($this->request->getConfig() !== null) {
+            $array = [];
+            foreach ($this->request->getConfig() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["config"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class AcquireForceByUserIdTask extends Gs2RestSessionTask {
 
     /**
@@ -3310,6 +3489,71 @@ class SkipByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getRate() !== null) {
             $json["rate"] = $this->request->getRate();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreAwaitByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreAwaitByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreAwaitByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreAwaitByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreAwaitByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreAwaitByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "exchange", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/exchange/await/restore";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getExchangeAwait() !== null) {
+            $json["exchangeAwait"] = $this->request->getExchangeAwait()->toJson();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -3497,6 +3741,65 @@ class CreateAwaitByStampSheetTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "exchange", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/await/create";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreAwaitByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreAwaitByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreAwaitByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreAwaitByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreAwaitByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreAwaitByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "exchange", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/await/restore";
 
         $json = [];
         if ($this->request->getStampSheet() !== null) {
@@ -5231,6 +5534,72 @@ class Gs2ExchangeRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Cancel Exchange Await
+     *
+     * @param CancelAwaitRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#cancelawait
+     */
+    public function cancelAwaitAsync(
+            CancelAwaitRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new CancelAwaitTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Cancel Exchange Await
+     *
+     * @param CancelAwaitRequest $request
+     * @return CancelAwaitResult
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#cancelawait
+     */
+    public function cancelAwait (
+            CancelAwaitRequest $request
+    ): CancelAwaitResult {
+        return $this->cancelAwaitAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Cancel Exchange Await by User ID
+     *
+     * @param CancelAwaitByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#cancelawaitbyuserid
+     */
+    public function cancelAwaitByUserIdAsync(
+            CancelAwaitByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new CancelAwaitByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Cancel Exchange Await by User ID
+     *
+     * @param CancelAwaitByUserIdRequest $request
+     * @return CancelAwaitByUserIdResult
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#cancelawaitbyuserid
+     */
+    public function cancelAwaitByUserId (
+            CancelAwaitByUserIdRequest $request
+    ): CancelAwaitByUserIdResult {
+        return $this->cancelAwaitByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Receive rewards for Exchange Await without waiting for the lock time
      *
      * @param AcquireForceByUserIdRequest $request
@@ -5292,6 +5661,39 @@ class Gs2ExchangeRestClient extends AbstractGs2Client {
             SkipByUserIdRequest $request
     ): SkipByUserIdResult {
         return $this->skipByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a deleted Exchange Await by User ID
+     *
+     * @param RestoreAwaitByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#restoreawaitbyuserid
+     */
+    public function restoreAwaitByUserIdAsync(
+            RestoreAwaitByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreAwaitByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted Exchange Await by User ID
+     *
+     * @param RestoreAwaitByUserIdRequest $request
+     * @return RestoreAwaitByUserIdResult
+     * @see https://docs.gs2.io/api_reference/exchange/sdk/#restoreawaitbyuserid
+     */
+    public function restoreAwaitByUserId (
+            RestoreAwaitByUserIdRequest $request
+    ): RestoreAwaitByUserIdResult {
+        return $this->restoreAwaitByUserIdAsync(
             $request
         )->wait();
     }
@@ -5391,6 +5793,39 @@ class Gs2ExchangeRestClient extends AbstractGs2Client {
             CreateAwaitByStampSheetRequest $request
     ): CreateAwaitByStampSheetResult {
         return $this->createAwaitByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a deleted Exchange Await as an acquire action
+     *
+     * @param RestoreAwaitByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/exchange/stamp_sheet/#gs2exchangerestoreawaitbyuserid
+     */
+    public function restoreAwaitByStampSheetAsync(
+            RestoreAwaitByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreAwaitByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted Exchange Await as an acquire action
+     *
+     * @param RestoreAwaitByStampSheetRequest $request
+     * @return RestoreAwaitByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/exchange/stamp_sheet/#gs2exchangerestoreawaitbyuserid
+     */
+    public function restoreAwaitByStampSheet (
+            RestoreAwaitByStampSheetRequest $request
+    ): RestoreAwaitByStampSheetResult {
+        return $this->restoreAwaitByStampSheetAsync(
             $request
         )->wait();
     }

@@ -19,6 +19,7 @@ namespace Gs2\Exchange\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Exchange\Model\Config;
+use Gs2\Exchange\Model\AcquireAction;
 use Gs2\Exchange\Model\Await;
 
 /**
@@ -29,6 +30,8 @@ use Gs2\Exchange\Model\Await;
 class DeleteAwaitResult implements IResult {
     /** @var Await Exchange Await */
     private $item;
+    /** @var array Acquire actions that revert this deletion (recreates the await as it was, with the same name). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Await|null Exchange Await */
 	public function getItem(): ?Await {
@@ -49,17 +52,48 @@ class DeleteAwaitResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this deletion (recreates the await as it was, with the same name). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this deletion (recreates the await as it was, with the same name). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this deletion (recreates the await as it was, with the same name). Set only when the user ID is specified
+     * @return DeleteAwaitResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): DeleteAwaitResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?DeleteAwaitResult {
         if ($data === null) {
             return null;
         }
         return (new DeleteAwaitResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Await::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Await::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

@@ -21,6 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Inventory\Model\ItemSet;
 use Gs2\Inventory\Model\ItemModel;
 use Gs2\Inventory\Model\Inventory;
+use Gs2\Inventory\Model\AcquireAction;
 
 /**
  * Result of consumeItemSet: Consume Item Sets
@@ -34,6 +35,8 @@ class ConsumeItemSetResult implements IResult {
     private $itemModel;
     /** @var Inventory Inventory */
     private $inventory;
+    /** @var array Acquire actions that revert this consumption. Returns the quantity actually consumed after scripts and buffs are applied, grouped by the expiration date of the consumed item sets. Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return array|null List of Item Sets per post-consumption */
 	public function getItems(): ?array {
@@ -92,6 +95,25 @@ class ConsumeItemSetResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this consumption. Returns the quantity actually consumed after scripts and buffs are applied, grouped by the expiration date of the consumed item sets. Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this consumption. Returns the quantity actually consumed after scripts and buffs are applied, grouped by the expiration date of the consumed item sets. Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this consumption. Returns the quantity actually consumed after scripts and buffs are applied, grouped by the expiration date of the consumed item sets. Set only when the user ID is specified
+     * @return ConsumeItemSetResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): ConsumeItemSetResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?ConsumeItemSetResult {
         if ($data === null) {
             return null;
@@ -104,7 +126,13 @@ class ConsumeItemSetResult implements IResult {
                 $data['items']
             ))
             ->withItemModel(array_key_exists('itemModel', $data) && $data['itemModel'] !== null ? ItemModel::fromJson($data['itemModel']) : null)
-            ->withInventory(array_key_exists('inventory', $data) && $data['inventory'] !== null ? Inventory::fromJson($data['inventory']) : null);
+            ->withInventory(array_key_exists('inventory', $data) && $data['inventory'] !== null ? Inventory::fromJson($data['inventory']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
@@ -117,6 +145,12 @@ class ConsumeItemSetResult implements IResult {
             ),
             "itemModel" => $this->getItemModel() !== null ? $this->getItemModel()->toJson() : null,
             "inventory" => $this->getInventory() !== null ? $this->getInventory()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

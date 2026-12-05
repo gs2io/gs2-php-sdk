@@ -1648,6 +1648,12 @@ class TriggerByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getEventId() !== null) {
             $json["eventId"] = $this->request->getEventId();
         }
+        if ($this->request->getTriggeredAt() !== null) {
+            $json["triggeredAt"] = $this->request->getTriggeredAt();
+        }
+        if ($this->request->getExpiresAt() !== null) {
+            $json["expiresAt"] = $this->request->getExpiresAt();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }

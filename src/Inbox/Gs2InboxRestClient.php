@@ -85,12 +85,18 @@ use Gs2\Inbox\Request\BatchReadMessagesRequest;
 use Gs2\Inbox\Result\BatchReadMessagesResult;
 use Gs2\Inbox\Request\BatchReadMessagesByUserIdRequest;
 use Gs2\Inbox\Result\BatchReadMessagesByUserIdResult;
+use Gs2\Inbox\Request\RestoreMessageByUserIdRequest;
+use Gs2\Inbox\Result\RestoreMessageByUserIdResult;
 use Gs2\Inbox\Request\DeleteMessageRequest;
 use Gs2\Inbox\Result\DeleteMessageResult;
 use Gs2\Inbox\Request\DeleteMessageByUserIdRequest;
 use Gs2\Inbox\Result\DeleteMessageByUserIdResult;
 use Gs2\Inbox\Request\SendByStampSheetRequest;
 use Gs2\Inbox\Result\SendByStampSheetResult;
+use Gs2\Inbox\Request\CloseByStampSheetRequest;
+use Gs2\Inbox\Result\CloseByStampSheetResult;
+use Gs2\Inbox\Request\RestoreByStampSheetRequest;
+use Gs2\Inbox\Result\RestoreByStampSheetResult;
 use Gs2\Inbox\Request\OpenByStampTaskRequest;
 use Gs2\Inbox\Result\OpenByStampTaskResult;
 use Gs2\Inbox\Request\DeleteMessageByStampTaskRequest;
@@ -1959,6 +1965,71 @@ class BatchReadMessagesByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class RestoreMessageByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreMessageByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreMessageByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreMessageByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreMessageByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreMessageByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "inbox", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/message/restore";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getMessage() !== null) {
+            $json["message"] = $this->request->getMessage()->toJson();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DeleteMessageTask extends Gs2RestSessionTask {
 
     /**
@@ -2120,6 +2191,124 @@ class SendByStampSheetTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "inbox", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/send";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class CloseByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var CloseByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * CloseByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param CloseByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        CloseByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            CloseByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "inbox", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/close";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "inbox", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/restore";
 
         $json = [];
         if ($this->request->getStampSheet() !== null) {
@@ -4182,6 +4371,39 @@ class Gs2InboxRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Restore a deleted message by User ID
+     *
+     * @param RestoreMessageByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/inbox/sdk/#restoremessagebyuserid
+     */
+    public function restoreMessageByUserIdAsync(
+            RestoreMessageByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreMessageByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted message by User ID
+     *
+     * @param RestoreMessageByUserIdRequest $request
+     * @return RestoreMessageByUserIdResult
+     * @see https://docs.gs2.io/api_reference/inbox/sdk/#restoremessagebyuserid
+     */
+    public function restoreMessageByUserId (
+            RestoreMessageByUserIdRequest $request
+    ): RestoreMessageByUserIdResult {
+        return $this->restoreMessageByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Delete message
      *
      * @param DeleteMessageRequest $request
@@ -4276,6 +4498,72 @@ class Gs2InboxRestClient extends AbstractGs2Client {
             SendByStampSheetRequest $request
     ): SendByStampSheetResult {
         return $this->sendByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Return a message to the unread state as an acquire action
+     *
+     * @param CloseByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/inbox/stamp_sheet/#gs2inboxclosemessagebyuserid
+     */
+    public function closeByStampSheetAsync(
+            CloseByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new CloseByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Return a message to the unread state as an acquire action
+     *
+     * @param CloseByStampSheetRequest $request
+     * @return CloseByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/inbox/stamp_sheet/#gs2inboxclosemessagebyuserid
+     */
+    public function closeByStampSheet (
+            CloseByStampSheetRequest $request
+    ): CloseByStampSheetResult {
+        return $this->closeByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a deleted message as an acquire action
+     *
+     * @param RestoreByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/inbox/stamp_sheet/#gs2inboxrestoremessagebyuserid
+     */
+    public function restoreByStampSheetAsync(
+            RestoreByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted message as an acquire action
+     *
+     * @param RestoreByStampSheetRequest $request
+     * @return RestoreByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/inbox/stamp_sheet/#gs2inboxrestoremessagebyuserid
+     */
+    public function restoreByStampSheet (
+            RestoreByStampSheetRequest $request
+    ): RestoreByStampSheetResult {
+        return $this->restoreByStampSheetAsync(
             $request
         )->wait();
     }

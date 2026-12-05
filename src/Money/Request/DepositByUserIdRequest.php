@@ -35,6 +35,8 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
     private $price;
     /** @var int Quantity of premium currency to be granted */
     private $count;
+    /** @var bool Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -119,6 +121,22 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
 		$this->count = $count;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs
+     * @return DepositByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): DepositByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -159,6 +177,7 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
             ->withSlot(array_key_exists('slot', $data) && $data['slot'] !== null ? $data['slot'] : null)
             ->withPrice(array_key_exists('price', $data) && $data['price'] !== null ? $data['price'] : null)
             ->withCount(array_key_exists('count', $data) && $data['count'] !== null ? $data['count'] : null)
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -169,6 +188,7 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
             "slot" => $this->getSlot(),
             "price" => $this->getPrice(),
             "count" => $this->getCount(),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

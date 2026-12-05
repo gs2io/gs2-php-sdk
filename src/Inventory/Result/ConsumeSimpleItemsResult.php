@@ -19,6 +19,7 @@ namespace Gs2\Inventory\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Inventory\Model\SimpleItem;
+use Gs2\Inventory\Model\AcquireAction;
 
 /**
  * Result of consumeSimpleItems: Consume Simple Items
@@ -28,6 +29,8 @@ use Gs2\Inventory\Model\SimpleItem;
 class ConsumeSimpleItemsResult implements IResult {
     /** @var array List of Simple Items per post-consumption */
     private $items;
+    /** @var array Acquire actions that revert this consumption. Returns the quantities actually consumed after scripts and buffs are applied. Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return array|null List of Simple Items per post-consumption */
 	public function getItems(): ?array {
@@ -48,6 +51,25 @@ class ConsumeSimpleItemsResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this consumption. Returns the quantities actually consumed after scripts and buffs are applied. Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this consumption. Returns the quantities actually consumed after scripts and buffs are applied. Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this consumption. Returns the quantities actually consumed after scripts and buffs are applied. Set only when the user ID is specified
+     * @return ConsumeSimpleItemsResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): ConsumeSimpleItemsResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?ConsumeSimpleItemsResult {
         if ($data === null) {
             return null;
@@ -58,6 +80,12 @@ class ConsumeSimpleItemsResult implements IResult {
                     return SimpleItem::fromJson($item);
                 },
                 $data['items']
+            ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
             ));
     }
 
@@ -68,6 +96,12 @@ class ConsumeSimpleItemsResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getItems()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
         );
     }

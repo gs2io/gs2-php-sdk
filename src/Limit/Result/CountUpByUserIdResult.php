@@ -19,6 +19,7 @@ namespace Gs2\Limit\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Limit\Model\Counter;
+use Gs2\Limit\Model\AcquireAction;
 
 /**
  * Result of countUpByUserId: Count-up by User ID
@@ -28,6 +29,8 @@ use Gs2\Limit\Model\Counter;
 class CountUpByUserIdResult implements IResult {
     /** @var Counter Counter with increased count */
     private $item;
+    /** @var array Acquire actions that revert this count-up (counts down by the same value). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Counter|null Counter with increased count */
 	public function getItem(): ?Counter {
@@ -48,17 +51,48 @@ class CountUpByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this count-up (counts down by the same value). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this count-up (counts down by the same value). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this count-up (counts down by the same value). Set only when the user ID is specified
+     * @return CountUpByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): CountUpByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?CountUpByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new CountUpByUserIdResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Counter::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Counter::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

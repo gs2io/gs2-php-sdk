@@ -21,6 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Money2\Model\WalletSummary;
 use Gs2\Money2\Model\DepositTransaction;
 use Gs2\Money2\Model\Wallet;
+use Gs2\Money2\Model\AcquireAction;
 
 /**
  * Result of withdraw: Withdraw balance from wallet
@@ -32,6 +33,8 @@ class WithdrawResult implements IResult {
     private $item;
     /** @var array List of consumed deposit transactions */
     private $withdrawTransactions;
+    /** @var array Acquire actions that revert this withdrawal. Deposits the withdrawn transactions back at the same prices (paid currency returns as paid currency). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Wallet|null Post-withdraw Wallet */
 	public function getItem(): ?Wallet {
@@ -71,6 +74,25 @@ class WithdrawResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this withdrawal. Deposits the withdrawn transactions back at the same prices (paid currency returns as paid currency). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this withdrawal. Deposits the withdrawn transactions back at the same prices (paid currency returns as paid currency). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this withdrawal. Deposits the withdrawn transactions back at the same prices (paid currency returns as paid currency). Set only when the user ID is specified
+     * @return WithdrawResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): WithdrawResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?WithdrawResult {
         if ($data === null) {
             return null;
@@ -82,6 +104,12 @@ class WithdrawResult implements IResult {
                     return DepositTransaction::fromJson($item);
                 },
                 $data['withdrawTransactions']
+            ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
             ));
     }
 
@@ -93,6 +121,12 @@ class WithdrawResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getWithdrawTransactions()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
         );
     }

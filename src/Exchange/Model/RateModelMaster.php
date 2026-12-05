@@ -63,6 +63,14 @@ class RateModelMaster implements IModel {
 	 */
 	private $acquireActions;
 	/**
+     * @var string Behavior when an exchange await is canceled
+	 */
+	private $cancelMode;
+	/**
+     * @var array Acquire actions executed when an exchange await is canceled
+	 */
+	private $cancelAcquireActions;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -218,6 +226,38 @@ class RateModelMaster implements IModel {
 		$this->acquireActions = $acquireActions;
 		return $this;
 	}
+    /** @return string|null Behavior when an exchange await is canceled */
+	public function getCancelMode(): ?string {
+		return $this->cancelMode;
+	}
+    /** @param string|null $cancelMode Behavior when an exchange await is canceled */
+	public function setCancelMode(?string $cancelMode) {
+		$this->cancelMode = $cancelMode;
+	}
+    /**
+     * @param string|null $cancelMode Behavior when an exchange await is canceled
+     * @return RateModelMaster
+     */
+	public function withCancelMode(?string $cancelMode): RateModelMaster {
+		$this->cancelMode = $cancelMode;
+		return $this;
+	}
+    /** @return array|null Acquire actions executed when an exchange await is canceled */
+	public function getCancelAcquireActions(): ?array {
+		return $this->cancelAcquireActions;
+	}
+    /** @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled */
+	public function setCancelAcquireActions(?array $cancelAcquireActions) {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+	}
+    /**
+     * @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled
+     * @return RateModelMaster
+     */
+	public function withCancelAcquireActions(?array $cancelAcquireActions): RateModelMaster {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -296,6 +336,13 @@ class RateModelMaster implements IModel {
                 },
                 $data['acquireActions']
             ))
+            ->withCancelMode(array_key_exists('cancelMode', $data) && $data['cancelMode'] !== null ? $data['cancelMode'] : null)
+            ->withCancelAcquireActions(!array_key_exists('cancelAcquireActions', $data) || $data['cancelAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['cancelAcquireActions']
+            ))
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -326,6 +373,13 @@ class RateModelMaster implements IModel {
                     return $item->toJson();
                 },
                 $this->getAcquireActions()
+            ),
+            "cancelMode" => $this->getCancelMode(),
+            "cancelAcquireActions" => $this->getCancelAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getCancelAcquireActions()
             ),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

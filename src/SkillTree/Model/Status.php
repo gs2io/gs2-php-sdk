@@ -43,6 +43,10 @@ class Status implements IModel {
 	 */
 	private $releasedNodeNames;
 	/**
+     * @var array Acquire actions that return the resources paid for releasing nodes
+	 */
+	private $revertAcquireActions;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -118,6 +122,22 @@ class Status implements IModel {
 		$this->releasedNodeNames = $releasedNodeNames;
 		return $this;
 	}
+    /** @return array|null Acquire actions that return the resources paid for releasing nodes */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+    /** @param array|null $revertAcquireActions Acquire actions that return the resources paid for releasing nodes */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that return the resources paid for releasing nodes
+     * @return Status
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): Status {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -181,6 +201,12 @@ class Status implements IModel {
                 },
                 $data['releasedNodeNames']
             ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ))
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -196,6 +222,12 @@ class Status implements IModel {
                     return $item;
                 },
                 $this->getReleasedNodeNames()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

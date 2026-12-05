@@ -42,6 +42,10 @@ class CreateRateModelMasterRequest extends Gs2BasicRequest {
     private $lockTime;
     /** @var array List of Acquire Actions */
     private $acquireActions;
+    /** @var string Behavior when an exchange await is canceled */
+    private $cancelMode;
+    /** @var array Acquire actions executed when an exchange await is canceled */
+    private $cancelAcquireActions;
     /** @var array List of Verify Actions */
     private $verifyActions;
     /** @var array List of Consume Actions */
@@ -158,6 +162,38 @@ class CreateRateModelMasterRequest extends Gs2BasicRequest {
 		$this->acquireActions = $acquireActions;
 		return $this;
 	}
+    /** @return string|null Behavior when an exchange await is canceled */
+	public function getCancelMode(): ?string {
+		return $this->cancelMode;
+	}
+    /** @param string|null $cancelMode Behavior when an exchange await is canceled */
+	public function setCancelMode(?string $cancelMode) {
+		$this->cancelMode = $cancelMode;
+	}
+    /**
+     * @param string|null $cancelMode Behavior when an exchange await is canceled
+     * @return CreateRateModelMasterRequest
+     */
+	public function withCancelMode(?string $cancelMode): CreateRateModelMasterRequest {
+		$this->cancelMode = $cancelMode;
+		return $this;
+	}
+    /** @return array|null Acquire actions executed when an exchange await is canceled */
+	public function getCancelAcquireActions(): ?array {
+		return $this->cancelAcquireActions;
+	}
+    /** @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled */
+	public function setCancelAcquireActions(?array $cancelAcquireActions) {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+	}
+    /**
+     * @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled
+     * @return CreateRateModelMasterRequest
+     */
+	public function withCancelAcquireActions(?array $cancelAcquireActions): CreateRateModelMasterRequest {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+		return $this;
+	}
     /** @return array|null List of Verify Actions */
 	public function getVerifyActions(): ?array {
 		return $this->verifyActions;
@@ -208,6 +244,13 @@ class CreateRateModelMasterRequest extends Gs2BasicRequest {
                 },
                 $data['acquireActions']
             ))
+            ->withCancelMode(array_key_exists('cancelMode', $data) && $data['cancelMode'] !== null ? $data['cancelMode'] : null)
+            ->withCancelAcquireActions(!array_key_exists('cancelAcquireActions', $data) || $data['cancelAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['cancelAcquireActions']
+            ))
             ->withVerifyActions(!array_key_exists('verifyActions', $data) || $data['verifyActions'] === null ? null : array_map(
                 function ($item) {
                     return VerifyAction::fromJson($item);
@@ -235,6 +278,13 @@ class CreateRateModelMasterRequest extends Gs2BasicRequest {
                     return $item->toJson();
                 },
                 $this->getAcquireActions()
+            ),
+            "cancelMode" => $this->getCancelMode(),
+            "cancelAcquireActions" => $this->getCancelAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getCancelAcquireActions()
             ),
             "verifyActions" => $this->getVerifyActions() === null ? null : array_map(
                 function ($item) {

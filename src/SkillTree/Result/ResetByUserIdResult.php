@@ -18,6 +18,7 @@
 namespace Gs2\SkillTree\Result;
 
 use Gs2\Core\Model\IResult;
+use Gs2\SkillTree\Model\AcquireAction;
 use Gs2\SkillTree\Model\Status;
 use Gs2\Core\Model\VerifyActionResult as CoreVerifyActionResult;
 use Gs2\Core\Model\ConsumeActionResult as CoreConsumeActionResult;

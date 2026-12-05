@@ -39,8 +39,6 @@ class CreateNodeModelMasterRequest extends Gs2BasicRequest {
     private $releaseVerifyActions;
     /** @var array Release Consume Actions */
     private $releaseConsumeActions;
-    /** @var float Restrain Return Rate */
-    private $restrainReturnRate;
     /** @var array List of Premise Node Names */
     private $premiseNodeNames;
     /** @return string|null Namespace name */
@@ -139,22 +137,6 @@ class CreateNodeModelMasterRequest extends Gs2BasicRequest {
 		$this->releaseConsumeActions = $releaseConsumeActions;
 		return $this;
 	}
-    /** @return float|null Restrain Return Rate */
-	public function getRestrainReturnRate(): ?float {
-		return $this->restrainReturnRate;
-	}
-    /** @param float|null $restrainReturnRate Restrain Return Rate */
-	public function setRestrainReturnRate(?float $restrainReturnRate) {
-		$this->restrainReturnRate = $restrainReturnRate;
-	}
-    /**
-     * @param float|null $restrainReturnRate Restrain Return Rate
-     * @return CreateNodeModelMasterRequest
-     */
-	public function withRestrainReturnRate(?float $restrainReturnRate): CreateNodeModelMasterRequest {
-		$this->restrainReturnRate = $restrainReturnRate;
-		return $this;
-	}
     /** @return array|null List of Premise Node Names */
 	public function getPremiseNodeNames(): ?array {
 		return $this->premiseNodeNames;
@@ -193,7 +175,6 @@ class CreateNodeModelMasterRequest extends Gs2BasicRequest {
                 },
                 $data['releaseConsumeActions']
             ))
-            ->withRestrainReturnRate(array_key_exists('restrainReturnRate', $data) && $data['restrainReturnRate'] !== null ? $data['restrainReturnRate'] : null)
             ->withPremiseNodeNames(!array_key_exists('premiseNodeNames', $data) || $data['premiseNodeNames'] === null ? null : array_map(
                 function ($item) {
                     return $item;
@@ -220,7 +201,6 @@ class CreateNodeModelMasterRequest extends Gs2BasicRequest {
                 },
                 $this->getReleaseConsumeActions()
             ),
-            "restrainReturnRate" => $this->getRestrainReturnRate(),
             "premiseNodeNames" => $this->getPremiseNodeNames() === null ? null : array_map(
                 function ($item) {
                     return $item;

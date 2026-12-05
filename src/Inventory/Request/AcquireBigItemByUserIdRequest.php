@@ -35,6 +35,8 @@ class AcquireBigItemByUserIdRequest extends Gs2BasicRequest {
     private $itemName;
     /** @var string Acquisition quantity for a Big Item */
     private $acquireCount;
+    /** @var bool Whether to ignore buffs. Used when reverting a consumption so that the quantity is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -119,6 +121,22 @@ class AcquireBigItemByUserIdRequest extends Gs2BasicRequest {
 		$this->acquireCount = $acquireCount;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting a consumption so that the quantity is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a consumption so that the quantity is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a consumption so that the quantity is not changed by buffs
+     * @return AcquireBigItemByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): AcquireBigItemByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -159,6 +177,7 @@ class AcquireBigItemByUserIdRequest extends Gs2BasicRequest {
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
             ->withItemName(array_key_exists('itemName', $data) && $data['itemName'] !== null ? $data['itemName'] : null)
             ->withAcquireCount(array_key_exists('acquireCount', $data) && $data['acquireCount'] !== null ? $data['acquireCount'] : null)
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -169,6 +188,7 @@ class AcquireBigItemByUserIdRequest extends Gs2BasicRequest {
             "userId" => $this->getUserId(),
             "itemName" => $this->getItemName(),
             "acquireCount" => $this->getAcquireCount(),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

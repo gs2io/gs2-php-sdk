@@ -19,6 +19,7 @@ namespace Gs2\Experience\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Experience\Model\Status;
+use Gs2\Experience\Model\AcquireAction;
 
 /**
  * Result of subExperience: Subtract experience
@@ -28,6 +29,8 @@ use Gs2\Experience\Model\Status;
 class SubExperienceResult implements IResult {
     /** @var Status Status after subtraction */
     private $item;
+    /** @var array Acquire actions that revert this subtraction. Returns the experience actually subtracted after scripts and buffs are applied. Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Status|null Status after subtraction */
 	public function getItem(): ?Status {
@@ -48,17 +51,48 @@ class SubExperienceResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this subtraction. Returns the experience actually subtracted after scripts and buffs are applied. Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this subtraction. Returns the experience actually subtracted after scripts and buffs are applied. Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this subtraction. Returns the experience actually subtracted after scripts and buffs are applied. Set only when the user ID is specified
+     * @return SubExperienceResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): SubExperienceResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?SubExperienceResult {
         if ($data === null) {
             return null;
         }
         return (new SubExperienceResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

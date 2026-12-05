@@ -33,6 +33,8 @@ class RecoverStaminaByUserIdRequest extends Gs2BasicRequest {
     private $userId;
     /** @var int Amount of stamina recovery */
     private $recoverValue;
+    /** @var bool Whether to ignore buffs. Used when reverting a consumption so that the amount is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -101,6 +103,22 @@ class RecoverStaminaByUserIdRequest extends Gs2BasicRequest {
 		$this->recoverValue = $recoverValue;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting a consumption so that the amount is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a consumption so that the amount is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a consumption so that the amount is not changed by buffs
+     * @return RecoverStaminaByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): RecoverStaminaByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -140,6 +158,7 @@ class RecoverStaminaByUserIdRequest extends Gs2BasicRequest {
             ->withStaminaName(array_key_exists('staminaName', $data) && $data['staminaName'] !== null ? $data['staminaName'] : null)
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
             ->withRecoverValue(array_key_exists('recoverValue', $data) && $data['recoverValue'] !== null ? $data['recoverValue'] : null)
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -149,6 +168,7 @@ class RecoverStaminaByUserIdRequest extends Gs2BasicRequest {
             "staminaName" => $this->getStaminaName(),
             "userId" => $this->getUserId(),
             "recoverValue" => $this->getRecoverValue(),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

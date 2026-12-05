@@ -46,7 +46,7 @@ class UpdateMissionTaskModelMasterRequest extends Gs2BasicRequest {
     private $verifyCompleteConsumeActions;
     /** @var array Rewards for mission accomplishment */
     private $completeAcquireActions;
-    /** @var string GS2-Schedule event GRN with a set period of time during which rewards can be received */
+    /** @var string GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
     private $challengePeriodEventId;
     /** @var string Name of the task that must be accomplished to attempt this task */
     private $premiseMissionTaskName;
@@ -200,16 +200,16 @@ class UpdateMissionTaskModelMasterRequest extends Gs2BasicRequest {
 		$this->completeAcquireActions = $completeAcquireActions;
 		return $this;
 	}
-    /** @return string|null GS2-Schedule event GRN with a set period of time during which rewards can be received */
+    /** @return string|null GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
 	public function getChallengePeriodEventId(): ?string {
 		return $this->challengePeriodEventId;
 	}
-    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which rewards can be received */
+    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
 	public function setChallengePeriodEventId(?string $challengePeriodEventId) {
 		$this->challengePeriodEventId = $challengePeriodEventId;
 	}
     /**
-     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which rewards can be received
+     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished
      * @return UpdateMissionTaskModelMasterRequest
      */
 	public function withChallengePeriodEventId(?string $challengePeriodEventId): UpdateMissionTaskModelMasterRequest {

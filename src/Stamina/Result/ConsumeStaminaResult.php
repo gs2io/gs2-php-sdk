@@ -23,6 +23,7 @@ use Gs2\Stamina\Model\MaxStaminaTable;
 use Gs2\Stamina\Model\RecoverIntervalTable;
 use Gs2\Stamina\Model\RecoverValueTable;
 use Gs2\Stamina\Model\StaminaModel;
+use Gs2\Stamina\Model\AcquireAction;
 
 /**
  * Result of consumeStamina: Consume Stamina
@@ -34,6 +35,8 @@ class ConsumeStaminaResult implements IResult {
     private $item;
     /** @var StaminaModel Stamina Model */
     private $staminaModel;
+    /** @var array Acquire actions that revert this consumption (recovers the amount actually consumed after buffs are applied). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Stamina|null Stamina */
 	public function getItem(): ?Stamina {
@@ -73,19 +76,50 @@ class ConsumeStaminaResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this consumption (recovers the amount actually consumed after buffs are applied). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this consumption (recovers the amount actually consumed after buffs are applied). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this consumption (recovers the amount actually consumed after buffs are applied). Set only when the user ID is specified
+     * @return ConsumeStaminaResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): ConsumeStaminaResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?ConsumeStaminaResult {
         if ($data === null) {
             return null;
         }
         return (new ConsumeStaminaResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Stamina::fromJson($data['item']) : null)
-            ->withStaminaModel(array_key_exists('staminaModel', $data) && $data['staminaModel'] !== null ? StaminaModel::fromJson($data['staminaModel']) : null);
+            ->withStaminaModel(array_key_exists('staminaModel', $data) && $data['staminaModel'] !== null ? StaminaModel::fromJson($data['staminaModel']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "staminaModel" => $this->getStaminaModel() !== null ? $this->getStaminaModel()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

@@ -3257,6 +3257,9 @@ class ConsumeStaminaByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getConsumeValue() !== null) {
             $json["consumeValue"] = $this->request->getConsumeValue();
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -3447,6 +3450,9 @@ class RecoverStaminaByUserIdTask extends Gs2RestSessionTask {
         $json = [];
         if ($this->request->getRecoverValue() !== null) {
             $json["recoverValue"] = $this->request->getRecoverValue();
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

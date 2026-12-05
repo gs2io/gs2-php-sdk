@@ -29,6 +29,8 @@ use Gs2\Inbox\Model\Message;
 class DeleteMessageByUserIdResult implements IResult {
     /** @var Message Message deleted */
     private $item;
+    /** @var array Acquire actions that revert this deletion (restores the message as it was, with the same name and read status). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Message|null Message deleted */
 	public function getItem(): ?Message {
@@ -49,17 +51,48 @@ class DeleteMessageByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this deletion (restores the message as it was, with the same name and read status). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this deletion (restores the message as it was, with the same name and read status). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this deletion (restores the message as it was, with the same name and read status). Set only when the user ID is specified
+     * @return DeleteMessageByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): DeleteMessageByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?DeleteMessageByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new DeleteMessageByUserIdResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Message::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Message::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

@@ -20,6 +20,7 @@ namespace Gs2\SerialKey\Result;
 use Gs2\Core\Model\IResult;
 use Gs2\SerialKey\Model\SerialKey;
 use Gs2\SerialKey\Model\CampaignModel;
+use Gs2\SerialKey\Model\AcquireAction;
 
 /**
  * Result of useByUserId: Use Serial Code by User ID
@@ -31,6 +32,8 @@ class UseByUserIdResult implements IResult {
     private $item;
     /** @var CampaignModel Campaign Model */
     private $campaignModel;
+    /** @var array Acquire actions that revert this use (returns the serial code to the unused state). Empty when a campaign code is used, since nothing is consumed. Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return SerialKey|null Serial Code */
 	public function getItem(): ?SerialKey {
@@ -70,19 +73,50 @@ class UseByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this use (returns the serial code to the unused state). Empty when a campaign code is used, since nothing is consumed. Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this use (returns the serial code to the unused state). Empty when a campaign code is used, since nothing is consumed. Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this use (returns the serial code to the unused state). Empty when a campaign code is used, since nothing is consumed. Set only when the user ID is specified
+     * @return UseByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): UseByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?UseByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new UseByUserIdResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? SerialKey::fromJson($data['item']) : null)
-            ->withCampaignModel(array_key_exists('campaignModel', $data) && $data['campaignModel'] !== null ? CampaignModel::fromJson($data['campaignModel']) : null);
+            ->withCampaignModel(array_key_exists('campaignModel', $data) && $data['campaignModel'] !== null ? CampaignModel::fromJson($data['campaignModel']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "campaignModel" => $this->getCampaignModel() !== null ? $this->getCampaignModel()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

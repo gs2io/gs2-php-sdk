@@ -35,6 +35,8 @@ class MarkReceivedByUserIdResult implements IResult {
     private $item;
     /** @var BonusModel Login Bonus Model */
     private $bonusModel;
+    /** @var array Acquire actions that revert this mark (unmarks the received step). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return ReceiveStatus|null ReceiveStatus */
 	public function getItem(): ?ReceiveStatus {
@@ -74,19 +76,50 @@ class MarkReceivedByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this mark (unmarks the received step). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this mark (unmarks the received step). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this mark (unmarks the received step). Set only when the user ID is specified
+     * @return MarkReceivedByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): MarkReceivedByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?MarkReceivedByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new MarkReceivedByUserIdResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? ReceiveStatus::fromJson($data['item']) : null)
-            ->withBonusModel(array_key_exists('bonusModel', $data) && $data['bonusModel'] !== null ? BonusModel::fromJson($data['bonusModel']) : null);
+            ->withBonusModel(array_key_exists('bonusModel', $data) && $data['bonusModel'] !== null ? BonusModel::fromJson($data['bonusModel']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "bonusModel" => $this->getBonusModel() !== null ? $this->getBonusModel()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

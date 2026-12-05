@@ -5317,6 +5317,9 @@ class AcquireItemSetByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getItemSetName() !== null) {
             $json["itemSetName"] = $this->request->getItemSetName();
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -5525,6 +5528,9 @@ class ConsumeItemSetByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getItemSetName() !== null) {
             $json["itemSetName"] = $this->request->getItemSetName();
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -7276,6 +7282,9 @@ class AcquireSimpleItemsByUserIdTask extends Gs2RestSessionTask {
             }
             $json["acquireCounts"] = $array;
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -7416,6 +7425,9 @@ class ConsumeSimpleItemsByUserIdTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["consumeCounts"] = $array;
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -8257,6 +8269,9 @@ class AcquireBigItemByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getAcquireCount() !== null) {
             $json["acquireCount"] = $this->request->getAcquireCount();
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -8389,6 +8404,9 @@ class ConsumeBigItemByUserIdTask extends Gs2RestSessionTask {
         $json = [];
         if ($this->request->getConsumeCount() !== null) {
             $json["consumeCount"] = $this->request->getConsumeCount();
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

@@ -59,6 +59,10 @@ class QuestModel implements IModel {
 	 */
 	private $consumeActions;
 	/**
+     * @var string Mode of the acquire actions executed when the quest fails
+	 */
+	private $failedAcquireActionsMode;
+	/**
      * @var array Failed Acquire Actions
 	 */
 	private $failedAcquireActions;
@@ -194,6 +198,22 @@ class QuestModel implements IModel {
 		$this->consumeActions = $consumeActions;
 		return $this;
 	}
+    /** @return string|null Mode of the acquire actions executed when the quest fails */
+	public function getFailedAcquireActionsMode(): ?string {
+		return $this->failedAcquireActionsMode;
+	}
+    /** @param string|null $failedAcquireActionsMode Mode of the acquire actions executed when the quest fails */
+	public function setFailedAcquireActionsMode(?string $failedAcquireActionsMode) {
+		$this->failedAcquireActionsMode = $failedAcquireActionsMode;
+	}
+    /**
+     * @param string|null $failedAcquireActionsMode Mode of the acquire actions executed when the quest fails
+     * @return QuestModel
+     */
+	public function withFailedAcquireActionsMode(?string $failedAcquireActionsMode): QuestModel {
+		$this->failedAcquireActionsMode = $failedAcquireActionsMode;
+		return $this;
+	}
     /** @return array|null Failed Acquire Actions */
 	public function getFailedAcquireActions(): ?array {
 		return $this->failedAcquireActions;
@@ -260,6 +280,7 @@ class QuestModel implements IModel {
                 },
                 $data['consumeActions']
             ))
+            ->withFailedAcquireActionsMode(array_key_exists('failedAcquireActionsMode', $data) && $data['failedAcquireActionsMode'] !== null ? $data['failedAcquireActionsMode'] : null)
             ->withFailedAcquireActions(!array_key_exists('failedAcquireActions', $data) || $data['failedAcquireActions'] === null ? null : array_map(
                 function ($item) {
                     return AcquireAction::fromJson($item);
@@ -304,6 +325,7 @@ class QuestModel implements IModel {
                 },
                 $this->getConsumeActions()
             ),
+            "failedAcquireActionsMode" => $this->getFailedAcquireActionsMode(),
             "failedAcquireActions" => $this->getFailedAcquireActions() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

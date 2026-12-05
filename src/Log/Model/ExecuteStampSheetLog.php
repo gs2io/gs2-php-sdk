@@ -21,7 +21,7 @@ use Gs2\Core\Model\IModel;
 
 
 /**
- * Transaction Execution Log
+ * Acquire Action Execution Log
  *
  * @see https://docs.gs2.io/api_reference/log/sdk/#executestampsheetlog
  */

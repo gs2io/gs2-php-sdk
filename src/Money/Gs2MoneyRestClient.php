@@ -1277,6 +1277,9 @@ class DepositByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getCount() !== null) {
             $json["count"] = $this->request->getCount();
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -1413,6 +1416,9 @@ class WithdrawByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getPaidOnly() !== null) {
             $json["paidOnly"] = $this->request->getPaidOnly();
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

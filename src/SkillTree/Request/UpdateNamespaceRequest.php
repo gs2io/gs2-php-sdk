@@ -39,7 +39,7 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $transactionSettingV2;
     /** @var ScriptSetting Script setting to be executed when a node is released */
     private $releaseScript;
-    /** @var ScriptSetting Script setting to be executed when a node is restrained */
+    /** @var ScriptSetting Script setting to be executed when the status is reset and the released nodes are reverted to unreleased */
     private $restrainScript;
     /** @var LogSetting Log Output Setting */
     private $logSetting;
@@ -130,16 +130,16 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->releaseScript = $releaseScript;
 		return $this;
 	}
-    /** @return ScriptSetting|null Script setting to be executed when a node is restrained */
+    /** @return ScriptSetting|null Script setting to be executed when the status is reset and the released nodes are reverted to unreleased */
 	public function getRestrainScript(): ?ScriptSetting {
 		return $this->restrainScript;
 	}
-    /** @param ScriptSetting|null $restrainScript Script setting to be executed when a node is restrained */
+    /** @param ScriptSetting|null $restrainScript Script setting to be executed when the status is reset and the released nodes are reverted to unreleased */
 	public function setRestrainScript(?ScriptSetting $restrainScript) {
 		$this->restrainScript = $restrainScript;
 	}
     /**
-     * @param ScriptSetting|null $restrainScript Script setting to be executed when a node is restrained
+     * @param ScriptSetting|null $restrainScript Script setting to be executed when the status is reset and the released nodes are reverted to unreleased
      * @return UpdateNamespaceRequest
      */
 	public function withRestrainScript(?ScriptSetting $restrainScript): UpdateNamespaceRequest {

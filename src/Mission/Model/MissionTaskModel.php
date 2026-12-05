@@ -55,7 +55,7 @@ class MissionTaskModel implements IModel {
 	 */
 	private $completeAcquireActions;
 	/**
-     * @var string GS2-Schedule event GRN with a set period of time during which rewards can be received
+     * @var string GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished
 	 */
 	private $challengePeriodEventId;
 	/**
@@ -186,16 +186,16 @@ class MissionTaskModel implements IModel {
 		$this->completeAcquireActions = $completeAcquireActions;
 		return $this;
 	}
-    /** @return string|null GS2-Schedule event GRN with a set period of time during which rewards can be received */
+    /** @return string|null GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
 	public function getChallengePeriodEventId(): ?string {
 		return $this->challengePeriodEventId;
 	}
-    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which rewards can be received */
+    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
 	public function setChallengePeriodEventId(?string $challengePeriodEventId) {
 		$this->challengePeriodEventId = $challengePeriodEventId;
 	}
     /**
-     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which rewards can be received
+     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished
      * @return MissionTaskModel
      */
 	public function withChallengePeriodEventId(?string $challengePeriodEventId): MissionTaskModel {

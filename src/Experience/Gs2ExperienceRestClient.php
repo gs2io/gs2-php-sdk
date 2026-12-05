@@ -2597,6 +2597,9 @@ class AddExperienceByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getTruncateExperienceWhenRankUp() !== null) {
             $json["truncateExperienceWhenRankUp"] = $this->request->getTruncateExperienceWhenRankUp();
         }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2729,6 +2732,9 @@ class SubExperienceByUserIdTask extends Gs2RestSessionTask {
         $json = [];
         if ($this->request->getExperienceValue() !== null) {
             $json["experienceValue"] = $this->request->getExperienceValue();
+        }
+        if ($this->request->getIgnoreBuff() !== null) {
+            $json["ignoreBuff"] = $this->request->getIgnoreBuff();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

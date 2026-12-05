@@ -18,6 +18,7 @@
 namespace Gs2\SkillTree\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\SkillTree\Model\AcquireAction;
 
 /**
  * Request for markReleaseByUserId: Mark a node as released by User ID
@@ -33,6 +34,8 @@ class MarkReleaseByUserIdRequest extends Gs2BasicRequest {
     private $propertyId;
     /** @var array List of Node Model names */
     private $nodeModelNames;
+    /** @var array Acquire actions that revert what the transaction releasing the nodes consumed. The transaction passes them, and they are added to the status to be returned when it is reset. Null means some consume action could not be reverted, and the nodes are not released */
+    private $revertAcquireActions;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -101,6 +104,22 @@ class MarkReleaseByUserIdRequest extends Gs2BasicRequest {
 		$this->nodeModelNames = $nodeModelNames;
 		return $this;
 	}
+    /** @return array|null Acquire actions that revert what the transaction releasing the nodes consumed. The transaction passes them, and they are added to the status to be returned when it is reset. Null means some consume action could not be reverted, and the nodes are not released */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+    /** @param array|null $revertAcquireActions Acquire actions that revert what the transaction releasing the nodes consumed. The transaction passes them, and they are added to the status to be returned when it is reset. Null means some consume action could not be reverted, and the nodes are not released */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert what the transaction releasing the nodes consumed. The transaction passes them, and they are added to the status to be returned when it is reset. Null means some consume action could not be reverted, and the nodes are not released
+     * @return MarkReleaseByUserIdRequest
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): MarkReleaseByUserIdRequest {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -145,6 +164,12 @@ class MarkReleaseByUserIdRequest extends Gs2BasicRequest {
                 },
                 $data['nodeModelNames']
             ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ))
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -158,6 +183,12 @@ class MarkReleaseByUserIdRequest extends Gs2BasicRequest {
                     return $item;
                 },
                 $this->getNodeModelNames()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );

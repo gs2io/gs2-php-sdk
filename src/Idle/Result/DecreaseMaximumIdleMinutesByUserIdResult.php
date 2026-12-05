@@ -19,6 +19,7 @@ namespace Gs2\Idle\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Idle\Model\Status;
+use Gs2\Idle\Model\AcquireAction;
 
 /**
  * Result of decreaseMaximumIdleMinutesByUserId: Decrease the maximum idle time by User ID
@@ -28,6 +29,8 @@ use Gs2\Idle\Model\Status;
 class DecreaseMaximumIdleMinutesByUserIdResult implements IResult {
     /** @var Status Status updated */
     private $item;
+    /** @var array Acquire actions that revert this decrease (increases the maximum idle minutes by the same value). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Status|null Status updated */
 	public function getItem(): ?Status {
@@ -48,17 +51,48 @@ class DecreaseMaximumIdleMinutesByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this decrease (increases the maximum idle minutes by the same value). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this decrease (increases the maximum idle minutes by the same value). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this decrease (increases the maximum idle minutes by the same value). Set only when the user ID is specified
+     * @return DecreaseMaximumIdleMinutesByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): DecreaseMaximumIdleMinutesByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?DecreaseMaximumIdleMinutesByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new DecreaseMaximumIdleMinutesByUserIdResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

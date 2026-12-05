@@ -58,6 +58,14 @@ class RateModel implements IModel {
      * @var array List of Acquire Actions
 	 */
 	private $acquireActions;
+	/**
+     * @var string Behavior when an exchange await is canceled
+	 */
+	private $cancelMode;
+	/**
+     * @var array Acquire actions executed when an exchange await is canceled
+	 */
+	private $cancelAcquireActions;
     /** @return string|null Exchange Rate Model GRN */
 	public function getRateModelId(): ?string {
 		return $this->rateModelId;
@@ -186,6 +194,38 @@ class RateModel implements IModel {
 		$this->acquireActions = $acquireActions;
 		return $this;
 	}
+    /** @return string|null Behavior when an exchange await is canceled */
+	public function getCancelMode(): ?string {
+		return $this->cancelMode;
+	}
+    /** @param string|null $cancelMode Behavior when an exchange await is canceled */
+	public function setCancelMode(?string $cancelMode) {
+		$this->cancelMode = $cancelMode;
+	}
+    /**
+     * @param string|null $cancelMode Behavior when an exchange await is canceled
+     * @return RateModel
+     */
+	public function withCancelMode(?string $cancelMode): RateModel {
+		$this->cancelMode = $cancelMode;
+		return $this;
+	}
+    /** @return array|null Acquire actions executed when an exchange await is canceled */
+	public function getCancelAcquireActions(): ?array {
+		return $this->cancelAcquireActions;
+	}
+    /** @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled */
+	public function setCancelAcquireActions(?array $cancelAcquireActions) {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+	}
+    /**
+     * @param array|null $cancelAcquireActions Acquire actions executed when an exchange await is canceled
+     * @return RateModel
+     */
+	public function withCancelAcquireActions(?array $cancelAcquireActions): RateModel {
+		$this->cancelAcquireActions = $cancelAcquireActions;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?RateModel {
         if ($data === null) {
@@ -214,6 +254,13 @@ class RateModel implements IModel {
                     return AcquireAction::fromJson($item);
                 },
                 $data['acquireActions']
+            ))
+            ->withCancelMode(array_key_exists('cancelMode', $data) && $data['cancelMode'] !== null ? $data['cancelMode'] : null)
+            ->withCancelAcquireActions(!array_key_exists('cancelAcquireActions', $data) || $data['cancelAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['cancelAcquireActions']
             ));
     }
 
@@ -241,6 +288,13 @@ class RateModel implements IModel {
                     return $item->toJson();
                 },
                 $this->getAcquireActions()
+            ),
+            "cancelMode" => $this->getCancelMode(),
+            "cancelAcquireActions" => $this->getCancelAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getCancelAcquireActions()
             ),
         );
     }

@@ -47,6 +47,8 @@ use Gs2\Mission\Request\BatchReceiveByUserIdRequest;
 use Gs2\Mission\Result\BatchReceiveByUserIdResult;
 use Gs2\Mission\Request\RevertReceiveByUserIdRequest;
 use Gs2\Mission\Result\RevertReceiveByUserIdResult;
+use Gs2\Mission\Request\BatchRevertReceiveByUserIdRequest;
+use Gs2\Mission\Result\BatchRevertReceiveByUserIdResult;
 use Gs2\Mission\Request\GetCompleteRequest;
 use Gs2\Mission\Result\GetCompleteResult;
 use Gs2\Mission\Request\GetCompleteByUserIdRequest;
@@ -67,6 +69,8 @@ use Gs2\Mission\Request\BatchReceiveByStampTaskRequest;
 use Gs2\Mission\Result\BatchReceiveByStampTaskResult;
 use Gs2\Mission\Request\RevertReceiveByStampSheetRequest;
 use Gs2\Mission\Result\RevertReceiveByStampSheetResult;
+use Gs2\Mission\Request\BatchRevertReceiveByStampSheetRequest;
+use Gs2\Mission\Result\BatchRevertReceiveByStampSheetResult;
 use Gs2\Mission\Request\VerifyCompleteByStampTaskRequest;
 use Gs2\Mission\Result\VerifyCompleteByStampTaskResult;
 use Gs2\Mission\Request\DescribeCounterModelMastersRequest;
@@ -820,6 +824,77 @@ class RevertReceiveByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class BatchRevertReceiveByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var BatchRevertReceiveByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * BatchRevertReceiveByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param BatchRevertReceiveByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        BatchRevertReceiveByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            BatchRevertReceiveByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "mission", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/complete/group/{missionGroupName}/task/any/revert/batch";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{missionGroupName}", $this->request->getMissionGroupName() === null|| strlen($this->request->getMissionGroupName()) == 0 ? "null" : $this->request->getMissionGroupName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getMissionTaskNames() !== null) {
+            $array = [];
+            foreach ($this->request->getMissionTaskNames() as $item)
+            {
+                array_push($array, $item);
+            }
+            $json["missionTaskNames"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class GetCompleteTask extends Gs2RestSessionTask {
 
     /**
@@ -1414,6 +1489,65 @@ class RevertReceiveByStampSheetTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "mission", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/revert";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class BatchRevertReceiveByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var BatchRevertReceiveByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * BatchRevertReceiveByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param BatchRevertReceiveByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        BatchRevertReceiveByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            BatchRevertReceiveByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "mission", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/revert/batch";
 
         $json = [];
         if ($this->request->getStampSheet() !== null) {
@@ -5665,6 +5799,39 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Revert the receipt of multiple mission tasks in bulk
+     *
+     * @param BatchRevertReceiveByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/mission/sdk/#batchrevertreceivebyuserid
+     */
+    public function batchRevertReceiveByUserIdAsync(
+            BatchRevertReceiveByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new BatchRevertReceiveByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Revert the receipt of multiple mission tasks in bulk
+     *
+     * @param BatchRevertReceiveByUserIdRequest $request
+     * @return BatchRevertReceiveByUserIdResult
+     * @see https://docs.gs2.io/api_reference/mission/sdk/#batchrevertreceivebyuserid
+     */
+    public function batchRevertReceiveByUserId (
+            BatchRevertReceiveByUserIdRequest $request
+    ): BatchRevertReceiveByUserIdResult {
+        return $this->batchRevertReceiveByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Get Completion Statuses
      *
      * @param GetCompleteRequest $request
@@ -5990,6 +6157,39 @@ class Gs2MissionRestClient extends AbstractGs2Client {
             RevertReceiveByStampSheetRequest $request
     ): RevertReceiveByStampSheetResult {
         return $this->revertReceiveByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Batch revert mission reward receipts as an acquire action within a distributed transaction
+     *
+     * @param BatchRevertReceiveByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/mission/stamp_sheet/#gs2missionbatchrevertreceivebyuserid
+     */
+    public function batchRevertReceiveByStampSheetAsync(
+            BatchRevertReceiveByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new BatchRevertReceiveByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Batch revert mission reward receipts as an acquire action within a distributed transaction
+     *
+     * @param BatchRevertReceiveByStampSheetRequest $request
+     * @return BatchRevertReceiveByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/mission/stamp_sheet/#gs2missionbatchrevertreceivebyuserid
+     */
+    public function batchRevertReceiveByStampSheet (
+            BatchRevertReceiveByStampSheetRequest $request
+    ): BatchRevertReceiveByStampSheetResult {
+        return $this->batchRevertReceiveByStampSheetAsync(
             $request
         )->wait();
     }

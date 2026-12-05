@@ -37,6 +37,10 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
     private $ttl;
     /** @var string Event GRN */
     private $eventId;
+    /** @var int Triggered time. Used as the reference point of the relative events */
+    private $triggeredAt;
+    /** @var int Expiration time of the trigger */
+    private $expiresAt;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -137,6 +141,38 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
 		$this->eventId = $eventId;
 		return $this;
 	}
+    /** @return int|null Triggered time. Used as the reference point of the relative events */
+	public function getTriggeredAt(): ?int {
+		return $this->triggeredAt;
+	}
+    /** @param int|null $triggeredAt Triggered time. Used as the reference point of the relative events */
+	public function setTriggeredAt(?int $triggeredAt) {
+		$this->triggeredAt = $triggeredAt;
+	}
+    /**
+     * @param int|null $triggeredAt Triggered time. Used as the reference point of the relative events
+     * @return TriggerByUserIdRequest
+     */
+	public function withTriggeredAt(?int $triggeredAt): TriggerByUserIdRequest {
+		$this->triggeredAt = $triggeredAt;
+		return $this;
+	}
+    /** @return int|null Expiration time of the trigger */
+	public function getExpiresAt(): ?int {
+		return $this->expiresAt;
+	}
+    /** @param int|null $expiresAt Expiration time of the trigger */
+	public function setExpiresAt(?int $expiresAt) {
+		$this->expiresAt = $expiresAt;
+	}
+    /**
+     * @param int|null $expiresAt Expiration time of the trigger
+     * @return TriggerByUserIdRequest
+     */
+	public function withExpiresAt(?int $expiresAt): TriggerByUserIdRequest {
+		$this->expiresAt = $expiresAt;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -178,6 +214,8 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
             ->withTriggerStrategy(array_key_exists('triggerStrategy', $data) && $data['triggerStrategy'] !== null ? $data['triggerStrategy'] : null)
             ->withTtl(array_key_exists('ttl', $data) && $data['ttl'] !== null ? $data['ttl'] : null)
             ->withEventId(array_key_exists('eventId', $data) && $data['eventId'] !== null ? $data['eventId'] : null)
+            ->withTriggeredAt(array_key_exists('triggeredAt', $data) && $data['triggeredAt'] !== null ? $data['triggeredAt'] : null)
+            ->withExpiresAt(array_key_exists('expiresAt', $data) && $data['expiresAt'] !== null ? $data['expiresAt'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -189,6 +227,8 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
             "triggerStrategy" => $this->getTriggerStrategy(),
             "ttl" => $this->getTtl(),
             "eventId" => $this->getEventId(),
+            "triggeredAt" => $this->getTriggeredAt(),
+            "expiresAt" => $this->getExpiresAt(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

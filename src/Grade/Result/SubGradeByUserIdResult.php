@@ -20,6 +20,7 @@ namespace Gs2\Grade\Result;
 use Gs2\Core\Model\IResult;
 use Gs2\Grade\Model\Status;
 use Gs2\Experience\Model\Status as ExperienceStatus;
+use Gs2\Grade\Model\AcquireAction;
 
 /**
  * Result of subGradeByUserId: Subtract grade by User ID
@@ -33,6 +34,8 @@ class SubGradeByUserIdResult implements IResult {
     private $experienceNamespaceName;
     /** @var ExperienceStatus GS2-Experience Status after addition */
     private $experienceStatus;
+    /** @var array Acquire actions that revert this subtraction. Returns the grade actually subtracted after scripts are applied. Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Status|null Status after subtraction */
 	public function getItem(): ?Status {
@@ -91,6 +94,25 @@ class SubGradeByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this subtraction. Returns the grade actually subtracted after scripts are applied. Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this subtraction. Returns the grade actually subtracted after scripts are applied. Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this subtraction. Returns the grade actually subtracted after scripts are applied. Set only when the user ID is specified
+     * @return SubGradeByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): SubGradeByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?SubGradeByUserIdResult {
         if ($data === null) {
             return null;
@@ -98,7 +120,13 @@ class SubGradeByUserIdResult implements IResult {
         return (new SubGradeByUserIdResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null)
             ->withExperienceNamespaceName(array_key_exists('experienceNamespaceName', $data) && $data['experienceNamespaceName'] !== null ? $data['experienceNamespaceName'] : null)
-            ->withExperienceStatus(array_key_exists('experienceStatus', $data) && $data['experienceStatus'] !== null ? ExperienceStatus::fromJson($data['experienceStatus']) : null);
+            ->withExperienceStatus(array_key_exists('experienceStatus', $data) && $data['experienceStatus'] !== null ? ExperienceStatus::fromJson($data['experienceStatus']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
@@ -106,6 +134,12 @@ class SubGradeByUserIdResult implements IResult {
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "experienceNamespaceName" => $this->getExperienceNamespaceName(),
             "experienceStatus" => $this->getExperienceStatus() !== null ? $this->getExperienceStatus()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

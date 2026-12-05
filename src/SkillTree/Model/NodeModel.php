@@ -47,14 +47,6 @@ class NodeModel implements IModel {
 	 */
 	private $releaseConsumeActions;
 	/**
-     * @var array Return Acquire Actions
-	 */
-	private $returnAcquireActions;
-	/**
-     * @var float Restrain Return Rate
-	 */
-	private $restrainReturnRate;
-	/**
      * @var array List of Premise Node Names
 	 */
 	private $premiseNodeNames;
@@ -138,38 +130,6 @@ class NodeModel implements IModel {
 		$this->releaseConsumeActions = $releaseConsumeActions;
 		return $this;
 	}
-    /** @return array|null Return Acquire Actions */
-	public function getReturnAcquireActions(): ?array {
-		return $this->returnAcquireActions;
-	}
-    /** @param array|null $returnAcquireActions Return Acquire Actions */
-	public function setReturnAcquireActions(?array $returnAcquireActions) {
-		$this->returnAcquireActions = $returnAcquireActions;
-	}
-    /**
-     * @param array|null $returnAcquireActions Return Acquire Actions
-     * @return NodeModel
-     */
-	public function withReturnAcquireActions(?array $returnAcquireActions): NodeModel {
-		$this->returnAcquireActions = $returnAcquireActions;
-		return $this;
-	}
-    /** @return float|null Restrain Return Rate */
-	public function getRestrainReturnRate(): ?float {
-		return $this->restrainReturnRate;
-	}
-    /** @param float|null $restrainReturnRate Restrain Return Rate */
-	public function setRestrainReturnRate(?float $restrainReturnRate) {
-		$this->restrainReturnRate = $restrainReturnRate;
-	}
-    /**
-     * @param float|null $restrainReturnRate Restrain Return Rate
-     * @return NodeModel
-     */
-	public function withRestrainReturnRate(?float $restrainReturnRate): NodeModel {
-		$this->restrainReturnRate = $restrainReturnRate;
-		return $this;
-	}
     /** @return array|null List of Premise Node Names */
 	public function getPremiseNodeNames(): ?array {
 		return $this->premiseNodeNames;
@@ -207,13 +167,6 @@ class NodeModel implements IModel {
                 },
                 $data['releaseConsumeActions']
             ))
-            ->withReturnAcquireActions(!array_key_exists('returnAcquireActions', $data) || $data['returnAcquireActions'] === null ? null : array_map(
-                function ($item) {
-                    return AcquireAction::fromJson($item);
-                },
-                $data['returnAcquireActions']
-            ))
-            ->withRestrainReturnRate(array_key_exists('restrainReturnRate', $data) && $data['restrainReturnRate'] !== null ? $data['restrainReturnRate'] : null)
             ->withPremiseNodeNames(!array_key_exists('premiseNodeNames', $data) || $data['premiseNodeNames'] === null ? null : array_map(
                 function ($item) {
                     return $item;
@@ -239,13 +192,6 @@ class NodeModel implements IModel {
                 },
                 $this->getReleaseConsumeActions()
             ),
-            "returnAcquireActions" => $this->getReturnAcquireActions() === null ? null : array_map(
-                function ($item) {
-                    return $item->toJson();
-                },
-                $this->getReturnAcquireActions()
-            ),
-            "restrainReturnRate" => $this->getRestrainReturnRate(),
             "premiseNodeNames" => $this->getPremiseNodeNames() === null ? null : array_map(
                 function ($item) {
                     return $item;

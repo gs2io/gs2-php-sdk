@@ -20,6 +20,7 @@ namespace Gs2\Money\Result;
 use Gs2\Core\Model\IResult;
 use Gs2\Money\Model\WalletDetail;
 use Gs2\Money\Model\Wallet;
+use Gs2\Money\Model\AcquireAction;
 
 /**
  * Result of withdrawByUserId: Consume balance from Wallet by User ID
@@ -31,6 +32,8 @@ class WithdrawByUserIdResult implements IResult {
     private $item;
     /** @var float Price of currency consumed */
     private $price;
+    /** @var array Acquire actions that revert this withdrawal. Deposits the withdrawn currency back for each price, as paid currency at the same price (free currency at price 0). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Wallet|null Post-withdraw Wallet */
 	public function getItem(): ?Wallet {
@@ -70,19 +73,50 @@ class WithdrawByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this withdrawal. Deposits the withdrawn currency back for each price, as paid currency at the same price (free currency at price 0). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this withdrawal. Deposits the withdrawn currency back for each price, as paid currency at the same price (free currency at price 0). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this withdrawal. Deposits the withdrawn currency back for each price, as paid currency at the same price (free currency at price 0). Set only when the user ID is specified
+     * @return WithdrawByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): WithdrawByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?WithdrawByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new WithdrawByUserIdResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Wallet::fromJson($data['item']) : null)
-            ->withPrice(array_key_exists('price', $data) && $data['price'] !== null ? $data['price'] : null);
+            ->withPrice(array_key_exists('price', $data) && $data['price'] !== null ? $data['price'] : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "price" => $this->getPrice(),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

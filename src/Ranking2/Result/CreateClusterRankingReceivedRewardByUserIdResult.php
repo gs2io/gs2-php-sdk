@@ -19,6 +19,7 @@ namespace Gs2\Ranking2\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Ranking2\Model\ClusterRankingReceivedReward;
+use Gs2\Ranking2\Model\AcquireAction;
 
 /**
  * Result of createClusterRankingReceivedRewardByUserId: Record Cluster Ranking Reward Received History by User ID
@@ -28,6 +29,8 @@ use Gs2\Ranking2\Model\ClusterRankingReceivedReward;
 class CreateClusterRankingReceivedRewardByUserIdResult implements IResult {
     /** @var ClusterRankingReceivedReward Cluster Ranking Reward Received History */
     private $item;
+    /** @var array Acquire actions that revert this record (deletes the receipt history, so that the reward can be received again). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return ClusterRankingReceivedReward|null Cluster Ranking Reward Received History */
 	public function getItem(): ?ClusterRankingReceivedReward {
@@ -48,17 +51,48 @@ class CreateClusterRankingReceivedRewardByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this record (deletes the receipt history, so that the reward can be received again). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this record (deletes the receipt history, so that the reward can be received again). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this record (deletes the receipt history, so that the reward can be received again). Set only when the user ID is specified
+     * @return CreateClusterRankingReceivedRewardByUserIdResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): CreateClusterRankingReceivedRewardByUserIdResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?CreateClusterRankingReceivedRewardByUserIdResult {
         if ($data === null) {
             return null;
         }
         return (new CreateClusterRankingReceivedRewardByUserIdResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? ClusterRankingReceivedReward::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? ClusterRankingReceivedReward::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

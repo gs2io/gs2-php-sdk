@@ -49,6 +49,8 @@ class UpdateQuestModelMasterRequest extends Gs2BasicRequest {
     private $verifyActions;
     /** @var array List of Acquire Actions */
     private $consumeActions;
+    /** @var string Mode of the acquire actions executed when the quest fails */
+    private $failedAcquireActionsMode;
     /** @var array Failed Acquire Actions */
     private $failedAcquireActions;
     /** @var array Prerequisite Quest Names */
@@ -213,6 +215,22 @@ class UpdateQuestModelMasterRequest extends Gs2BasicRequest {
 		$this->consumeActions = $consumeActions;
 		return $this;
 	}
+    /** @return string|null Mode of the acquire actions executed when the quest fails */
+	public function getFailedAcquireActionsMode(): ?string {
+		return $this->failedAcquireActionsMode;
+	}
+    /** @param string|null $failedAcquireActionsMode Mode of the acquire actions executed when the quest fails */
+	public function setFailedAcquireActionsMode(?string $failedAcquireActionsMode) {
+		$this->failedAcquireActionsMode = $failedAcquireActionsMode;
+	}
+    /**
+     * @param string|null $failedAcquireActionsMode Mode of the acquire actions executed when the quest fails
+     * @return UpdateQuestModelMasterRequest
+     */
+	public function withFailedAcquireActionsMode(?string $failedAcquireActionsMode): UpdateQuestModelMasterRequest {
+		$this->failedAcquireActionsMode = $failedAcquireActionsMode;
+		return $this;
+	}
     /** @return array|null Failed Acquire Actions */
 	public function getFailedAcquireActions(): ?array {
 		return $this->failedAcquireActions;
@@ -281,6 +299,7 @@ class UpdateQuestModelMasterRequest extends Gs2BasicRequest {
                 },
                 $data['consumeActions']
             ))
+            ->withFailedAcquireActionsMode(array_key_exists('failedAcquireActionsMode', $data) && $data['failedAcquireActionsMode'] !== null ? $data['failedAcquireActionsMode'] : null)
             ->withFailedAcquireActions(!array_key_exists('failedAcquireActions', $data) || $data['failedAcquireActions'] === null ? null : array_map(
                 function ($item) {
                     return AcquireAction::fromJson($item);
@@ -327,6 +346,7 @@ class UpdateQuestModelMasterRequest extends Gs2BasicRequest {
                 },
                 $this->getConsumeActions()
             ),
+            "failedAcquireActionsMode" => $this->getFailedAcquireActionsMode(),
             "failedAcquireActions" => $this->getFailedAcquireActions() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

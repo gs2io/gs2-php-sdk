@@ -103,12 +103,16 @@ use Gs2\Quest\Request\EndRequest;
 use Gs2\Quest\Result\EndResult;
 use Gs2\Quest\Request\EndByUserIdRequest;
 use Gs2\Quest\Result\EndByUserIdResult;
+use Gs2\Quest\Request\RestoreProgressByUserIdRequest;
+use Gs2\Quest\Result\RestoreProgressByUserIdResult;
 use Gs2\Quest\Request\DeleteProgressRequest;
 use Gs2\Quest\Result\DeleteProgressResult;
 use Gs2\Quest\Request\DeleteProgressByUserIdRequest;
 use Gs2\Quest\Result\DeleteProgressByUserIdResult;
 use Gs2\Quest\Request\CreateProgressByStampSheetRequest;
 use Gs2\Quest\Result\CreateProgressByStampSheetResult;
+use Gs2\Quest\Request\RestoreProgressByStampSheetRequest;
+use Gs2\Quest\Result\RestoreProgressByStampSheetResult;
 use Gs2\Quest\Request\DeleteProgressByStampTaskRequest;
 use Gs2\Quest\Result\DeleteProgressByStampTaskResult;
 use Gs2\Quest\Request\DescribeCompletedQuestListsRequest;
@@ -1469,6 +1473,9 @@ class CreateQuestModelMasterTask extends Gs2RestSessionTask {
             }
             $json["consumeActions"] = $array;
         }
+        if ($this->request->getFailedAcquireActionsMode() !== null) {
+            $json["failedAcquireActionsMode"] = $this->request->getFailedAcquireActionsMode();
+        }
         if ($this->request->getFailedAcquireActions() !== null) {
             $array = [];
             foreach ($this->request->getFailedAcquireActions() as $item)
@@ -1641,6 +1648,9 @@ class UpdateQuestModelMasterTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["consumeActions"] = $array;
+        }
+        if ($this->request->getFailedAcquireActionsMode() !== null) {
+            $json["failedAcquireActionsMode"] = $this->request->getFailedAcquireActionsMode();
         }
         if ($this->request->getFailedAcquireActions() !== null) {
             $array = [];
@@ -2175,6 +2185,14 @@ class CreateProgressByUserIdTask extends Gs2RestSessionTask {
             }
             $json["config"] = $array;
         }
+        if ($this->request->getRevertAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getRevertAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["revertAcquireActions"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2631,6 +2649,71 @@ class EndByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class RestoreProgressByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreProgressByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreProgressByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreProgressByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreProgressByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreProgressByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "quest", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/progress/restore";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getProgress() !== null) {
+            $json["progress"] = $this->request->getProgress()->toJson();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DeleteProgressTask extends Gs2RestSessionTask {
 
     /**
@@ -2790,6 +2873,65 @@ class CreateProgressByStampSheetTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "quest", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/progress/create";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreProgressByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreProgressByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreProgressByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreProgressByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreProgressByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreProgressByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "quest", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/progress/restore";
 
         $json = [];
         if ($this->request->getStampSheet() !== null) {
@@ -4850,6 +4992,39 @@ class Gs2QuestRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Restore a deleted Quest Progress by User ID
+     *
+     * @param RestoreProgressByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/quest/sdk/#restoreprogressbyuserid
+     */
+    public function restoreProgressByUserIdAsync(
+            RestoreProgressByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreProgressByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted Quest Progress by User ID
+     *
+     * @param RestoreProgressByUserIdRequest $request
+     * @return RestoreProgressByUserIdResult
+     * @see https://docs.gs2.io/api_reference/quest/sdk/#restoreprogressbyuserid
+     */
+    public function restoreProgressByUserId (
+            RestoreProgressByUserIdRequest $request
+    ): RestoreProgressByUserIdResult {
+        return $this->restoreProgressByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Delete quest progress
      *
      * @param DeleteProgressRequest $request
@@ -4944,6 +5119,39 @@ class Gs2QuestRestClient extends AbstractGs2Client {
             CreateProgressByStampSheetRequest $request
     ): CreateProgressByStampSheetResult {
         return $this->createProgressByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a deleted Quest Progress as an acquire action
+     *
+     * @param RestoreProgressByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/quest/stamp_sheet/#gs2questrestoreprogressbyuserid
+     */
+    public function restoreProgressByStampSheetAsync(
+            RestoreProgressByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreProgressByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted Quest Progress as an acquire action
+     *
+     * @param RestoreProgressByStampSheetRequest $request
+     * @return RestoreProgressByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/quest/stamp_sheet/#gs2questrestoreprogressbyuserid
+     */
+    public function restoreProgressByStampSheet (
+            RestoreProgressByStampSheetRequest $request
+    ): RestoreProgressByStampSheetResult {
+        return $this->restoreProgressByStampSheetAsync(
             $request
         )->wait();
     }

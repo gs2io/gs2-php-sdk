@@ -55,6 +55,10 @@ class Await implements IModel {
 	 */
 	private $config;
 	/**
+     * @var array Acquire actions that return what was consumed when the exchange started
+	 */
+	private $revertAcquireActions;
+	/**
      * @var int Time when rewards become claimable
 	 */
 	private $acquirableAt;
@@ -182,6 +186,22 @@ class Await implements IModel {
 		$this->config = $config;
 		return $this;
 	}
+    /** @return array|null Acquire actions that return what was consumed when the exchange started */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+    /** @param array|null $revertAcquireActions Acquire actions that return what was consumed when the exchange started */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that return what was consumed when the exchange started
+     * @return Await
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): Await {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
     /** @return int|null Time when rewards become claimable */
 	public function getAcquirableAt(): ?int {
 		return $this->acquirableAt;
@@ -264,6 +284,12 @@ class Await implements IModel {
                 },
                 $data['config']
             ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ))
             ->withAcquirableAt(array_key_exists('acquirableAt', $data) && $data['acquirableAt'] !== null ? $data['acquirableAt'] : null)
             ->withExchangedAt(array_key_exists('exchangedAt', $data) && $data['exchangedAt'] !== null ? $data['exchangedAt'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
@@ -283,6 +309,12 @@ class Await implements IModel {
                     return $item->toJson();
                 },
                 $this->getConfig()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
             "acquirableAt" => $this->getAcquirableAt(),
             "exchangedAt" => $this->getExchangedAt(),

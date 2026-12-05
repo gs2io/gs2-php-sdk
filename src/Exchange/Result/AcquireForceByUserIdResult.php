@@ -19,6 +19,7 @@ namespace Gs2\Exchange\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\Exchange\Model\Config;
+use Gs2\Exchange\Model\AcquireAction;
 use Gs2\Exchange\Model\Await;
 use Gs2\Core\Model\VerifyActionResult as CoreVerifyActionResult;
 use Gs2\Core\Model\ConsumeActionResult as CoreConsumeActionResult;

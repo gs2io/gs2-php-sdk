@@ -22,6 +22,7 @@ use Gs2\Formation\Model\Mold;
 use Gs2\Formation\Model\SlotModel;
 use Gs2\Formation\Model\FormModel;
 use Gs2\Formation\Model\MoldModel;
+use Gs2\Formation\Model\AcquireAction;
 
 /**
  * Result of subMoldCapacity: Subtract capacity size
@@ -33,6 +34,8 @@ class SubMoldCapacityResult implements IResult {
     private $item;
     /** @var MoldModel Form Storage Area */
     private $moldModel;
+    /** @var array Acquire actions that revert this subtraction (adds back the subtracted capacity). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Mold|null Form Storage Area with updated capacities */
 	public function getItem(): ?Mold {
@@ -72,19 +75,50 @@ class SubMoldCapacityResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this subtraction (adds back the subtracted capacity). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this subtraction (adds back the subtracted capacity). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this subtraction (adds back the subtracted capacity). Set only when the user ID is specified
+     * @return SubMoldCapacityResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): SubMoldCapacityResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?SubMoldCapacityResult {
         if ($data === null) {
             return null;
         }
         return (new SubMoldCapacityResult())
             ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Mold::fromJson($data['item']) : null)
-            ->withMoldModel(array_key_exists('moldModel', $data) && $data['moldModel'] !== null ? MoldModel::fromJson($data['moldModel']) : null);
+            ->withMoldModel(array_key_exists('moldModel', $data) && $data['moldModel'] !== null ? MoldModel::fromJson($data['moldModel']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
             "moldModel" => $this->getMoldModel() !== null ? $this->getMoldModel()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

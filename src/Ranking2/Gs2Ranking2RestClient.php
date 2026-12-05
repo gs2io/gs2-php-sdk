@@ -111,6 +111,8 @@ use Gs2\Ranking2\Request\DeleteGlobalRankingReceivedRewardByUserIdRequest;
 use Gs2\Ranking2\Result\DeleteGlobalRankingReceivedRewardByUserIdResult;
 use Gs2\Ranking2\Request\CreateGlobalRankingReceivedRewardByStampTaskRequest;
 use Gs2\Ranking2\Result\CreateGlobalRankingReceivedRewardByStampTaskResult;
+use Gs2\Ranking2\Request\DeleteGlobalRankingReceivedRewardByStampSheetRequest;
+use Gs2\Ranking2\Result\DeleteGlobalRankingReceivedRewardByStampSheetResult;
 use Gs2\Ranking2\Request\DescribeGlobalRankingsRequest;
 use Gs2\Ranking2\Result\DescribeGlobalRankingsResult;
 use Gs2\Ranking2\Request\DescribeGlobalRankingsByUserIdRequest;
@@ -173,6 +175,8 @@ use Gs2\Ranking2\Request\DeleteClusterRankingReceivedRewardByUserIdRequest;
 use Gs2\Ranking2\Result\DeleteClusterRankingReceivedRewardByUserIdResult;
 use Gs2\Ranking2\Request\CreateClusterRankingReceivedRewardByStampTaskRequest;
 use Gs2\Ranking2\Result\CreateClusterRankingReceivedRewardByStampTaskResult;
+use Gs2\Ranking2\Request\DeleteClusterRankingReceivedRewardByStampSheetRequest;
+use Gs2\Ranking2\Result\DeleteClusterRankingReceivedRewardByStampSheetResult;
 use Gs2\Ranking2\Request\DescribeClusterRankingsRequest;
 use Gs2\Ranking2\Result\DescribeClusterRankingsResult;
 use Gs2\Ranking2\Request\DescribeClusterRankingsByUserIdRequest;
@@ -2924,6 +2928,65 @@ class CreateGlobalRankingReceivedRewardByStampTaskTask extends Gs2RestSessionTas
     }
 }
 
+class DeleteGlobalRankingReceivedRewardByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteGlobalRankingReceivedRewardByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteGlobalRankingReceivedRewardByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteGlobalRankingReceivedRewardByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/ranking/global/reward/received/delete";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DescribeGlobalRankingsTask extends Gs2RestSessionTask {
 
     /**
@@ -5042,6 +5105,65 @@ class CreateClusterRankingReceivedRewardByStampTaskTask extends Gs2RestSessionTa
         $json = [];
         if ($this->request->getStampTask() !== null) {
             $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeleteClusterRankingReceivedRewardByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteClusterRankingReceivedRewardByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteClusterRankingReceivedRewardByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteClusterRankingReceivedRewardByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/ranking/cluster/reward/received/delete";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
         }
         if ($this->request->getKeyId() !== null) {
             $json["keyId"] = $this->request->getKeyId();
@@ -8957,6 +9079,39 @@ class Gs2Ranking2RestClient extends AbstractGs2Client {
     }
 
     /**
+     * Delete global ranking reward receipt history as an acquire action
+     *
+     * @param DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/stamp_sheet/#gs2ranking2deleteglobalrankingreceivedrewardbyuserid
+     */
+    public function deleteGlobalRankingReceivedRewardByStampSheetAsync(
+            DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteGlobalRankingReceivedRewardByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete global ranking reward receipt history as an acquire action
+     *
+     * @param DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+     * @return DeleteGlobalRankingReceivedRewardByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/ranking2/stamp_sheet/#gs2ranking2deleteglobalrankingreceivedrewardbyuserid
+     */
+    public function deleteGlobalRankingReceivedRewardByStampSheet (
+            DeleteGlobalRankingReceivedRewardByStampSheetRequest $request
+    ): DeleteGlobalRankingReceivedRewardByStampSheetResult {
+        return $this->deleteGlobalRankingReceivedRewardByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * List Global Rankings
      *
      * @param DescribeGlobalRankingsRequest $request
@@ -9975,6 +10130,39 @@ class Gs2Ranking2RestClient extends AbstractGs2Client {
             CreateClusterRankingReceivedRewardByStampTaskRequest $request
     ): CreateClusterRankingReceivedRewardByStampTaskResult {
         return $this->createClusterRankingReceivedRewardByStampTaskAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete cluster ranking reward receipt history as an acquire action
+     *
+     * @param DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/stamp_sheet/#gs2ranking2deleteclusterrankingreceivedrewardbyuserid
+     */
+    public function deleteClusterRankingReceivedRewardByStampSheetAsync(
+            DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteClusterRankingReceivedRewardByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete cluster ranking reward receipt history as an acquire action
+     *
+     * @param DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+     * @return DeleteClusterRankingReceivedRewardByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/ranking2/stamp_sheet/#gs2ranking2deleteclusterrankingreceivedrewardbyuserid
+     */
+    public function deleteClusterRankingReceivedRewardByStampSheet (
+            DeleteClusterRankingReceivedRewardByStampSheetRequest $request
+    ): DeleteClusterRankingReceivedRewardByStampSheetResult {
+        return $this->deleteClusterRankingReceivedRewardByStampSheetAsync(
             $request
         )->wait();
     }

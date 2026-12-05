@@ -37,6 +37,8 @@ class ConsumeItemSetByUserIdRequest extends Gs2BasicRequest {
     private $consumeCount;
     /** @var string Name identifying the Item Set */
     private $itemSetName;
+    /** @var bool Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -137,6 +139,22 @@ class ConsumeItemSetByUserIdRequest extends Gs2BasicRequest {
 		$this->itemSetName = $itemSetName;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs
+     * @return ConsumeItemSetByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): ConsumeItemSetByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -178,6 +196,7 @@ class ConsumeItemSetByUserIdRequest extends Gs2BasicRequest {
             ->withItemName(array_key_exists('itemName', $data) && $data['itemName'] !== null ? $data['itemName'] : null)
             ->withConsumeCount(array_key_exists('consumeCount', $data) && $data['consumeCount'] !== null ? $data['consumeCount'] : null)
             ->withItemSetName(array_key_exists('itemSetName', $data) && $data['itemSetName'] !== null ? $data['itemSetName'] : null)
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -189,6 +208,7 @@ class ConsumeItemSetByUserIdRequest extends Gs2BasicRequest {
             "itemName" => $this->getItemName(),
             "consumeCount" => $this->getConsumeCount(),
             "itemSetName" => $this->getItemSetName(),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

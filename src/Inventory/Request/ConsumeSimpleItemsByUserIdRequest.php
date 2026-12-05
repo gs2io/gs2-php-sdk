@@ -34,6 +34,8 @@ class ConsumeSimpleItemsByUserIdRequest extends Gs2BasicRequest {
     private $userId;
     /** @var array List of consumption quantities of Simple Items */
     private $consumeCounts;
+    /** @var bool Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -102,6 +104,22 @@ class ConsumeSimpleItemsByUserIdRequest extends Gs2BasicRequest {
 		$this->consumeCounts = $consumeCounts;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an acquisition so that the quantity is not changed by buffs
+     * @return ConsumeSimpleItemsByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): ConsumeSimpleItemsByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -146,6 +164,7 @@ class ConsumeSimpleItemsByUserIdRequest extends Gs2BasicRequest {
                 },
                 $data['consumeCounts']
             ))
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -160,6 +179,7 @@ class ConsumeSimpleItemsByUserIdRequest extends Gs2BasicRequest {
                 },
                 $this->getConsumeCounts()
             ),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

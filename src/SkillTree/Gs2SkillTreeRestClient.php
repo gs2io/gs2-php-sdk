@@ -77,14 +77,6 @@ use Gs2\SkillTree\Request\ReleaseRequest;
 use Gs2\SkillTree\Result\ReleaseResult;
 use Gs2\SkillTree\Request\ReleaseByUserIdRequest;
 use Gs2\SkillTree\Result\ReleaseByUserIdResult;
-use Gs2\SkillTree\Request\MarkRestrainRequest;
-use Gs2\SkillTree\Result\MarkRestrainResult;
-use Gs2\SkillTree\Request\MarkRestrainByUserIdRequest;
-use Gs2\SkillTree\Result\MarkRestrainByUserIdResult;
-use Gs2\SkillTree\Request\RestrainRequest;
-use Gs2\SkillTree\Result\RestrainResult;
-use Gs2\SkillTree\Request\RestrainByUserIdRequest;
-use Gs2\SkillTree\Result\RestrainByUserIdResult;
 use Gs2\SkillTree\Request\DescribeStatusesRequest;
 use Gs2\SkillTree\Result\DescribeStatusesResult;
 use Gs2\SkillTree\Request\DescribeStatusesByUserIdRequest;
@@ -101,10 +93,16 @@ use Gs2\SkillTree\Request\ResetRequest;
 use Gs2\SkillTree\Result\ResetResult;
 use Gs2\SkillTree\Request\ResetByUserIdRequest;
 use Gs2\SkillTree\Result\ResetByUserIdResult;
+use Gs2\SkillTree\Request\MarkResetByUserIdRequest;
+use Gs2\SkillTree\Result\MarkResetByUserIdResult;
+use Gs2\SkillTree\Request\RestoreStatusByUserIdRequest;
+use Gs2\SkillTree\Result\RestoreStatusByUserIdResult;
 use Gs2\SkillTree\Request\MarkReleaseByStampSheetRequest;
 use Gs2\SkillTree\Result\MarkReleaseByStampSheetResult;
-use Gs2\SkillTree\Request\MarkRestrainByStampTaskRequest;
-use Gs2\SkillTree\Result\MarkRestrainByStampTaskResult;
+use Gs2\SkillTree\Request\MarkResetByStampTaskRequest;
+use Gs2\SkillTree\Result\MarkResetByStampTaskResult;
+use Gs2\SkillTree\Request\RestoreStatusByStampSheetRequest;
+use Gs2\SkillTree\Result\RestoreStatusByStampSheetResult;
 use Gs2\SkillTree\Request\VerifyStatusByStampTaskRequest;
 use Gs2\SkillTree\Result\VerifyStatusByStampTaskResult;
 use Gs2\SkillTree\Request\ExportMasterRequest;
@@ -1213,9 +1211,6 @@ class CreateNodeModelMasterTask extends Gs2RestSessionTask {
             }
             $json["releaseConsumeActions"] = $array;
         }
-        if ($this->request->getRestrainReturnRate() !== null) {
-            $json["restrainReturnRate"] = $this->request->getRestrainReturnRate();
-        }
         if ($this->request->getPremiseNodeNames() !== null) {
             $array = [];
             foreach ($this->request->getPremiseNodeNames() as $item)
@@ -1360,9 +1355,6 @@ class UpdateNodeModelMasterTask extends Gs2RestSessionTask {
             }
             $json["releaseConsumeActions"] = $array;
         }
-        if ($this->request->getRestrainReturnRate() !== null) {
-            $json["restrainReturnRate"] = $this->request->getRestrainReturnRate();
-        }
         if ($this->request->getPremiseNodeNames() !== null) {
             $array = [];
             foreach ($this->request->getPremiseNodeNames() as $item)
@@ -1493,6 +1485,14 @@ class MarkReleaseByUserIdTask extends Gs2RestSessionTask {
                 array_push($array, $item);
             }
             $json["nodeModelNames"] = $array;
+        }
+        if ($this->request->getRevertAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getRevertAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["revertAcquireActions"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -1629,304 +1629,6 @@ class ReleaseByUserIdTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/{propertyId}/node/release";
-
-        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
-        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
-        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
-
-        $json = [];
-        if ($this->request->getNodeModelNames() !== null) {
-            $array = [];
-            foreach ($this->request->getNodeModelNames() as $item)
-            {
-                array_push($array, $item);
-            }
-            $json["nodeModelNames"] = $array;
-        }
-        if ($this->request->getConfig() !== null) {
-            $array = [];
-            foreach ($this->request->getConfig() as $item)
-            {
-                array_push($array, $item->toJson());
-            }
-            $json["config"] = $array;
-        }
-        if ($this->request->getContextStack() !== null) {
-            $json["contextStack"] = $this->request->getContextStack();
-        }
-
-        $this->builder->setBody($json);
-
-        $this->builder->setMethod("POST")
-            ->setUrl($url)
-            ->setHeader("Content-Type", "application/json")
-            ->setHttpResponseHandler($this);
-
-        if ($this->request->getRequestId() !== null) {
-            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
-        }
-        if ($this->request->getDuplicationAvoider() !== null) {
-            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
-        }
-        if ($this->request->getTimeOffsetToken() !== null) {
-            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
-        }
-
-        return parent::executeImpl();
-    }
-}
-
-class MarkRestrainTask extends Gs2RestSessionTask {
-
-    /**
-     * @var MarkRestrainRequest
-     */
-    private $request;
-
-    /**
-     * @var Gs2RestSession
-     */
-    private $session;
-
-    /**
-     * MarkRestrainTask constructor.
-     * @param Gs2RestSession $session
-     * @param MarkRestrainRequest $request
-     */
-    public function __construct(
-        Gs2RestSession $session,
-        MarkRestrainRequest $request
-    ) {
-        parent::__construct(
-            $session,
-            MarkRestrainResult::class
-        );
-        $this->session = $session;
-        $this->request = $request;
-    }
-
-    public function executeImpl(): PromiseInterface {
-
-        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/status/{propertyId}/node/restrain/mark";
-
-        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
-        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
-
-        $json = [];
-        if ($this->request->getNodeModelNames() !== null) {
-            $array = [];
-            foreach ($this->request->getNodeModelNames() as $item)
-            {
-                array_push($array, $item);
-            }
-            $json["nodeModelNames"] = $array;
-        }
-        if ($this->request->getContextStack() !== null) {
-            $json["contextStack"] = $this->request->getContextStack();
-        }
-
-        $this->builder->setBody($json);
-
-        $this->builder->setMethod("POST")
-            ->setUrl($url)
-            ->setHeader("Content-Type", "application/json")
-            ->setHttpResponseHandler($this);
-
-        if ($this->request->getRequestId() !== null) {
-            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
-        }
-        if ($this->request->getAccessToken() !== null) {
-            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
-        }
-        if ($this->request->getDuplicationAvoider() !== null) {
-            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
-        }
-
-        return parent::executeImpl();
-    }
-}
-
-class MarkRestrainByUserIdTask extends Gs2RestSessionTask {
-
-    /**
-     * @var MarkRestrainByUserIdRequest
-     */
-    private $request;
-
-    /**
-     * @var Gs2RestSession
-     */
-    private $session;
-
-    /**
-     * MarkRestrainByUserIdTask constructor.
-     * @param Gs2RestSession $session
-     * @param MarkRestrainByUserIdRequest $request
-     */
-    public function __construct(
-        Gs2RestSession $session,
-        MarkRestrainByUserIdRequest $request
-    ) {
-        parent::__construct(
-            $session,
-            MarkRestrainByUserIdResult::class
-        );
-        $this->session = $session;
-        $this->request = $request;
-    }
-
-    public function executeImpl(): PromiseInterface {
-
-        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/{propertyId}/node/restrain/mark";
-
-        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
-        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
-        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
-
-        $json = [];
-        if ($this->request->getNodeModelNames() !== null) {
-            $array = [];
-            foreach ($this->request->getNodeModelNames() as $item)
-            {
-                array_push($array, $item);
-            }
-            $json["nodeModelNames"] = $array;
-        }
-        if ($this->request->getContextStack() !== null) {
-            $json["contextStack"] = $this->request->getContextStack();
-        }
-
-        $this->builder->setBody($json);
-
-        $this->builder->setMethod("POST")
-            ->setUrl($url)
-            ->setHeader("Content-Type", "application/json")
-            ->setHttpResponseHandler($this);
-
-        if ($this->request->getRequestId() !== null) {
-            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
-        }
-        if ($this->request->getDuplicationAvoider() !== null) {
-            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
-        }
-        if ($this->request->getTimeOffsetToken() !== null) {
-            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
-        }
-
-        return parent::executeImpl();
-    }
-}
-
-class RestrainTask extends Gs2RestSessionTask {
-
-    /**
-     * @var RestrainRequest
-     */
-    private $request;
-
-    /**
-     * @var Gs2RestSession
-     */
-    private $session;
-
-    /**
-     * RestrainTask constructor.
-     * @param Gs2RestSession $session
-     * @param RestrainRequest $request
-     */
-    public function __construct(
-        Gs2RestSession $session,
-        RestrainRequest $request
-    ) {
-        parent::__construct(
-            $session,
-            RestrainResult::class
-        );
-        $this->session = $session;
-        $this->request = $request;
-    }
-
-    public function executeImpl(): PromiseInterface {
-
-        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/status/{propertyId}/node/restrain";
-
-        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
-        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
-
-        $json = [];
-        if ($this->request->getNodeModelNames() !== null) {
-            $array = [];
-            foreach ($this->request->getNodeModelNames() as $item)
-            {
-                array_push($array, $item);
-            }
-            $json["nodeModelNames"] = $array;
-        }
-        if ($this->request->getConfig() !== null) {
-            $array = [];
-            foreach ($this->request->getConfig() as $item)
-            {
-                array_push($array, $item->toJson());
-            }
-            $json["config"] = $array;
-        }
-        if ($this->request->getContextStack() !== null) {
-            $json["contextStack"] = $this->request->getContextStack();
-        }
-
-        $this->builder->setBody($json);
-
-        $this->builder->setMethod("POST")
-            ->setUrl($url)
-            ->setHeader("Content-Type", "application/json")
-            ->setHttpResponseHandler($this);
-
-        if ($this->request->getRequestId() !== null) {
-            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
-        }
-        if ($this->request->getAccessToken() !== null) {
-            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
-        }
-        if ($this->request->getDuplicationAvoider() !== null) {
-            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
-        }
-
-        return parent::executeImpl();
-    }
-}
-
-class RestrainByUserIdTask extends Gs2RestSessionTask {
-
-    /**
-     * @var RestrainByUserIdRequest
-     */
-    private $request;
-
-    /**
-     * @var Gs2RestSession
-     */
-    private $session;
-
-    /**
-     * RestrainByUserIdTask constructor.
-     * @param Gs2RestSession $session
-     * @param RestrainByUserIdRequest $request
-     */
-    public function __construct(
-        Gs2RestSession $session,
-        RestrainByUserIdRequest $request
-    ) {
-        parent::__construct(
-            $session,
-            RestrainByUserIdResult::class
-        );
-        $this->session = $session;
-        $this->request = $request;
-    }
-
-    public function executeImpl(): PromiseInterface {
-
-        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/{propertyId}/node/restrain";
 
         $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
         $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
@@ -2494,6 +2196,134 @@ class ResetByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class MarkResetByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var MarkResetByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * MarkResetByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param MarkResetByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        MarkResetByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            MarkResetByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/{propertyId}/reset/mark";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreStatusByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreStatusByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreStatusByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreStatusByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreStatusByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreStatusByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/restore";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getStatus() !== null) {
+            $json["status"] = $this->request->getStatus()->toJson();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class MarkReleaseByStampSheetTask extends Gs2RestSessionTask {
 
     /**
@@ -2553,10 +2383,10 @@ class MarkReleaseByStampSheetTask extends Gs2RestSessionTask {
     }
 }
 
-class MarkRestrainByStampTaskTask extends Gs2RestSessionTask {
+class MarkResetByStampTaskTask extends Gs2RestSessionTask {
 
     /**
-     * @var MarkRestrainByStampTaskRequest
+     * @var MarkResetByStampTaskRequest
      */
     private $request;
 
@@ -2566,17 +2396,17 @@ class MarkRestrainByStampTaskTask extends Gs2RestSessionTask {
     private $session;
 
     /**
-     * MarkRestrainByStampTaskTask constructor.
+     * MarkResetByStampTaskTask constructor.
      * @param Gs2RestSession $session
-     * @param MarkRestrainByStampTaskRequest $request
+     * @param MarkResetByStampTaskRequest $request
      */
     public function __construct(
         Gs2RestSession $session,
-        MarkRestrainByStampTaskRequest $request
+        MarkResetByStampTaskRequest $request
     ) {
         parent::__construct(
             $session,
-            MarkRestrainByStampTaskResult::class
+            MarkResetByStampTaskResult::class
         );
         $this->session = $session;
         $this->request = $request;
@@ -2584,11 +2414,70 @@ class MarkRestrainByStampTaskTask extends Gs2RestSessionTask {
 
     public function executeImpl(): PromiseInterface {
 
-        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/restrain";
+        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/reset/mark";
 
         $json = [];
         if ($this->request->getStampTask() !== null) {
             $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreStatusByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreStatusByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreStatusByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreStatusByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreStatusByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreStatusByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "skill-tree", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/restore";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
         }
         if ($this->request->getKeyId() !== null) {
             $json["keyId"] = $this->request->getKeyId();
@@ -3794,138 +3683,6 @@ class Gs2SkillTreeRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Revert a node to unreleased state
-     *
-     * @param MarkRestrainRequest $request
-     * @return PromiseInterface
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markrestrain
-     */
-    public function markRestrainAsync(
-            MarkRestrainRequest $request
-    ): PromiseInterface {
-        /** @noinspection PhpParamsInspection */
-        $task = new MarkRestrainTask(
-            $this->session,
-            $request
-        );
-        return $this->session->execute($task);
-    }
-
-    /**
-     * Revert a node to unreleased state
-     *
-     * @param MarkRestrainRequest $request
-     * @return MarkRestrainResult
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markrestrain
-     */
-    public function markRestrain (
-            MarkRestrainRequest $request
-    ): MarkRestrainResult {
-        return $this->markRestrainAsync(
-            $request
-        )->wait();
-    }
-
-    /**
-     * Revert a node to unreleased state by User ID
-     *
-     * @param MarkRestrainByUserIdRequest $request
-     * @return PromiseInterface
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markrestrainbyuserid
-     */
-    public function markRestrainByUserIdAsync(
-            MarkRestrainByUserIdRequest $request
-    ): PromiseInterface {
-        /** @noinspection PhpParamsInspection */
-        $task = new MarkRestrainByUserIdTask(
-            $this->session,
-            $request
-        );
-        return $this->session->execute($task);
-    }
-
-    /**
-     * Revert a node to unreleased state by User ID
-     *
-     * @param MarkRestrainByUserIdRequest $request
-     * @return MarkRestrainByUserIdResult
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markrestrainbyuserid
-     */
-    public function markRestrainByUserId (
-            MarkRestrainByUserIdRequest $request
-    ): MarkRestrainByUserIdResult {
-        return $this->markRestrainByUserIdAsync(
-            $request
-        )->wait();
-    }
-
-    /**
-     * Restrain a node
-     *
-     * @param RestrainRequest $request
-     * @return PromiseInterface
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restrain
-     */
-    public function restrainAsync(
-            RestrainRequest $request
-    ): PromiseInterface {
-        /** @noinspection PhpParamsInspection */
-        $task = new RestrainTask(
-            $this->session,
-            $request
-        );
-        return $this->session->execute($task);
-    }
-
-    /**
-     * Restrain a node
-     *
-     * @param RestrainRequest $request
-     * @return RestrainResult
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restrain
-     */
-    public function restrain (
-            RestrainRequest $request
-    ): RestrainResult {
-        return $this->restrainAsync(
-            $request
-        )->wait();
-    }
-
-    /**
-     * Restrain a node by User ID
-     *
-     * @param RestrainByUserIdRequest $request
-     * @return PromiseInterface
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restrainbyuserid
-     */
-    public function restrainByUserIdAsync(
-            RestrainByUserIdRequest $request
-    ): PromiseInterface {
-        /** @noinspection PhpParamsInspection */
-        $task = new RestrainByUserIdTask(
-            $this->session,
-            $request
-        );
-        return $this->session->execute($task);
-    }
-
-    /**
-     * Restrain a node by User ID
-     *
-     * @param RestrainByUserIdRequest $request
-     * @return RestrainByUserIdResult
-     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restrainbyuserid
-     */
-    public function restrainByUserId (
-            RestrainByUserIdRequest $request
-    ): RestrainByUserIdResult {
-        return $this->restrainByUserIdAsync(
-            $request
-        )->wait();
-    }
-
-    /**
      * List statuses
      *
      * @param DescribeStatusesRequest $request
@@ -4190,6 +3947,72 @@ class Gs2SkillTreeRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Mark all nodes as unreleased by User ID
+     *
+     * @param MarkResetByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markresetbyuserid
+     */
+    public function markResetByUserIdAsync(
+            MarkResetByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new MarkResetByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Mark all nodes as unreleased by User ID
+     *
+     * @param MarkResetByUserIdRequest $request
+     * @return MarkResetByUserIdResult
+     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#markresetbyuserid
+     */
+    public function markResetByUserId (
+            MarkResetByUserIdRequest $request
+    ): MarkResetByUserIdResult {
+        return $this->markResetByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a reset status by User ID
+     *
+     * @param RestoreStatusByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restorestatusbyuserid
+     */
+    public function restoreStatusByUserIdAsync(
+            RestoreStatusByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreStatusByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a reset status by User ID
+     *
+     * @param RestoreStatusByUserIdRequest $request
+     * @return RestoreStatusByUserIdResult
+     * @see https://docs.gs2.io/api_reference/skill_tree/sdk/#restorestatusbyuserid
+     */
+    public function restoreStatusByUserId (
+            RestoreStatusByUserIdRequest $request
+    ): RestoreStatusByUserIdResult {
+        return $this->restoreStatusByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Execute the record of the released node as an acquire action
      *
      * @param MarkReleaseByStampSheetRequest $request
@@ -4223,17 +4046,17 @@ class Gs2SkillTreeRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Execute reverting a node to unreleased state as a consume action
+     * Mark all nodes as unreleased as a consume action
      *
-     * @param MarkRestrainByStampTaskRequest $request
+     * @param MarkResetByStampTaskRequest $request
      * @return PromiseInterface
-     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreemarkrestrainbyuserid
+     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreemarkresetbyuserid
      */
-    public function markRestrainByStampTaskAsync(
-            MarkRestrainByStampTaskRequest $request
+    public function markResetByStampTaskAsync(
+            MarkResetByStampTaskRequest $request
     ): PromiseInterface {
         /** @noinspection PhpParamsInspection */
-        $task = new MarkRestrainByStampTaskTask(
+        $task = new MarkResetByStampTaskTask(
             $this->session,
             $request
         );
@@ -4241,16 +4064,49 @@ class Gs2SkillTreeRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Execute reverting a node to unreleased state as a consume action
+     * Mark all nodes as unreleased as a consume action
      *
-     * @param MarkRestrainByStampTaskRequest $request
-     * @return MarkRestrainByStampTaskResult
-     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreemarkrestrainbyuserid
+     * @param MarkResetByStampTaskRequest $request
+     * @return MarkResetByStampTaskResult
+     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreemarkresetbyuserid
      */
-    public function markRestrainByStampTask (
-            MarkRestrainByStampTaskRequest $request
-    ): MarkRestrainByStampTaskResult {
-        return $this->markRestrainByStampTaskAsync(
+    public function markResetByStampTask (
+            MarkResetByStampTaskRequest $request
+    ): MarkResetByStampTaskResult {
+        return $this->markResetByStampTaskAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a reset status as an acquire action
+     *
+     * @param RestoreStatusByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreerestorestatusbyuserid
+     */
+    public function restoreStatusByStampSheetAsync(
+            RestoreStatusByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreStatusByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a reset status as an acquire action
+     *
+     * @param RestoreStatusByStampSheetRequest $request
+     * @return RestoreStatusByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/skill_tree/stamp_sheet/#gs2skilltreerestorestatusbyuserid
+     */
+    public function restoreStatusByStampSheet (
+            RestoreStatusByStampSheetRequest $request
+    ): RestoreStatusByStampSheetResult {
+        return $this->restoreStatusByStampSheetAsync(
             $request
         )->wait();
     }

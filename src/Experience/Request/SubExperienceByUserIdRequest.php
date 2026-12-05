@@ -35,6 +35,8 @@ class SubExperienceByUserIdRequest extends Gs2BasicRequest {
     private $propertyId;
     /** @var int Lost Experience */
     private $experienceValue;
+    /** @var bool Whether to ignore buffs. Used when reverting an addition so that the quantity is not changed by buffs */
+    private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -119,6 +121,22 @@ class SubExperienceByUserIdRequest extends Gs2BasicRequest {
 		$this->experienceValue = $experienceValue;
 		return $this;
 	}
+    /** @return bool|null Whether to ignore buffs. Used when reverting an addition so that the quantity is not changed by buffs */
+	public function getIgnoreBuff(): ?bool {
+		return $this->ignoreBuff;
+	}
+    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an addition so that the quantity is not changed by buffs */
+	public function setIgnoreBuff(?bool $ignoreBuff) {
+		$this->ignoreBuff = $ignoreBuff;
+	}
+    /**
+     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting an addition so that the quantity is not changed by buffs
+     * @return SubExperienceByUserIdRequest
+     */
+	public function withIgnoreBuff(?bool $ignoreBuff): SubExperienceByUserIdRequest {
+		$this->ignoreBuff = $ignoreBuff;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -159,6 +177,7 @@ class SubExperienceByUserIdRequest extends Gs2BasicRequest {
             ->withExperienceName(array_key_exists('experienceName', $data) && $data['experienceName'] !== null ? $data['experienceName'] : null)
             ->withPropertyId(array_key_exists('propertyId', $data) && $data['propertyId'] !== null ? $data['propertyId'] : null)
             ->withExperienceValue(array_key_exists('experienceValue', $data) && $data['experienceValue'] !== null ? $data['experienceValue'] : null)
+            ->withIgnoreBuff(array_key_exists('ignoreBuff', $data) ? $data['ignoreBuff'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -169,6 +188,7 @@ class SubExperienceByUserIdRequest extends Gs2BasicRequest {
             "experienceName" => $this->getExperienceName(),
             "propertyId" => $this->getPropertyId(),
             "experienceValue" => $this->getExperienceValue(),
+            "ignoreBuff" => $this->getIgnoreBuff(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

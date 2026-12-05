@@ -19,6 +19,7 @@ namespace Gs2\Exchange\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Exchange\Model\Config;
+use Gs2\Exchange\Model\AcquireAction;
 
 /**
  * Request for createAwaitByUserId: Create Exchange Await by User ID
@@ -36,6 +37,8 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
     private $count;
     /** @var array Default configuration values applied when obtaining rewards */
     private $config;
+    /** @var array Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+    private $revertAcquireActions;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -120,6 +123,22 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
 		$this->config = $config;
 		return $this;
 	}
+    /** @return array|null Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+    /** @param array|null $revertAcquireActions Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created
+     * @return CreateAwaitByUserIdRequest
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): CreateAwaitByUserIdRequest {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -165,6 +184,12 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
                 },
                 $data['config']
             ))
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ))
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -179,6 +204,12 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
                     return $item->toJson();
                 },
                 $this->getConfig()
+            ),
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
             ),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );

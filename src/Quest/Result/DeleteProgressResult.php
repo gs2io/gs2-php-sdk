@@ -20,6 +20,7 @@ namespace Gs2\Quest\Result;
 use Gs2\Core\Model\IResult;
 use Gs2\Quest\Model\Reward;
 use Gs2\Quest\Model\Progress;
+use Gs2\Quest\Model\AcquireAction;
 
 /**
  * Result of deleteProgress: Delete quest progress
@@ -29,6 +30,8 @@ use Gs2\Quest\Model\Progress;
 class DeleteProgressResult implements IResult {
     /** @var Progress Quest Progress */
     private $item;
+    /** @var array Acquire actions that revert this deletion (restores the progress as it was, without drawing the quest content again). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Progress|null Quest Progress */
 	public function getItem(): ?Progress {
@@ -49,17 +52,48 @@ class DeleteProgressResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this deletion (restores the progress as it was, without drawing the quest content again). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this deletion (restores the progress as it was, without drawing the quest content again). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this deletion (restores the progress as it was, without drawing the quest content again). Set only when the user ID is specified
+     * @return DeleteProgressResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): DeleteProgressResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?DeleteProgressResult {
         if ($data === null) {
             return null;
         }
         return (new DeleteProgressResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Progress::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Progress::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

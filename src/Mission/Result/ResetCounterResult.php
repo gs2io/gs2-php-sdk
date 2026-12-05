@@ -20,6 +20,7 @@ namespace Gs2\Mission\Result;
 use Gs2\Core\Model\IResult;
 use Gs2\Mission\Model\ScopedValue;
 use Gs2\Mission\Model\Counter;
+use Gs2\Mission\Model\AcquireAction;
 
 /**
  * Result of resetCounter: Reset counter
@@ -29,6 +30,8 @@ use Gs2\Mission\Model\Counter;
 class ResetCounterResult implements IResult {
     /** @var Counter Counter deleted */
     private $item;
+    /** @var array Acquire actions that revert this reset (sets every scope of the counter back to its value before the reset; additions made after the reset are overwritten). Set only when the user ID is specified */
+    private $revertAcquireActions;
 
     /** @return Counter|null Counter deleted */
 	public function getItem(): ?Counter {
@@ -49,17 +52,48 @@ class ResetCounterResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this reset (sets every scope of the counter back to its value before the reset; additions made after the reset are overwritten). Set only when the user ID is specified */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this reset (sets every scope of the counter back to its value before the reset; additions made after the reset are overwritten). Set only when the user ID is specified */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this reset (sets every scope of the counter back to its value before the reset; additions made after the reset are overwritten). Set only when the user ID is specified
+     * @return ResetCounterResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): ResetCounterResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?ResetCounterResult {
         if ($data === null) {
             return null;
         }
         return (new ResetCounterResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Counter::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Counter::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

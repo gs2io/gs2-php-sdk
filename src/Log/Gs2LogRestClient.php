@@ -113,6 +113,10 @@ use Gs2\Log\Request\DescribeMetricsRequest;
 use Gs2\Log\Result\DescribeMetricsResult;
 use Gs2\Log\Request\DescribeLabelValuesRequest;
 use Gs2\Log\Result\DescribeLabelValuesResult;
+use Gs2\Log\Request\QueryResourceFlowRequest;
+use Gs2\Log\Result\QueryResourceFlowResult;
+use Gs2\Log\Request\DescribeResourceFlowPivotsRequest;
+use Gs2\Log\Result\DescribeResourceFlowPivotsResult;
 
 class DescribeNamespacesTask extends Gs2RestSessionTask {
 
@@ -3058,6 +3062,137 @@ class DescribeLabelValuesTask extends Gs2RestSessionTask {
     }
 }
 
+class QueryResourceFlowTask extends Gs2RestSessionTask {
+
+    /**
+     * @var QueryResourceFlowRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * QueryResourceFlowTask constructor.
+     * @param Gs2RestSession $session
+     * @param QueryResourceFlowRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        QueryResourceFlowRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            QueryResourceFlowResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "log", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/metrics/resourceFlow";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getBegin() !== null) {
+            $json["begin"] = $this->request->getBegin();
+        }
+        if ($this->request->getEnd() !== null) {
+            $json["end"] = $this->request->getEnd();
+        }
+        if ($this->request->getPivotType() !== null) {
+            $json["pivotType"] = $this->request->getPivotType();
+        }
+        if ($this->request->getPivotKey() !== null) {
+            $json["pivotKey"] = $this->request->getPivotKey();
+        }
+        if ($this->request->getMaxNodesPerColumn() !== null) {
+            $json["maxNodesPerColumn"] = $this->request->getMaxNodesPerColumn();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeResourceFlowPivotsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeResourceFlowPivotsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeResourceFlowPivotsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeResourceFlowPivotsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeResourceFlowPivotsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeResourceFlowPivotsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "log", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/metrics/resourceFlow/pivots";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getBegin() !== null) {
+            $json["begin"] = $this->request->getBegin();
+        }
+        if ($this->request->getEnd() !== null) {
+            $json["end"] = $this->request->getEnd();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 /**
  * GS2-Log API client
  *
@@ -4451,6 +4586,72 @@ class Gs2LogRestClient extends AbstractGs2Client {
             DescribeLabelValuesRequest $request
     ): DescribeLabelValuesResult {
         return $this->describeLabelValuesAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Resource flow seen from a pivot
+     *
+     * @param QueryResourceFlowRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/log/sdk/#queryresourceflow
+     */
+    public function queryResourceFlowAsync(
+            QueryResourceFlowRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new QueryResourceFlowTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Resource flow seen from a pivot
+     *
+     * @param QueryResourceFlowRequest $request
+     * @return QueryResourceFlowResult
+     * @see https://docs.gs2.io/api_reference/log/sdk/#queryresourceflow
+     */
+    public function queryResourceFlow (
+            QueryResourceFlowRequest $request
+    ): QueryResourceFlowResult {
+        return $this->queryResourceFlowAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List the pivots of the resource flow
+     *
+     * @param DescribeResourceFlowPivotsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/log/sdk/#describeresourceflowpivots
+     */
+    public function describeResourceFlowPivotsAsync(
+            DescribeResourceFlowPivotsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeResourceFlowPivotsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List the pivots of the resource flow
+     *
+     * @param DescribeResourceFlowPivotsRequest $request
+     * @return DescribeResourceFlowPivotsResult
+     * @see https://docs.gs2.io/api_reference/log/sdk/#describeresourceflowpivots
+     */
+    public function describeResourceFlowPivots (
+            DescribeResourceFlowPivotsRequest $request
+    ): DescribeResourceFlowPivotsResult {
+        return $this->describeResourceFlowPivotsAsync(
             $request
         )->wait();
     }

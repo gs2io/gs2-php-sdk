@@ -21,6 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Mission\Model\ScopedValue;
 use Gs2\Mission\Model\Counter;
 use Gs2\Mission\Model\Complete;
+use Gs2\Mission\Model\CompletedMissionTask;
 
 /**
  * Result of decreaseByStampTask: Execute counter subtraction as a consume action within a distributed transaction
@@ -32,6 +33,8 @@ class DecreaseByStampTaskResult implements IResult {
     private $item;
     /** @var array List of updated Completion Statuses */
     private $changedCompletes;
+    /** @var array List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+    private $newlyCompletedMissionTasks;
     /** @var string Context recording the execution results of Consume Actions */
     private $newContextStack;
 
@@ -73,6 +76,25 @@ class DecreaseByStampTaskResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function getNewlyCompletedMissionTasks(): ?array {
+		return $this->newlyCompletedMissionTasks;
+	}
+
+    /** @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function setNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks) {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+	}
+
+    /**
+     * @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included
+     * @return DecreaseByStampTaskResult
+     */
+	public function withNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks): DecreaseByStampTaskResult {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+		return $this;
+	}
+
     /** @return string|null Context recording the execution results of Consume Actions */
 	public function getNewContextStack(): ?string {
 		return $this->newContextStack;
@@ -104,6 +126,12 @@ class DecreaseByStampTaskResult implements IResult {
                 },
                 $data['changedCompletes']
             ))
+            ->withNewlyCompletedMissionTasks(!array_key_exists('newlyCompletedMissionTasks', $data) || $data['newlyCompletedMissionTasks'] === null ? null : array_map(
+                function ($item) {
+                    return CompletedMissionTask::fromJson($item);
+                },
+                $data['newlyCompletedMissionTasks']
+            ))
             ->withNewContextStack(array_key_exists('newContextStack', $data) && $data['newContextStack'] !== null ? $data['newContextStack'] : null);
     }
 
@@ -115,6 +143,12 @@ class DecreaseByStampTaskResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getChangedCompletes()
+            ),
+            "newlyCompletedMissionTasks" => $this->getNewlyCompletedMissionTasks() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getNewlyCompletedMissionTasks()
             ),
             "newContextStack" => $this->getNewContextStack(),
         );

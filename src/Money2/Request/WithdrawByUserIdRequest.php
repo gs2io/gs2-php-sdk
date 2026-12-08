@@ -31,7 +31,7 @@ class WithdrawByUserIdRequest extends Gs2BasicRequest {
     private $userId;
     /** @var int Slot Number */
     private $slot;
-    /** @var int Quantity of premium currency to be consumed */
+    /** @var int Quantity of premium currency to be withdrawn */
     private $withdrawCount;
     /** @var bool Whether to target only paid currency */
     private $paidOnly;
@@ -89,16 +89,16 @@ class WithdrawByUserIdRequest extends Gs2BasicRequest {
 		$this->slot = $slot;
 		return $this;
 	}
-    /** @return int|null Quantity of premium currency to be consumed */
+    /** @return int|null Quantity of premium currency to be withdrawn */
 	public function getWithdrawCount(): ?int {
 		return $this->withdrawCount;
 	}
-    /** @param int|null $withdrawCount Quantity of premium currency to be consumed */
+    /** @param int|null $withdrawCount Quantity of premium currency to be withdrawn */
 	public function setWithdrawCount(?int $withdrawCount) {
 		$this->withdrawCount = $withdrawCount;
 	}
     /**
-     * @param int|null $withdrawCount Quantity of premium currency to be consumed
+     * @param int|null $withdrawCount Quantity of premium currency to be withdrawn
      * @return WithdrawByUserIdRequest
      */
 	public function withWithdrawCount(?int $withdrawCount): WithdrawByUserIdRequest {

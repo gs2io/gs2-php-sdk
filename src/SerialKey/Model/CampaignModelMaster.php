@@ -43,7 +43,7 @@ class CampaignModelMaster implements IModel {
 	 */
 	private $metadata;
 	/**
-     * @var bool Whether to allow redemption with campaign code
+     * @var bool Whether to allow use of campaign codes
 	 */
 	private $enableCampaignCode;
 	/**
@@ -122,16 +122,16 @@ class CampaignModelMaster implements IModel {
 		$this->metadata = $metadata;
 		return $this;
 	}
-    /** @return bool|null Whether to allow redemption with campaign code */
+    /** @return bool|null Whether to allow use of campaign codes */
 	public function getEnableCampaignCode(): ?bool {
 		return $this->enableCampaignCode;
 	}
-    /** @param bool|null $enableCampaignCode Whether to allow redemption with campaign code */
+    /** @param bool|null $enableCampaignCode Whether to allow use of campaign codes */
 	public function setEnableCampaignCode(?bool $enableCampaignCode) {
 		$this->enableCampaignCode = $enableCampaignCode;
 	}
     /**
-     * @param bool|null $enableCampaignCode Whether to allow redemption with campaign code
+     * @param bool|null $enableCampaignCode Whether to allow use of campaign codes
      * @return CampaignModelMaster
      */
 	public function withEnableCampaignCode(?bool $enableCampaignCode): CampaignModelMaster {

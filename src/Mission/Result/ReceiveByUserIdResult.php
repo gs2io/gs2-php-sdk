@@ -22,7 +22,7 @@ use Gs2\Mission\Model\Complete;
 use Gs2\Mission\Model\AcquireAction;
 
 /**
- * Result of receiveByUserId: Receive rewards for mission accomplishment
+ * Result of receiveByUserId: Receive rewards for mission completion
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#receivebyuserid
  */

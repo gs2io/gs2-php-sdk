@@ -55,6 +55,10 @@ class Namespace_ implements IModel {
 	 */
 	private $messageLifeTimeDays;
 	/**
+     * @var bool Whether to apply post bans to posts from the backend
+	 */
+	private $enableBackendPostBan;
+	/**
      * @var ScriptSetting Script setting to be executed when a message is posted
 	 */
 	private $postMessageScript;
@@ -211,6 +215,22 @@ class Namespace_ implements IModel {
      */
 	public function withMessageLifeTimeDays(?int $messageLifeTimeDays): Namespace_ {
 		$this->messageLifeTimeDays = $messageLifeTimeDays;
+		return $this;
+	}
+    /** @return bool|null Whether to apply post bans to posts from the backend */
+	public function getEnableBackendPostBan(): ?bool {
+		return $this->enableBackendPostBan;
+	}
+    /** @param bool|null $enableBackendPostBan Whether to apply post bans to posts from the backend */
+	public function setEnableBackendPostBan(?bool $enableBackendPostBan) {
+		$this->enableBackendPostBan = $enableBackendPostBan;
+	}
+    /**
+     * @param bool|null $enableBackendPostBan Whether to apply post bans to posts from the backend
+     * @return Namespace_
+     */
+	public function withEnableBackendPostBan(?bool $enableBackendPostBan): Namespace_ {
+		$this->enableBackendPostBan = $enableBackendPostBan;
 		return $this;
 	}
     /** @return ScriptSetting|null Script setting to be executed when a message is posted */
@@ -386,6 +406,7 @@ class Namespace_ implements IModel {
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
             ->withAllowCreateRoom(array_key_exists('allowCreateRoom', $data) ? $data['allowCreateRoom'] : null)
             ->withMessageLifeTimeDays(array_key_exists('messageLifeTimeDays', $data) && $data['messageLifeTimeDays'] !== null ? $data['messageLifeTimeDays'] : null)
+            ->withEnableBackendPostBan(array_key_exists('enableBackendPostBan', $data) ? $data['enableBackendPostBan'] : null)
             ->withPostMessageScript(array_key_exists('postMessageScript', $data) && $data['postMessageScript'] !== null ? ScriptSetting::fromJson($data['postMessageScript']) : null)
             ->withCreateRoomScript(array_key_exists('createRoomScript', $data) && $data['createRoomScript'] !== null ? ScriptSetting::fromJson($data['createRoomScript']) : null)
             ->withDeleteRoomScript(array_key_exists('deleteRoomScript', $data) && $data['deleteRoomScript'] !== null ? ScriptSetting::fromJson($data['deleteRoomScript']) : null)
@@ -407,6 +428,7 @@ class Namespace_ implements IModel {
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
             "allowCreateRoom" => $this->getAllowCreateRoom(),
             "messageLifeTimeDays" => $this->getMessageLifeTimeDays(),
+            "enableBackendPostBan" => $this->getEnableBackendPostBan(),
             "postMessageScript" => $this->getPostMessageScript() !== null ? $this->getPostMessageScript()->toJson() : null,
             "createRoomScript" => $this->getCreateRoomScript() !== null ? $this->getCreateRoomScript()->toJson() : null,
             "deleteRoomScript" => $this->getDeleteRoomScript() !== null ? $this->getDeleteRoomScript()->toJson() : null,

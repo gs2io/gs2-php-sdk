@@ -39,13 +39,13 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $transactionSetting;
     /** @var TransactionSettingV2 Transaction Setting (V2) */
     private $transactionSettingV2;
-    /** @var ScriptSetting Script setting to be executed when a mission is accomplished */
+    /** @var ScriptSetting Script setting to be executed when a mission is completed */
     private $missionCompleteScript;
     /** @var ScriptSetting Script setting to be executed when the counter increments */
     private $counterIncrementScript;
     /** @var ScriptSetting Script to run when a reward is received */
     private $receiveRewardsScript;
-    /** @var NotificationSetting Push notifications when mission tasks are accomplished */
+    /** @var NotificationSetting Push notifications when mission tasks are completed */
     private $completeNotification;
     /** @var LogSetting Log Output Setting */
     private $logSetting;
@@ -124,16 +124,16 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->transactionSettingV2 = $transactionSettingV2;
 		return $this;
 	}
-    /** @return ScriptSetting|null Script setting to be executed when a mission is accomplished */
+    /** @return ScriptSetting|null Script setting to be executed when a mission is completed */
 	public function getMissionCompleteScript(): ?ScriptSetting {
 		return $this->missionCompleteScript;
 	}
-    /** @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is accomplished */
+    /** @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is completed */
 	public function setMissionCompleteScript(?ScriptSetting $missionCompleteScript) {
 		$this->missionCompleteScript = $missionCompleteScript;
 	}
     /**
-     * @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is accomplished
+     * @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is completed
      * @return UpdateNamespaceRequest
      */
 	public function withMissionCompleteScript(?ScriptSetting $missionCompleteScript): UpdateNamespaceRequest {
@@ -172,16 +172,16 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->receiveRewardsScript = $receiveRewardsScript;
 		return $this;
 	}
-    /** @return NotificationSetting|null Push notifications when mission tasks are accomplished */
+    /** @return NotificationSetting|null Push notifications when mission tasks are completed */
 	public function getCompleteNotification(): ?NotificationSetting {
 		return $this->completeNotification;
 	}
-    /** @param NotificationSetting|null $completeNotification Push notifications when mission tasks are accomplished */
+    /** @param NotificationSetting|null $completeNotification Push notifications when mission tasks are completed */
 	public function setCompleteNotification(?NotificationSetting $completeNotification) {
 		$this->completeNotification = $completeNotification;
 	}
     /**
-     * @param NotificationSetting|null $completeNotification Push notifications when mission tasks are accomplished
+     * @param NotificationSetting|null $completeNotification Push notifications when mission tasks are completed
      * @return UpdateNamespaceRequest
      */
 	public function withCompleteNotification(?NotificationSetting $completeNotification): UpdateNamespaceRequest {

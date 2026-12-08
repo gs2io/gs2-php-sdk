@@ -91,7 +91,7 @@ class Namespace_ implements IModel {
 	 */
 	private $cancelRequestNotification;
 	/**
-     * @var NotificationSetting Push notification when a friend request is approved
+     * @var NotificationSetting Push notification when a friend request is accepted
 	 */
 	private $acceptRequestNotification;
 	/**
@@ -381,16 +381,16 @@ class Namespace_ implements IModel {
 		$this->cancelRequestNotification = $cancelRequestNotification;
 		return $this;
 	}
-    /** @return NotificationSetting|null Push notification when a friend request is approved */
+    /** @return NotificationSetting|null Push notification when a friend request is accepted */
 	public function getAcceptRequestNotification(): ?NotificationSetting {
 		return $this->acceptRequestNotification;
 	}
-    /** @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is approved */
+    /** @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is accepted */
 	public function setAcceptRequestNotification(?NotificationSetting $acceptRequestNotification) {
 		$this->acceptRequestNotification = $acceptRequestNotification;
 	}
     /**
-     * @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is approved
+     * @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is accepted
      * @return Namespace_
      */
 	public function withAcceptRequestNotification(?NotificationSetting $acceptRequestNotification): Namespace_ {

@@ -20,7 +20,7 @@ namespace Gs2\Mission\Request;
 use Gs2\Core\Control\Gs2BasicRequest;
 
 /**
- * Request for receiveByUserId: Receive rewards for mission accomplishment
+ * Request for receiveByUserId: Receive rewards for mission completion
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#receivebyuserid
  */

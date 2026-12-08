@@ -26,7 +26,7 @@ use Gs2\Formation\Model\FormModel;
 use Gs2\Formation\Model\MoldModel;
 
 /**
- * Result of setFormByStampSheet: Execute the form setting as an acquire action
+ * Result of setFormByStampSheet: Execute the form update as an acquire action
  *
  * @see https://docs.gs2.io/api_reference/formation/stamp_sheet/#gs2formationsetformbyuserid
  */

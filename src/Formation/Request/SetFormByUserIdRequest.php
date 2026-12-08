@@ -21,7 +21,7 @@ use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Formation\Model\Slot;
 
 /**
- * Request for setFormByUserId: Set form by User ID
+ * Request for setFormByUserId: Update form by User ID
  *
  * @see https://docs.gs2.io/api_reference/formation/sdk/#setformbyuserid
  */

@@ -5568,7 +5568,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Issue transactions to receive rewards for mission accomplishment
+     * Issue transactions to receive rewards for mission completion
      *
      * @param CompleteRequest $request
      * @return PromiseInterface
@@ -5586,7 +5586,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Issue transactions to receive rewards for mission accomplishment
+     * Issue transactions to receive rewards for mission completion
      *
      * @param CompleteRequest $request
      * @return CompleteResult
@@ -5601,7 +5601,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Issue transactions to receive rewards for mission accomplishment by User ID
+     * Issue transactions to receive rewards for mission completion by User ID
      *
      * @param CompleteByUserIdRequest $request
      * @return PromiseInterface
@@ -5619,7 +5619,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Issue transactions to receive rewards for mission accomplishment by User ID
+     * Issue transactions to receive rewards for mission completion by User ID
      *
      * @param CompleteByUserIdRequest $request
      * @return CompleteByUserIdResult
@@ -5700,7 +5700,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Receive rewards for mission accomplishment
+     * Receive rewards for mission completion
      *
      * @param ReceiveByUserIdRequest $request
      * @return PromiseInterface
@@ -5718,7 +5718,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Receive rewards for mission accomplishment
+     * Receive rewards for mission completion
      *
      * @param ReceiveByUserIdRequest $request
      * @return ReceiveByUserIdResult
@@ -5766,7 +5766,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Revert the status of mission accomplishment to unreceived
+     * Revert the status of mission completion to unreceived
      *
      * @param RevertReceiveByUserIdRequest $request
      * @return PromiseInterface
@@ -5784,7 +5784,7 @@ class Gs2MissionRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Revert the status of mission accomplishment to unreceived
+     * Revert the status of mission completion to unreceived
      *
      * @param RevertReceiveByUserIdRequest $request
      * @return RevertReceiveByUserIdResult

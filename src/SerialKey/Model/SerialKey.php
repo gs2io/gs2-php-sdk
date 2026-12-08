@@ -27,7 +27,7 @@ use Gs2\Core\Model\IModel;
  */
 class SerialKey implements IModel {
 	/**
-     * @var string Serial Key GRN
+     * @var string Serial Code GRN
 	 */
 	private $serialKeyId;
 	/**
@@ -66,16 +66,16 @@ class SerialKey implements IModel {
      * @var int Revision
 	 */
 	private $revision;
-    /** @return string|null Serial Key GRN */
+    /** @return string|null Serial Code GRN */
 	public function getSerialKeyId(): ?string {
 		return $this->serialKeyId;
 	}
-    /** @param string|null $serialKeyId Serial Key GRN */
+    /** @param string|null $serialKeyId Serial Code GRN */
 	public function setSerialKeyId(?string $serialKeyId) {
 		$this->serialKeyId = $serialKeyId;
 	}
     /**
-     * @param string|null $serialKeyId Serial Key GRN
+     * @param string|null $serialKeyId Serial Code GRN
      * @return SerialKey
      */
 	public function withSerialKeyId(?string $serialKeyId): SerialKey {

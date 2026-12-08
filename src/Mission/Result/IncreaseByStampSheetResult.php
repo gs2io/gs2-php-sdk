@@ -21,6 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Mission\Model\ScopedValue;
 use Gs2\Mission\Model\Counter;
 use Gs2\Mission\Model\Complete;
+use Gs2\Mission\Model\CompletedMissionTask;
 
 /**
  * Result of increaseByStampSheet: Execute counter addition as an acquire action within a distributed transaction
@@ -32,6 +33,8 @@ class IncreaseByStampSheetResult implements IResult {
     private $item;
     /** @var array List of updated Completion Statuses */
     private $changedCompletes;
+    /** @var array List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+    private $newlyCompletedMissionTasks;
 
     /** @return Counter|null Counter after counter addition */
 	public function getItem(): ?Counter {
@@ -71,6 +74,25 @@ class IncreaseByStampSheetResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function getNewlyCompletedMissionTasks(): ?array {
+		return $this->newlyCompletedMissionTasks;
+	}
+
+    /** @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function setNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks) {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+	}
+
+    /**
+     * @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included
+     * @return IncreaseByStampSheetResult
+     */
+	public function withNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks): IncreaseByStampSheetResult {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?IncreaseByStampSheetResult {
         if ($data === null) {
             return null;
@@ -82,6 +104,12 @@ class IncreaseByStampSheetResult implements IResult {
                     return Complete::fromJson($item);
                 },
                 $data['changedCompletes']
+            ))
+            ->withNewlyCompletedMissionTasks(!array_key_exists('newlyCompletedMissionTasks', $data) || $data['newlyCompletedMissionTasks'] === null ? null : array_map(
+                function ($item) {
+                    return CompletedMissionTask::fromJson($item);
+                },
+                $data['newlyCompletedMissionTasks']
             ));
     }
 
@@ -93,6 +121,12 @@ class IncreaseByStampSheetResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getChangedCompletes()
+            ),
+            "newlyCompletedMissionTasks" => $this->getNewlyCompletedMissionTasks() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getNewlyCompletedMissionTasks()
             ),
         );
     }

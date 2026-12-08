@@ -24,14 +24,14 @@ use Gs2\Core\Model\AcquireActionResult as CoreAcquireActionResult;
 use Gs2\Core\Model\TransactionResult as CoreTransactionResult;
 
 /**
- * Result of complete: Issue transactions to receive rewards for mission accomplishment
+ * Result of complete: Issue transactions to receive rewards for mission completion
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#complete-1
  */
 class CompleteResult implements IResult {
     /** @var string Issued transaction ID */
     private $transactionId;
-    /** @var string Stamp sheet to receive rewards for mission accomplishment */
+    /** @var string Stamp sheet to receive rewards for mission completion */
     private $stampSheet;
     /** @var string Cryptographic key GRN used for stamp sheet signature calculations */
     private $stampSheetEncryptionKeyId;
@@ -63,18 +63,18 @@ class CompleteResult implements IResult {
 		return $this;
 	}
 
-    /** @return string|null Stamp sheet to receive rewards for mission accomplishment */
+    /** @return string|null Stamp sheet to receive rewards for mission completion */
 	public function getStampSheet(): ?string {
 		return $this->stampSheet;
 	}
 
-    /** @param string|null $stampSheet Stamp sheet to receive rewards for mission accomplishment */
+    /** @param string|null $stampSheet Stamp sheet to receive rewards for mission completion */
 	public function setStampSheet(?string $stampSheet) {
 		$this->stampSheet = $stampSheet;
 	}
 
     /**
-     * @param string|null $stampSheet Stamp sheet to receive rewards for mission accomplishment
+     * @param string|null $stampSheet Stamp sheet to receive rewards for mission completion
      * @return CompleteResult
      */
 	public function withStampSheet(?string $stampSheet): CompleteResult {

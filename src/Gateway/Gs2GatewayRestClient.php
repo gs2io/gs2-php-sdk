@@ -2583,7 +2583,7 @@ class Gs2GatewayRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set Firebase device token
+     * Register Firebase device token
      *
      * @param SetFirebaseTokenRequest $request
      * @return PromiseInterface
@@ -2601,7 +2601,7 @@ class Gs2GatewayRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set Firebase device token
+     * Register Firebase device token
      *
      * @param SetFirebaseTokenRequest $request
      * @return SetFirebaseTokenResult
@@ -2616,7 +2616,7 @@ class Gs2GatewayRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set Firebase device token by User ID
+     * Register Firebase device token by User ID
      *
      * @param SetFirebaseTokenByUserIdRequest $request
      * @return PromiseInterface
@@ -2634,7 +2634,7 @@ class Gs2GatewayRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set Firebase device token by User ID
+     * Register Firebase device token by User ID
      *
      * @param SetFirebaseTokenByUserIdRequest $request
      * @return SetFirebaseTokenByUserIdResult

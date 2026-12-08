@@ -67,7 +67,7 @@ class MissionGroupModelMaster implements IModel {
 	 */
 	private $days;
 	/**
-     * @var string Push notifications when mission tasks are accomplished
+     * @var string Push notifications when mission tasks are completed
 	 */
 	private $completeNotificationNamespaceId;
 	/**
@@ -242,16 +242,16 @@ class MissionGroupModelMaster implements IModel {
 		$this->days = $days;
 		return $this;
 	}
-    /** @return string|null Push notifications when mission tasks are accomplished */
+    /** @return string|null Push notifications when mission tasks are completed */
 	public function getCompleteNotificationNamespaceId(): ?string {
 		return $this->completeNotificationNamespaceId;
 	}
-    /** @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are accomplished */
+    /** @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are completed */
 	public function setCompleteNotificationNamespaceId(?string $completeNotificationNamespaceId) {
 		$this->completeNotificationNamespaceId = $completeNotificationNamespaceId;
 	}
     /**
-     * @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are accomplished
+     * @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are completed
      * @return MissionGroupModelMaster
      */
 	public function withCompleteNotificationNamespaceId(?string $completeNotificationNamespaceId): MissionGroupModelMaster {

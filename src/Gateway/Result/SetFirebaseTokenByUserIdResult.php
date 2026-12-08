@@ -21,7 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Gateway\Model\FirebaseToken;
 
 /**
- * Result of setFirebaseTokenByUserId: Set Firebase device token by User ID
+ * Result of setFirebaseTokenByUserId: Register Firebase device token by User ID
  *
  * @see https://docs.gs2.io/api_reference/gateway/sdk/#setfirebasetokenbyuserid
  */

@@ -47,7 +47,7 @@ class Namespace_ implements IModel {
 	 */
 	private $transactionSettingV2;
 	/**
-     * @var ScriptSetting Script setting to be executed when a mission is accomplished
+     * @var ScriptSetting Script setting to be executed when a mission is completed
 	 */
 	private $missionCompleteScript;
 	/**
@@ -59,7 +59,7 @@ class Namespace_ implements IModel {
 	 */
 	private $receiveRewardsScript;
 	/**
-     * @var NotificationSetting Push notifications when mission tasks are accomplished
+     * @var NotificationSetting Push notifications when mission tasks are completed
 	 */
 	private $completeNotification;
 	/**
@@ -173,16 +173,16 @@ class Namespace_ implements IModel {
 		$this->transactionSettingV2 = $transactionSettingV2;
 		return $this;
 	}
-    /** @return ScriptSetting|null Script setting to be executed when a mission is accomplished */
+    /** @return ScriptSetting|null Script setting to be executed when a mission is completed */
 	public function getMissionCompleteScript(): ?ScriptSetting {
 		return $this->missionCompleteScript;
 	}
-    /** @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is accomplished */
+    /** @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is completed */
 	public function setMissionCompleteScript(?ScriptSetting $missionCompleteScript) {
 		$this->missionCompleteScript = $missionCompleteScript;
 	}
     /**
-     * @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is accomplished
+     * @param ScriptSetting|null $missionCompleteScript Script setting to be executed when a mission is completed
      * @return Namespace_
      */
 	public function withMissionCompleteScript(?ScriptSetting $missionCompleteScript): Namespace_ {
@@ -221,16 +221,16 @@ class Namespace_ implements IModel {
 		$this->receiveRewardsScript = $receiveRewardsScript;
 		return $this;
 	}
-    /** @return NotificationSetting|null Push notifications when mission tasks are accomplished */
+    /** @return NotificationSetting|null Push notifications when mission tasks are completed */
 	public function getCompleteNotification(): ?NotificationSetting {
 		return $this->completeNotification;
 	}
-    /** @param NotificationSetting|null $completeNotification Push notifications when mission tasks are accomplished */
+    /** @param NotificationSetting|null $completeNotification Push notifications when mission tasks are completed */
 	public function setCompleteNotification(?NotificationSetting $completeNotification) {
 		$this->completeNotification = $completeNotification;
 	}
     /**
-     * @param NotificationSetting|null $completeNotification Push notifications when mission tasks are accomplished
+     * @param NotificationSetting|null $completeNotification Push notifications when mission tasks are completed
      * @return Namespace_
      */
 	public function withCompleteNotification(?NotificationSetting $completeNotification): Namespace_ {

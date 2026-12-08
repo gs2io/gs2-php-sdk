@@ -21,7 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Mission\Model\Complete;
 
 /**
- * Result of revertReceiveByUserId: Revert the status of mission accomplishment to unreceived
+ * Result of revertReceiveByUserId: Revert the status of mission completion to unreceived
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#revertreceivebyuserid
  */

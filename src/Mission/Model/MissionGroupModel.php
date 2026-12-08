@@ -59,7 +59,7 @@ class MissionGroupModel implements IModel {
 	 */
 	private $resetHour;
 	/**
-     * @var string Push notifications when mission tasks are accomplished
+     * @var string Push notifications when mission tasks are completed
 	 */
 	private $completeNotificationNamespaceId;
 	/**
@@ -198,16 +198,16 @@ class MissionGroupModel implements IModel {
 		$this->resetHour = $resetHour;
 		return $this;
 	}
-    /** @return string|null Push notifications when mission tasks are accomplished */
+    /** @return string|null Push notifications when mission tasks are completed */
 	public function getCompleteNotificationNamespaceId(): ?string {
 		return $this->completeNotificationNamespaceId;
 	}
-    /** @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are accomplished */
+    /** @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are completed */
 	public function setCompleteNotificationNamespaceId(?string $completeNotificationNamespaceId) {
 		$this->completeNotificationNamespaceId = $completeNotificationNamespaceId;
 	}
     /**
-     * @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are accomplished
+     * @param string|null $completeNotificationNamespaceId Push notifications when mission tasks are completed
      * @return MissionGroupModel
      */
 	public function withCompleteNotificationNamespaceId(?string $completeNotificationNamespaceId): MissionGroupModel {

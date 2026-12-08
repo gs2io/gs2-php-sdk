@@ -20,7 +20,7 @@ namespace Gs2\Formation\Request;
 use Gs2\Core\Control\Gs2BasicRequest;
 
 /**
- * Request for setFormByStampSheet: Execute the form setting as an acquire action
+ * Request for setFormByStampSheet: Execute the form update as an acquire action
  *
  * @see https://docs.gs2.io/api_reference/formation/stamp_sheet/#gs2formationsetformbyuserid
  */

@@ -21,7 +21,7 @@ use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Mission\Model\Config;
 
 /**
- * Request for completeByUserId: Issue transactions to receive rewards for mission accomplishment by User ID
+ * Request for completeByUserId: Issue transactions to receive rewards for mission completion by User ID
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#completebyuserid
  */

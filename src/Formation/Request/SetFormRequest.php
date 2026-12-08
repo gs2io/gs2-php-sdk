@@ -21,7 +21,7 @@ use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Formation\Model\Slot;
 
 /**
- * Request for setForm: Set form
+ * Request for setForm: Update form
  *
  * @see https://docs.gs2.io/api_reference/formation/sdk/#setform
  */

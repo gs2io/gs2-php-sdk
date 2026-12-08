@@ -20,7 +20,7 @@ namespace Gs2\Mission\Request;
 use Gs2\Core\Control\Gs2BasicRequest;
 
 /**
- * Request for revertReceiveByUserId: Revert the status of mission accomplishment to unreceived
+ * Request for revertReceiveByUserId: Revert the status of mission completion to unreceived
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#revertreceivebyuserid
  */

@@ -33,7 +33,7 @@ class UpdateCampaignModelMasterRequest extends Gs2BasicRequest {
     private $description;
     /** @var string Metadata */
     private $metadata;
-    /** @var bool Whether to allow redemption with campaign code */
+    /** @var bool Whether to allow use of campaign codes */
     private $enableCampaignCode;
     /** @return string|null Namespace name */
 	public function getNamespaceName(): ?string {
@@ -99,16 +99,16 @@ class UpdateCampaignModelMasterRequest extends Gs2BasicRequest {
 		$this->metadata = $metadata;
 		return $this;
 	}
-    /** @return bool|null Whether to allow redemption with campaign code */
+    /** @return bool|null Whether to allow use of campaign codes */
 	public function getEnableCampaignCode(): ?bool {
 		return $this->enableCampaignCode;
 	}
-    /** @param bool|null $enableCampaignCode Whether to allow redemption with campaign code */
+    /** @param bool|null $enableCampaignCode Whether to allow use of campaign codes */
 	public function setEnableCampaignCode(?bool $enableCampaignCode) {
 		$this->enableCampaignCode = $enableCampaignCode;
 	}
     /**
-     * @param bool|null $enableCampaignCode Whether to allow redemption with campaign code
+     * @param bool|null $enableCampaignCode Whether to allow use of campaign codes
      * @return UpdateCampaignModelMasterRequest
      */
 	public function withEnableCampaignCode(?bool $enableCampaignCode): UpdateCampaignModelMasterRequest {

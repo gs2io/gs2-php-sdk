@@ -21,6 +21,7 @@ use Gs2\Core\Model\IResult;
 use Gs2\Mission\Model\ScopedValue;
 use Gs2\Mission\Model\Counter;
 use Gs2\Mission\Model\Complete;
+use Gs2\Mission\Model\CompletedMissionTask;
 use Gs2\Mission\Model\AcquireAction;
 
 /**
@@ -33,6 +34,8 @@ class DecreaseCounterByUserIdResult implements IResult {
     private $item;
     /** @var array List of updated Completion Statuses */
     private $changedCompletes;
+    /** @var array List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+    private $newlyCompletedMissionTasks;
     /** @var array Acquire actions that revert this subtraction (adds back the smallest amount actually subtracted across the scopes, so that no scope gets back more than it lost). Set only when the user ID is specified */
     private $revertAcquireActions;
 
@@ -74,6 +77,25 @@ class DecreaseCounterByUserIdResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function getNewlyCompletedMissionTasks(): ?array {
+		return $this->newlyCompletedMissionTasks;
+	}
+
+    /** @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included */
+	public function setNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks) {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+	}
+
+    /**
+     * @param array|null $newlyCompletedMissionTasks List of mission tasks newly completed by this call. Unlike changedCompletes, which holds the whole completion status of each updated mission group, tasks that had already been completed before this call are not included
+     * @return DecreaseCounterByUserIdResult
+     */
+	public function withNewlyCompletedMissionTasks(?array $newlyCompletedMissionTasks): DecreaseCounterByUserIdResult {
+		$this->newlyCompletedMissionTasks = $newlyCompletedMissionTasks;
+		return $this;
+	}
+
     /** @return array|null Acquire actions that revert this subtraction (adds back the smallest amount actually subtracted across the scopes, so that no scope gets back more than it lost). Set only when the user ID is specified */
 	public function getRevertAcquireActions(): ?array {
 		return $this->revertAcquireActions;
@@ -105,6 +127,12 @@ class DecreaseCounterByUserIdResult implements IResult {
                 },
                 $data['changedCompletes']
             ))
+            ->withNewlyCompletedMissionTasks(!array_key_exists('newlyCompletedMissionTasks', $data) || $data['newlyCompletedMissionTasks'] === null ? null : array_map(
+                function ($item) {
+                    return CompletedMissionTask::fromJson($item);
+                },
+                $data['newlyCompletedMissionTasks']
+            ))
             ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
                 function ($item) {
                     return AcquireAction::fromJson($item);
@@ -121,6 +149,12 @@ class DecreaseCounterByUserIdResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getChangedCompletes()
+            ),
+            "newlyCompletedMissionTasks" => $this->getNewlyCompletedMissionTasks() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getNewlyCompletedMissionTasks()
             ),
             "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
                 function ($item) {

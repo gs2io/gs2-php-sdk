@@ -26,7 +26,7 @@ use Gs2\Formation\Model\FormModel;
 use Gs2\Formation\Model\MoldModel;
 
 /**
- * Result of setForm: Set form
+ * Result of setForm: Update form
  *
  * @see https://docs.gs2.io/api_reference/formation/sdk/#setform
  */

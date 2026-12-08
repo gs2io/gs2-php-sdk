@@ -61,7 +61,7 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $receiveRequestNotification;
     /** @var NotificationSetting Push notification when a received friend request is canceled */
     private $cancelRequestNotification;
-    /** @var NotificationSetting Push notification when a friend request is approved */
+    /** @var NotificationSetting Push notification when a friend request is accepted */
     private $acceptRequestNotification;
     /** @var NotificationSetting Push notification when a friend request is rejected */
     private $rejectRequestNotification;
@@ -316,16 +316,16 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->cancelRequestNotification = $cancelRequestNotification;
 		return $this;
 	}
-    /** @return NotificationSetting|null Push notification when a friend request is approved */
+    /** @return NotificationSetting|null Push notification when a friend request is accepted */
 	public function getAcceptRequestNotification(): ?NotificationSetting {
 		return $this->acceptRequestNotification;
 	}
-    /** @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is approved */
+    /** @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is accepted */
 	public function setAcceptRequestNotification(?NotificationSetting $acceptRequestNotification) {
 		$this->acceptRequestNotification = $acceptRequestNotification;
 	}
     /**
-     * @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is approved
+     * @param NotificationSetting|null $acceptRequestNotification Push notification when a friend request is accepted
      * @return UpdateNamespaceRequest
      */
 	public function withAcceptRequestNotification(?NotificationSetting $acceptRequestNotification): UpdateNamespaceRequest {

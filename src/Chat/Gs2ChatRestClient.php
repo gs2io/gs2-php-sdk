@@ -113,6 +113,14 @@ use Gs2\Chat\Request\UnsubscribeRequest;
 use Gs2\Chat\Result\UnsubscribeResult;
 use Gs2\Chat\Request\UnsubscribeByUserIdRequest;
 use Gs2\Chat\Result\UnsubscribeByUserIdResult;
+use Gs2\Chat\Request\DescribePostBansRequest;
+use Gs2\Chat\Result\DescribePostBansResult;
+use Gs2\Chat\Request\DescribePostBansByUserIdRequest;
+use Gs2\Chat\Result\DescribePostBansByUserIdResult;
+use Gs2\Chat\Request\AddPostBanByUserIdRequest;
+use Gs2\Chat\Result\AddPostBanByUserIdResult;
+use Gs2\Chat\Request\DeletePostBanByUserIdRequest;
+use Gs2\Chat\Result\DeletePostBanByUserIdResult;
 use Gs2\Chat\Request\DescribeCategoryModelsRequest;
 use Gs2\Chat\Result\DescribeCategoryModelsResult;
 use Gs2\Chat\Request\GetCategoryModelRequest;
@@ -253,6 +261,9 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getMessageLifeTimeDays() !== null) {
             $json["messageLifeTimeDays"] = $this->request->getMessageLifeTimeDays();
+        }
+        if ($this->request->getEnableBackendPostBan() !== null) {
+            $json["enableBackendPostBan"] = $this->request->getEnableBackendPostBan();
         }
         if ($this->request->getPostMessageScript() !== null) {
             $json["postMessageScript"] = $this->request->getPostMessageScript()->toJson();
@@ -458,6 +469,9 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getMessageLifeTimeDays() !== null) {
             $json["messageLifeTimeDays"] = $this->request->getMessageLifeTimeDays();
+        }
+        if ($this->request->getEnableBackendPostBan() !== null) {
+            $json["enableBackendPostBan"] = $this->request->getEnableBackendPostBan();
         }
         if ($this->request->getPostMessageScript() !== null) {
             $json["postMessageScript"] = $this->request->getPostMessageScript()->toJson();
@@ -2991,6 +3005,275 @@ class UnsubscribeByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class DescribePostBansTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribePostBansRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribePostBansTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribePostBansRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribePostBansRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribePostBansResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "chat", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/postBan";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribePostBansByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribePostBansByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribePostBansByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribePostBansByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribePostBansByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribePostBansByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "chat", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/postBan";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class AddPostBanByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AddPostBanByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AddPostBanByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param AddPostBanByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AddPostBanByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AddPostBanByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "chat", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/postBan";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getRoomName() !== null) {
+            $json["roomName"] = $this->request->getRoomName();
+        }
+        if ($this->request->getReason() !== null) {
+            $json["reason"] = $this->request->getReason();
+        }
+        if ($this->request->getReleaseAt() !== null) {
+            $json["releaseAt"] = $this->request->getReleaseAt();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeletePostBanByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeletePostBanByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeletePostBanByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeletePostBanByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeletePostBanByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeletePostBanByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "chat", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/postBan/{postBanName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{postBanName}", $this->request->getPostBanName() === null|| strlen($this->request->getPostBanName()) == 0 ? "null" : $this->request->getPostBanName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("DELETE")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DescribeCategoryModelsTask extends Gs2RestSessionTask {
 
     /**
@@ -5123,6 +5406,138 @@ class Gs2ChatRestClient extends AbstractGs2Client {
             UnsubscribeByUserIdRequest $request
     ): UnsubscribeByUserIdResult {
         return $this->unsubscribeByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Post Bans
+     *
+     * @param DescribePostBansRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#describepostbans
+     */
+    public function describePostBansAsync(
+            DescribePostBansRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribePostBansTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Post Bans
+     *
+     * @param DescribePostBansRequest $request
+     * @return DescribePostBansResult
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#describepostbans
+     */
+    public function describePostBans (
+            DescribePostBansRequest $request
+    ): DescribePostBansResult {
+        return $this->describePostBansAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Post Bans by User ID
+     *
+     * @param DescribePostBansByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#describepostbansbyuserid
+     */
+    public function describePostBansByUserIdAsync(
+            DescribePostBansByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribePostBansByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Post Bans by User ID
+     *
+     * @param DescribePostBansByUserIdRequest $request
+     * @return DescribePostBansByUserIdResult
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#describepostbansbyuserid
+     */
+    public function describePostBansByUserId (
+            DescribePostBansByUserIdRequest $request
+    ): DescribePostBansByUserIdResult {
+        return $this->describePostBansByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Add a Post Ban by User ID
+     *
+     * @param AddPostBanByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#addpostbanbyuserid
+     */
+    public function addPostBanByUserIdAsync(
+            AddPostBanByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AddPostBanByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Add a Post Ban by User ID
+     *
+     * @param AddPostBanByUserIdRequest $request
+     * @return AddPostBanByUserIdResult
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#addpostbanbyuserid
+     */
+    public function addPostBanByUserId (
+            AddPostBanByUserIdRequest $request
+    ): AddPostBanByUserIdResult {
+        return $this->addPostBanByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete a Post Ban by User ID
+     *
+     * @param DeletePostBanByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#deletepostbanbyuserid
+     */
+    public function deletePostBanByUserIdAsync(
+            DeletePostBanByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeletePostBanByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete a Post Ban by User ID
+     *
+     * @param DeletePostBanByUserIdRequest $request
+     * @return DeletePostBanByUserIdResult
+     * @see https://docs.gs2.io/api_reference/chat/sdk/#deletepostbanbyuserid
+     */
+    public function deletePostBanByUserId (
+            DeletePostBanByUserIdRequest $request
+    ): DeletePostBanByUserIdResult {
+        return $this->deletePostBanByUserIdAsync(
             $request
         )->wait();
     }

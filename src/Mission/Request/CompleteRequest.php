@@ -21,7 +21,7 @@ use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Mission\Model\Config;
 
 /**
- * Request for complete: Issue transactions to receive rewards for mission accomplishment
+ * Request for complete: Issue transactions to receive rewards for mission completion
  *
  * @see https://docs.gs2.io/api_reference/mission/sdk/#complete-1
  */

@@ -20,7 +20,7 @@ namespace Gs2\Gateway\Request;
 use Gs2\Core\Control\Gs2BasicRequest;
 
 /**
- * Request for setFirebaseTokenByUserId: Set Firebase device token by User ID
+ * Request for setFirebaseTokenByUserId: Register Firebase device token by User ID
  *
  * @see https://docs.gs2.io/api_reference/gateway/sdk/#setfirebasetokenbyuserid
  */

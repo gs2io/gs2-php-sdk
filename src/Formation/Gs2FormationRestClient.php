@@ -7572,7 +7572,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set form
+     * Update form
      *
      * @param SetFormRequest $request
      * @return PromiseInterface
@@ -7590,7 +7590,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set form
+     * Update form
      *
      * @param SetFormRequest $request
      * @return SetFormResult
@@ -7605,7 +7605,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set form by User ID
+     * Update form by User ID
      *
      * @param SetFormByUserIdRequest $request
      * @return PromiseInterface
@@ -7623,7 +7623,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Set form by User ID
+     * Update form by User ID
      *
      * @param SetFormByUserIdRequest $request
      * @return SetFormByUserIdResult
@@ -7836,7 +7836,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Execute the form setting as an acquire action
+     * Execute the form update as an acquire action
      *
      * @param SetFormByStampSheetRequest $request
      * @return PromiseInterface
@@ -7854,7 +7854,7 @@ class Gs2FormationRestClient extends AbstractGs2Client {
     }
 
     /**
-     * Execute the form setting as an acquire action
+     * Execute the form update as an acquire action
      *
      * @param SetFormByStampSheetRequest $request
      * @return SetFormByStampSheetResult

@@ -47,19 +47,19 @@ class MissionTaskModel implements IModel {
 	 */
 	private $targetCounter;
 	/**
-     * @var array Verify Actions when task is accomplished
+     * @var array Verify Actions when task is completed
 	 */
 	private $verifyCompleteConsumeActions;
 	/**
-     * @var array Rewards for mission accomplishment
+     * @var array Rewards for mission completion
 	 */
 	private $completeAcquireActions;
 	/**
-     * @var string GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished
+     * @var string GS2-Schedule event GRN with a set period of time during which the mission task can be completed
 	 */
 	private $challengePeriodEventId;
 	/**
-     * @var string Name of the task that must be accomplished to attempt this task
+     * @var string Name of the task that must be completed to attempt this task
 	 */
 	private $premiseMissionTaskName;
 	/**
@@ -154,64 +154,64 @@ class MissionTaskModel implements IModel {
 		$this->targetCounter = $targetCounter;
 		return $this;
 	}
-    /** @return array|null Verify Actions when task is accomplished */
+    /** @return array|null Verify Actions when task is completed */
 	public function getVerifyCompleteConsumeActions(): ?array {
 		return $this->verifyCompleteConsumeActions;
 	}
-    /** @param array|null $verifyCompleteConsumeActions Verify Actions when task is accomplished */
+    /** @param array|null $verifyCompleteConsumeActions Verify Actions when task is completed */
 	public function setVerifyCompleteConsumeActions(?array $verifyCompleteConsumeActions) {
 		$this->verifyCompleteConsumeActions = $verifyCompleteConsumeActions;
 	}
     /**
-     * @param array|null $verifyCompleteConsumeActions Verify Actions when task is accomplished
+     * @param array|null $verifyCompleteConsumeActions Verify Actions when task is completed
      * @return MissionTaskModel
      */
 	public function withVerifyCompleteConsumeActions(?array $verifyCompleteConsumeActions): MissionTaskModel {
 		$this->verifyCompleteConsumeActions = $verifyCompleteConsumeActions;
 		return $this;
 	}
-    /** @return array|null Rewards for mission accomplishment */
+    /** @return array|null Rewards for mission completion */
 	public function getCompleteAcquireActions(): ?array {
 		return $this->completeAcquireActions;
 	}
-    /** @param array|null $completeAcquireActions Rewards for mission accomplishment */
+    /** @param array|null $completeAcquireActions Rewards for mission completion */
 	public function setCompleteAcquireActions(?array $completeAcquireActions) {
 		$this->completeAcquireActions = $completeAcquireActions;
 	}
     /**
-     * @param array|null $completeAcquireActions Rewards for mission accomplishment
+     * @param array|null $completeAcquireActions Rewards for mission completion
      * @return MissionTaskModel
      */
 	public function withCompleteAcquireActions(?array $completeAcquireActions): MissionTaskModel {
 		$this->completeAcquireActions = $completeAcquireActions;
 		return $this;
 	}
-    /** @return string|null GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
+    /** @return string|null GS2-Schedule event GRN with a set period of time during which the mission task can be completed */
 	public function getChallengePeriodEventId(): ?string {
 		return $this->challengePeriodEventId;
 	}
-    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished */
+    /** @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be completed */
 	public function setChallengePeriodEventId(?string $challengePeriodEventId) {
 		$this->challengePeriodEventId = $challengePeriodEventId;
 	}
     /**
-     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be accomplished
+     * @param string|null $challengePeriodEventId GS2-Schedule event GRN with a set period of time during which the mission task can be completed
      * @return MissionTaskModel
      */
 	public function withChallengePeriodEventId(?string $challengePeriodEventId): MissionTaskModel {
 		$this->challengePeriodEventId = $challengePeriodEventId;
 		return $this;
 	}
-    /** @return string|null Name of the task that must be accomplished to attempt this task */
+    /** @return string|null Name of the task that must be completed to attempt this task */
 	public function getPremiseMissionTaskName(): ?string {
 		return $this->premiseMissionTaskName;
 	}
-    /** @param string|null $premiseMissionTaskName Name of the task that must be accomplished to attempt this task */
+    /** @param string|null $premiseMissionTaskName Name of the task that must be completed to attempt this task */
 	public function setPremiseMissionTaskName(?string $premiseMissionTaskName) {
 		$this->premiseMissionTaskName = $premiseMissionTaskName;
 	}
     /**
-     * @param string|null $premiseMissionTaskName Name of the task that must be accomplished to attempt this task
+     * @param string|null $premiseMissionTaskName Name of the task that must be completed to attempt this task
      * @return MissionTaskModel
      */
 	public function withPremiseMissionTaskName(?string $premiseMissionTaskName): MissionTaskModel {

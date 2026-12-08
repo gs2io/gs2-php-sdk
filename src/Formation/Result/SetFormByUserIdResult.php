@@ -26,7 +26,7 @@ use Gs2\Formation\Model\FormModel;
 use Gs2\Formation\Model\MoldModel;
 
 /**
- * Result of setFormByUserId: Set form by User ID
+ * Result of setFormByUserId: Update form by User ID
  *
  * @see https://docs.gs2.io/api_reference/formation/sdk/#setformbyuserid
  */

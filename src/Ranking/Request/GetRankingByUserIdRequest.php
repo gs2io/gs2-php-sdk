@@ -29,7 +29,7 @@ class GetRankingByUserIdRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string Category Model name */
     private $categoryName;
-    /** @var string User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @var string User ID from which the ranking is obtained */
     private $userId;
     /** @var string User ID of the user who earned the score */
     private $scorerUserId;
@@ -71,16 +71,16 @@ class GetRankingByUserIdRequest extends Gs2BasicRequest {
 		$this->categoryName = $categoryName;
 		return $this;
 	}
-    /** @return string|null User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @return string|null User ID from which the ranking is obtained */
 	public function getUserId(): ?string {
 		return $this->userId;
 	}
-    /** @param string|null $userId User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @param string|null $userId User ID from which the ranking is obtained */
 	public function setUserId(?string $userId) {
 		$this->userId = $userId;
 	}
     /**
-     * @param string|null $userId User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule).
+     * @param string|null $userId User ID from which the ranking is obtained
      * @return GetRankingByUserIdRequest
      */
 	public function withUserId(?string $userId): GetRankingByUserIdRequest {

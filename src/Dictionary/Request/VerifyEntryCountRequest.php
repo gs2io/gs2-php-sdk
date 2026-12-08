@@ -29,7 +29,7 @@ class VerifyEntryCountRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string User ID */
     private $accessToken;
-    /** @var array List of entry model names to count. If omitted, all entries are counted */
+    /** @var array List of entry model names to count */
     private $entryModelNames;
     /** @var string Type of verification */
     private $verifyType;
@@ -69,16 +69,16 @@ class VerifyEntryCountRequest extends Gs2BasicRequest {
 		$this->accessToken = $accessToken;
 		return $this;
 	}
-    /** @return array|null List of entry model names to count. If omitted, all entries are counted */
+    /** @return array|null List of entry model names to count */
 	public function getEntryModelNames(): ?array {
 		return $this->entryModelNames;
 	}
-    /** @param array|null $entryModelNames List of entry model names to count. If omitted, all entries are counted */
+    /** @param array|null $entryModelNames List of entry model names to count */
 	public function setEntryModelNames(?array $entryModelNames) {
 		$this->entryModelNames = $entryModelNames;
 	}
     /**
-     * @param array|null $entryModelNames List of entry model names to count. If omitted, all entries are counted
+     * @param array|null $entryModelNames List of entry model names to count
      * @return VerifyEntryCountRequest
      */
 	public function withEntryModelNames(?array $entryModelNames): VerifyEntryCountRequest {

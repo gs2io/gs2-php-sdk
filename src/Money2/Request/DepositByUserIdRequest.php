@@ -34,7 +34,7 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
     private $slot;
     /** @var array List of Deposit transactions */
     private $depositTransactions;
-    /** @var bool Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+    /** @var bool Whether to ignore buffs */
     private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
@@ -104,16 +104,16 @@ class DepositByUserIdRequest extends Gs2BasicRequest {
 		$this->depositTransactions = $depositTransactions;
 		return $this;
 	}
-    /** @return bool|null Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+    /** @return bool|null Whether to ignore buffs */
 	public function getIgnoreBuff(): ?bool {
 		return $this->ignoreBuff;
 	}
-    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs */
+    /** @param bool|null $ignoreBuff Whether to ignore buffs */
 	public function setIgnoreBuff(?bool $ignoreBuff) {
 		$this->ignoreBuff = $ignoreBuff;
 	}
     /**
-     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a withdrawal so that the quantity is not changed by buffs
+     * @param bool|null $ignoreBuff Whether to ignore buffs
      * @return DepositByUserIdRequest
      */
 	public function withIgnoreBuff(?bool $ignoreBuff): DepositByUserIdRequest {

@@ -37,7 +37,7 @@ class AddExperienceByUserIdRequest extends Gs2BasicRequest {
     private $experienceValue;
     /** @var bool Whether to truncate the remaining experience when ranking up */
     private $truncateExperienceWhenRankUp;
-    /** @var bool Whether to ignore buffs. Used when reverting a subtraction so that the quantity is not changed by buffs */
+    /** @var bool Whether to ignore buffs */
     private $ignoreBuff;
     /** @var string Time offset token */
     private $timeOffsetToken;
@@ -139,16 +139,16 @@ class AddExperienceByUserIdRequest extends Gs2BasicRequest {
 		$this->truncateExperienceWhenRankUp = $truncateExperienceWhenRankUp;
 		return $this;
 	}
-    /** @return bool|null Whether to ignore buffs. Used when reverting a subtraction so that the quantity is not changed by buffs */
+    /** @return bool|null Whether to ignore buffs */
 	public function getIgnoreBuff(): ?bool {
 		return $this->ignoreBuff;
 	}
-    /** @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a subtraction so that the quantity is not changed by buffs */
+    /** @param bool|null $ignoreBuff Whether to ignore buffs */
 	public function setIgnoreBuff(?bool $ignoreBuff) {
 		$this->ignoreBuff = $ignoreBuff;
 	}
     /**
-     * @param bool|null $ignoreBuff Whether to ignore buffs. Used when reverting a subtraction so that the quantity is not changed by buffs
+     * @param bool|null $ignoreBuff Whether to ignore buffs
      * @return AddExperienceByUserIdRequest
      */
 	public function withIgnoreBuff(?bool $ignoreBuff): AddExperienceByUserIdRequest {

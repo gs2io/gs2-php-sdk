@@ -27,23 +27,23 @@ use Gs2\Core\Model\IModel;
  */
 class ResourceFlowTrigger implements IModel {
 	/**
-     * @var string Key of what progressed (`<service>.<model>[<key values joined by :>]`, such as `mission.complete[namespace:missionGroup]`)
+     * @var string Key of what progressed
 	 */
 	private $key;
 	/**
      * @var float Number of times it progressed with the pivot (split equally when one request moved several resources)
 	 */
 	private $count;
-    /** @return string|null Key of what progressed (`<service>.<model>[<key values joined by :>]`, such as `mission.complete[namespace:missionGroup]`) */
+    /** @return string|null Key of what progressed */
 	public function getKey(): ?string {
 		return $this->key;
 	}
-    /** @param string|null $key Key of what progressed (`<service>.<model>[<key values joined by :>]`, such as `mission.complete[namespace:missionGroup]`) */
+    /** @param string|null $key Key of what progressed */
 	public function setKey(?string $key) {
 		$this->key = $key;
 	}
     /**
-     * @param string|null $key Key of what progressed (`<service>.<model>[<key values joined by :>]`, such as `mission.complete[namespace:missionGroup]`)
+     * @param string|null $key Key of what progressed
      * @return ResourceFlowTrigger
      */
 	public function withKey(?string $key): ResourceFlowTrigger {

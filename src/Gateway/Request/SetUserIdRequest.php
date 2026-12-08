@@ -31,9 +31,9 @@ class SetUserIdRequest extends Gs2BasicRequest {
     private $accessToken;
     /** @var bool Whether to allow connections from different clients at the same time */
     private $allowConcurrentAccess;
-    /** @var string Specifies a session ID that allows reconnection when allowConcurrentAccess is false and the existing connection has the same session ID. */
+    /** @var string Session ID */
     private $sessionId;
-    /** @var bool An existing WebSocket session will be disconnected before creating a new WebSocket session. */
+    /** @var bool Whether to disconnect the existing session */
     private $force;
     /** @var string */
     private $duplicationAvoider;
@@ -85,32 +85,32 @@ class SetUserIdRequest extends Gs2BasicRequest {
 		$this->allowConcurrentAccess = $allowConcurrentAccess;
 		return $this;
 	}
-    /** @return string|null Specifies a session ID that allows reconnection when allowConcurrentAccess is false and the existing connection has the same session ID. */
+    /** @return string|null Session ID */
 	public function getSessionId(): ?string {
 		return $this->sessionId;
 	}
-    /** @param string|null $sessionId Specifies a session ID that allows reconnection when allowConcurrentAccess is false and the existing connection has the same session ID. */
+    /** @param string|null $sessionId Session ID */
 	public function setSessionId(?string $sessionId) {
 		$this->sessionId = $sessionId;
 	}
     /**
-     * @param string|null $sessionId Specifies a session ID that allows reconnection when allowConcurrentAccess is false and the existing connection has the same session ID.
+     * @param string|null $sessionId Session ID
      * @return SetUserIdRequest
      */
 	public function withSessionId(?string $sessionId): SetUserIdRequest {
 		$this->sessionId = $sessionId;
 		return $this;
 	}
-    /** @return bool|null An existing WebSocket session will be disconnected before creating a new WebSocket session. */
+    /** @return bool|null Whether to disconnect the existing session */
 	public function getForce(): ?bool {
 		return $this->force;
 	}
-    /** @param bool|null $force An existing WebSocket session will be disconnected before creating a new WebSocket session. */
+    /** @param bool|null $force Whether to disconnect the existing session */
 	public function setForce(?bool $force) {
 		$this->force = $force;
 	}
     /**
-     * @param bool|null $force An existing WebSocket session will be disconnected before creating a new WebSocket session.
+     * @param bool|null $force Whether to disconnect the existing session
      * @return SetUserIdRequest
      */
 	public function withForce(?bool $force): SetUserIdRequest {

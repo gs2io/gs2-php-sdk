@@ -33,7 +33,7 @@ class VerifyFormByUserIdRequest extends Gs2BasicRequest {
     private $moldModelName;
     /** @var int Index of form */
     private $index;
-    /** @var string Name of the slot to count. If omitted, every slot is counted */
+    /** @var string Name of the slot to count */
     private $slotName;
     /** @var string Regular expression matched against the property ID of each slot */
     private $propertyIdRegex;
@@ -111,16 +111,16 @@ class VerifyFormByUserIdRequest extends Gs2BasicRequest {
 		$this->index = $index;
 		return $this;
 	}
-    /** @return string|null Name of the slot to count. If omitted, every slot is counted */
+    /** @return string|null Name of the slot to count */
 	public function getSlotName(): ?string {
 		return $this->slotName;
 	}
-    /** @param string|null $slotName Name of the slot to count. If omitted, every slot is counted */
+    /** @param string|null $slotName Name of the slot to count */
 	public function setSlotName(?string $slotName) {
 		$this->slotName = $slotName;
 	}
     /**
-     * @param string|null $slotName Name of the slot to count. If omitted, every slot is counted
+     * @param string|null $slotName Name of the slot to count
      * @return VerifyFormByUserIdRequest
      */
 	public function withSlotName(?string $slotName): VerifyFormByUserIdRequest {

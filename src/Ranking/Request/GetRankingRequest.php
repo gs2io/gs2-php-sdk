@@ -29,7 +29,7 @@ class GetRankingRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string Category Model name */
     private $categoryName;
-    /** @var string User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @var string User ID from which the ranking is obtained */
     private $accessToken;
     /** @var string User ID of the user who earned the score */
     private $scorerUserId;
@@ -69,16 +69,16 @@ class GetRankingRequest extends Gs2BasicRequest {
 		$this->categoryName = $categoryName;
 		return $this;
 	}
-    /** @return string|null User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @return string|null User ID from which the ranking is obtained */
 	public function getAccessToken(): ?string {
 		return $this->accessToken;
 	}
-    /** @param string|null $accessToken User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule). */
+    /** @param string|null $accessToken User ID from which the ranking is obtained */
 	public function setAccessToken(?string $accessToken) {
 		$this->accessToken = $accessToken;
 	}
     /**
-     * @param string|null $accessToken User ID from which the ranking is obtained (used to determine the duration of the GS2-Schedule).
+     * @param string|null $accessToken User ID from which the ranking is obtained
      * @return GetRankingRequest
      */
 	public function withAccessToken(?string $accessToken): GetRankingRequest {

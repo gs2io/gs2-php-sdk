@@ -35,7 +35,7 @@ class QueryResourceFlowRequest extends Gs2BasicRequest {
     private $pivotType;
     /** @var string Key of the pivot (from DescribeResourceFlowPivots) */
     private $pivotKey;
-    /** @var int Maximum number of nodes in a column. Smaller resources and processes are folded into their common key */
+    /** @var int Maximum number of nodes in a column */
     private $maxNodesPerColumn;
     /** @return string|null Namespace name */
 	public function getNamespaceName(): ?string {
@@ -117,16 +117,16 @@ class QueryResourceFlowRequest extends Gs2BasicRequest {
 		$this->pivotKey = $pivotKey;
 		return $this;
 	}
-    /** @return int|null Maximum number of nodes in a column. Smaller resources and processes are folded into their common key */
+    /** @return int|null Maximum number of nodes in a column */
 	public function getMaxNodesPerColumn(): ?int {
 		return $this->maxNodesPerColumn;
 	}
-    /** @param int|null $maxNodesPerColumn Maximum number of nodes in a column. Smaller resources and processes are folded into their common key */
+    /** @param int|null $maxNodesPerColumn Maximum number of nodes in a column */
 	public function setMaxNodesPerColumn(?int $maxNodesPerColumn) {
 		$this->maxNodesPerColumn = $maxNodesPerColumn;
 	}
     /**
-     * @param int|null $maxNodesPerColumn Maximum number of nodes in a column. Smaller resources and processes are folded into their common key
+     * @param int|null $maxNodesPerColumn Maximum number of nodes in a column
      * @return QueryResourceFlowRequest
      */
 	public function withMaxNodesPerColumn(?int $maxNodesPerColumn): QueryResourceFlowRequest {

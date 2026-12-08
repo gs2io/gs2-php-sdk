@@ -35,7 +35,7 @@ class ResourceFlowNode implements IModel {
 	 */
 	private $kind;
 	/**
-     * @var string Key of the resource or process (the process for `context`; empty for `other`, `nothing` and `balance`)
+     * @var string Key of the resource or process
 	 */
 	private $key;
     /** @return int|null Column of the node (0 is the leftmost) */
@@ -70,16 +70,16 @@ class ResourceFlowNode implements IModel {
 		$this->kind = $kind;
 		return $this;
 	}
-    /** @return string|null Key of the resource or process (the process for `context`; empty for `other`, `nothing` and `balance`) */
+    /** @return string|null Key of the resource or process */
 	public function getKey(): ?string {
 		return $this->key;
 	}
-    /** @param string|null $key Key of the resource or process (the process for `context`; empty for `other`, `nothing` and `balance`) */
+    /** @param string|null $key Key of the resource or process */
 	public function setKey(?string $key) {
 		$this->key = $key;
 	}
     /**
-     * @param string|null $key Key of the resource or process (the process for `context`; empty for `other`, `nothing` and `balance`)
+     * @param string|null $key Key of the resource or process
      * @return ResourceFlowNode
      */
 	public function withKey(?string $key): ResourceFlowNode {

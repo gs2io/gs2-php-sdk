@@ -28,6 +28,8 @@ use Gs2\Friend\Model\BlackList;
 class RegisterBlackListResult implements IResult {
     /** @var BlackList blacklist */
     private $item;
+    /** @var string Context stack that records the updated blacklist */
+    private $newContextStack;
 
     /** @return BlackList|null blacklist */
 	public function getItem(): ?BlackList {
@@ -48,17 +50,38 @@ class RegisterBlackListResult implements IResult {
 		return $this;
 	}
 
+    /** @return string|null Context stack that records the updated blacklist */
+	public function getNewContextStack(): ?string {
+		return $this->newContextStack;
+	}
+
+    /** @param string|null $newContextStack Context stack that records the updated blacklist */
+	public function setNewContextStack(?string $newContextStack) {
+		$this->newContextStack = $newContextStack;
+	}
+
+    /**
+     * @param string|null $newContextStack Context stack that records the updated blacklist
+     * @return RegisterBlackListResult
+     */
+	public function withNewContextStack(?string $newContextStack): RegisterBlackListResult {
+		$this->newContextStack = $newContextStack;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?RegisterBlackListResult {
         if ($data === null) {
             return null;
         }
         return (new RegisterBlackListResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? BlackList::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? BlackList::fromJson($data['item']) : null)
+            ->withNewContextStack(array_key_exists('newContextStack', $data) && $data['newContextStack'] !== null ? $data['newContextStack'] : null);
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "newContextStack" => $this->getNewContextStack(),
         );
     }
 }

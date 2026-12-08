@@ -95,6 +95,10 @@ use Gs2\Friend\Request\DescribeBlackListRequest;
 use Gs2\Friend\Result\DescribeBlackListResult;
 use Gs2\Friend\Request\DescribeBlackListByUserIdRequest;
 use Gs2\Friend\Result\DescribeBlackListByUserIdResult;
+use Gs2\Friend\Request\ApplyBlackListRequest;
+use Gs2\Friend\Result\ApplyBlackListResult;
+use Gs2\Friend\Request\ApplyBlackListByUserIdRequest;
+use Gs2\Friend\Result\ApplyBlackListByUserIdResult;
 use Gs2\Friend\Request\RegisterBlackListRequest;
 use Gs2\Friend\Result\RegisterBlackListResult;
 use Gs2\Friend\Request\RegisterBlackListByUserIdRequest;
@@ -2295,6 +2299,123 @@ class DescribeBlackListByUserIdTask extends Gs2RestSessionTask {
         }
 
         $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ApplyBlackListTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ApplyBlackListRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ApplyBlackListTask constructor.
+     * @param Gs2RestSession $session
+     * @param ApplyBlackListRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ApplyBlackListRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ApplyBlackListResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "friend", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/blackList/apply";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ApplyBlackListByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ApplyBlackListByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ApplyBlackListByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param ApplyBlackListByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ApplyBlackListByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ApplyBlackListByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "friend", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/blackList/apply";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
             ->setUrl($url)
             ->setHeader("Content-Type", "application/json")
             ->setHttpResponseHandler($this);
@@ -5676,6 +5797,72 @@ class Gs2FriendRestClient extends AbstractGs2Client {
             DescribeBlackListByUserIdRequest $request
     ): DescribeBlackListByUserIdResult {
         return $this->describeBlackListByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Apply the blacklist to the context stack
+     *
+     * @param ApplyBlackListRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/friend/sdk/#applyblacklist
+     */
+    public function applyBlackListAsync(
+            ApplyBlackListRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ApplyBlackListTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Apply the blacklist to the context stack
+     *
+     * @param ApplyBlackListRequest $request
+     * @return ApplyBlackListResult
+     * @see https://docs.gs2.io/api_reference/friend/sdk/#applyblacklist
+     */
+    public function applyBlackList (
+            ApplyBlackListRequest $request
+    ): ApplyBlackListResult {
+        return $this->applyBlackListAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Apply the blacklist to the context stack by User ID
+     *
+     * @param ApplyBlackListByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/friend/sdk/#applyblacklistbyuserid
+     */
+    public function applyBlackListByUserIdAsync(
+            ApplyBlackListByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ApplyBlackListByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Apply the blacklist to the context stack by User ID
+     *
+     * @param ApplyBlackListByUserIdRequest $request
+     * @return ApplyBlackListByUserIdResult
+     * @see https://docs.gs2.io/api_reference/friend/sdk/#applyblacklistbyuserid
+     */
+    public function applyBlackListByUserId (
+            ApplyBlackListByUserIdRequest $request
+    ): ApplyBlackListByUserIdResult {
+        return $this->applyBlackListByUserIdAsync(
             $request
         )->wait();
     }

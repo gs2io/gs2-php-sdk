@@ -37,7 +37,7 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
     private $ttl;
     /** @var string Event GRN */
     private $eventId;
-    /** @var int Triggered time. Used as the reference point of the relative events */
+    /** @var int Triggered time */
     private $triggeredAt;
     /** @var int Expiration time of the trigger */
     private $expiresAt;
@@ -141,16 +141,16 @@ class TriggerByUserIdRequest extends Gs2BasicRequest {
 		$this->eventId = $eventId;
 		return $this;
 	}
-    /** @return int|null Triggered time. Used as the reference point of the relative events */
+    /** @return int|null Triggered time */
 	public function getTriggeredAt(): ?int {
 		return $this->triggeredAt;
 	}
-    /** @param int|null $triggeredAt Triggered time. Used as the reference point of the relative events */
+    /** @param int|null $triggeredAt Triggered time */
 	public function setTriggeredAt(?int $triggeredAt) {
 		$this->triggeredAt = $triggeredAt;
 	}
     /**
-     * @param int|null $triggeredAt Triggered time. Used as the reference point of the relative events
+     * @param int|null $triggeredAt Triggered time
      * @return TriggerByUserIdRequest
      */
 	public function withTriggeredAt(?int $triggeredAt): TriggerByUserIdRequest {

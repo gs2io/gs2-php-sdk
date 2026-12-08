@@ -37,7 +37,7 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
     private $count;
     /** @var array Default configuration values applied when obtaining rewards */
     private $config;
-    /** @var array Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+    /** @var array Acquire actions for reverting */
     private $revertAcquireActions;
     /** @var string Time offset token */
     private $timeOffsetToken;
@@ -123,16 +123,16 @@ class CreateAwaitByUserIdRequest extends Gs2BasicRequest {
 		$this->config = $config;
 		return $this;
 	}
-    /** @return array|null Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+    /** @return array|null Acquire actions for reverting */
 	public function getRevertAcquireActions(): ?array {
 		return $this->revertAcquireActions;
 	}
-    /** @param array|null $revertAcquireActions Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created */
+    /** @param array|null $revertAcquireActions Acquire actions for reverting */
 	public function setRevertAcquireActions(?array $revertAcquireActions) {
 		$this->revertAcquireActions = $revertAcquireActions;
 	}
     /**
-     * @param array|null $revertAcquireActions Acquire actions that revert what the transaction starting the exchange consumed. The transaction passes them when the cancelMode of the rate model is "revert"; they are recorded in the await and executed when it is canceled. Null means some consume action could not be reverted, and the await is not created
+     * @param array|null $revertAcquireActions Acquire actions for reverting
      * @return CreateAwaitByUserIdRequest
      */
 	public function withRevertAcquireActions(?array $revertAcquireActions): CreateAwaitByUserIdRequest {

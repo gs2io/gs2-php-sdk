@@ -47,6 +47,10 @@ class Subscribe implements IModel {
 	 */
 	private $createdAt;
 	/**
+     * @var int Expiration datetime
+	 */
+	private $expiresAt;
+	/**
      * @var int Revision
 	 */
 	private $revision;
@@ -130,6 +134,22 @@ class Subscribe implements IModel {
 		$this->createdAt = $createdAt;
 		return $this;
 	}
+    /** @return int|null Expiration datetime */
+	public function getExpiresAt(): ?int {
+		return $this->expiresAt;
+	}
+    /** @param int|null $expiresAt Expiration datetime */
+	public function setExpiresAt(?int $expiresAt) {
+		$this->expiresAt = $expiresAt;
+	}
+    /**
+     * @param int|null $expiresAt Expiration datetime
+     * @return Subscribe
+     */
+	public function withExpiresAt(?int $expiresAt): Subscribe {
+		$this->expiresAt = $expiresAt;
+		return $this;
+	}
     /** @return int|null Revision */
 	public function getRevision(): ?int {
 		return $this->revision;
@@ -162,6 +182,7 @@ class Subscribe implements IModel {
                 $data['notificationTypes']
             ))
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
+            ->withExpiresAt(array_key_exists('expiresAt', $data) && $data['expiresAt'] !== null ? $data['expiresAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
     }
 
@@ -177,6 +198,7 @@ class Subscribe implements IModel {
                 $this->getNotificationTypes()
             ),
             "createdAt" => $this->getCreatedAt(),
+            "expiresAt" => $this->getExpiresAt(),
             "revision" => $this->getRevision(),
         );
     }

@@ -19,6 +19,7 @@ namespace Gs2\Chat\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Chat\Model\NotificationType;
+use Gs2\Chat\Model\TimeSpan;
 
 /**
  * Request for subscribe: Subscribe to a room
@@ -36,6 +37,8 @@ class SubscribeRequest extends Gs2BasicRequest {
     private $accessToken;
     /** @var array List of categories to receive notifications of new messages */
     private $notificationTypes;
+    /** @var TimeSpan Period the subscription stays in effect */
+    private $ttl;
     /** @var string */
     private $duplicationAvoider;
     /** @return string|null Namespace name */
@@ -118,6 +121,22 @@ class SubscribeRequest extends Gs2BasicRequest {
 		$this->notificationTypes = $notificationTypes;
 		return $this;
 	}
+    /** @return TimeSpan|null Period the subscription stays in effect */
+	public function getTtl(): ?TimeSpan {
+		return $this->ttl;
+	}
+    /** @param TimeSpan|null $ttl Period the subscription stays in effect */
+	public function setTtl(?TimeSpan $ttl) {
+		$this->ttl = $ttl;
+	}
+    /**
+     * @param TimeSpan|null $ttl Period the subscription stays in effect
+     * @return SubscribeRequest
+     */
+	public function withTtl(?TimeSpan $ttl): SubscribeRequest {
+		$this->ttl = $ttl;
+		return $this;
+	}
 
 	public function getDuplicationAvoider(): ?string {
 		return $this->duplicationAvoider;
@@ -146,7 +165,8 @@ class SubscribeRequest extends Gs2BasicRequest {
                     return NotificationType::fromJson($item);
                 },
                 $data['notificationTypes']
-            ));
+            ))
+            ->withTtl(array_key_exists('ttl', $data) && $data['ttl'] !== null ? TimeSpan::fromJson($data['ttl']) : null);
     }
 
     public function toJson(): array {
@@ -161,6 +181,7 @@ class SubscribeRequest extends Gs2BasicRequest {
                 },
                 $this->getNotificationTypes()
             ),
+            "ttl" => $this->getTtl() !== null ? $this->getTtl()->toJson() : null,
         );
     }
 }

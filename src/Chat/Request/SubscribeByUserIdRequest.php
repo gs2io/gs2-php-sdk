@@ -19,6 +19,7 @@ namespace Gs2\Chat\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Chat\Model\NotificationType;
+use Gs2\Chat\Model\TimeSpan;
 
 /**
  * Request for subscribeByUserId: Subscribe to a room by User ID
@@ -36,6 +37,8 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
     private $userId;
     /** @var array List of categories to receive notifications of new messages */
     private $notificationTypes;
+    /** @var TimeSpan Period the subscription stays in effect */
+    private $ttl;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -120,6 +123,22 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
 		$this->notificationTypes = $notificationTypes;
 		return $this;
 	}
+    /** @return TimeSpan|null Period the subscription stays in effect */
+	public function getTtl(): ?TimeSpan {
+		return $this->ttl;
+	}
+    /** @param TimeSpan|null $ttl Period the subscription stays in effect */
+	public function setTtl(?TimeSpan $ttl) {
+		$this->ttl = $ttl;
+	}
+    /**
+     * @param TimeSpan|null $ttl Period the subscription stays in effect
+     * @return SubscribeByUserIdRequest
+     */
+	public function withTtl(?TimeSpan $ttl): SubscribeByUserIdRequest {
+		$this->ttl = $ttl;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -165,6 +184,7 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
                 },
                 $data['notificationTypes']
             ))
+            ->withTtl(array_key_exists('ttl', $data) && $data['ttl'] !== null ? TimeSpan::fromJson($data['ttl']) : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -180,6 +200,7 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
                 },
                 $this->getNotificationTypes()
             ),
+            "ttl" => $this->getTtl() !== null ? $this->getTtl()->toJson() : null,
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

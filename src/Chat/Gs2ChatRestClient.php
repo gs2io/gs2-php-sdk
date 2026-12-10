@@ -2519,6 +2519,9 @@ class SubscribeTask extends Gs2RestSessionTask {
             }
             $json["notificationTypes"] = $array;
         }
+        if ($this->request->getTtl() !== null) {
+            $json["ttl"] = $this->request->getTtl()->toJson();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2592,6 +2595,9 @@ class SubscribeByUserIdTask extends Gs2RestSessionTask {
                 array_push($array, $item->toJson());
             }
             $json["notificationTypes"] = $array;
+        }
+        if ($this->request->getTtl() !== null) {
+            $json["ttl"] = $this->request->getTtl()->toJson();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

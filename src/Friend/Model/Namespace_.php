@@ -47,6 +47,10 @@ class Namespace_ implements IModel {
 	 */
 	private $transactionSettingV2;
 	/**
+     * @var bool Whether to restrict friend requests and follows with the blacklist
+	 */
+	private $enableBlackListRestriction;
+	/**
      * @var ScriptSetting Script setting to be executed when followed
 	 */
 	private $followScript;
@@ -203,6 +207,22 @@ class Namespace_ implements IModel {
      */
 	public function withTransactionSettingV2(?TransactionSettingV2 $transactionSettingV2): Namespace_ {
 		$this->transactionSettingV2 = $transactionSettingV2;
+		return $this;
+	}
+    /** @return bool|null Whether to restrict friend requests and follows with the blacklist */
+	public function getEnableBlackListRestriction(): ?bool {
+		return $this->enableBlackListRestriction;
+	}
+    /** @param bool|null $enableBlackListRestriction Whether to restrict friend requests and follows with the blacklist */
+	public function setEnableBlackListRestriction(?bool $enableBlackListRestriction) {
+		$this->enableBlackListRestriction = $enableBlackListRestriction;
+	}
+    /**
+     * @param bool|null $enableBlackListRestriction Whether to restrict friend requests and follows with the blacklist
+     * @return Namespace_
+     */
+	public function withEnableBlackListRestriction(?bool $enableBlackListRestriction): Namespace_ {
+		$this->enableBlackListRestriction = $enableBlackListRestriction;
 		return $this;
 	}
     /** @return ScriptSetting|null Script setting to be executed when followed */
@@ -504,6 +524,7 @@ class Namespace_ implements IModel {
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withTransactionSetting(array_key_exists('transactionSetting', $data) && $data['transactionSetting'] !== null ? TransactionSetting::fromJson($data['transactionSetting']) : null)
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
+            ->withEnableBlackListRestriction(array_key_exists('enableBlackListRestriction', $data) ? $data['enableBlackListRestriction'] : null)
             ->withFollowScript(array_key_exists('followScript', $data) && $data['followScript'] !== null ? ScriptSetting::fromJson($data['followScript']) : null)
             ->withUnfollowScript(array_key_exists('unfollowScript', $data) && $data['unfollowScript'] !== null ? ScriptSetting::fromJson($data['unfollowScript']) : null)
             ->withSendRequestScript(array_key_exists('sendRequestScript', $data) && $data['sendRequestScript'] !== null ? ScriptSetting::fromJson($data['sendRequestScript']) : null)
@@ -531,6 +552,7 @@ class Namespace_ implements IModel {
             "description" => $this->getDescription(),
             "transactionSetting" => $this->getTransactionSetting() !== null ? $this->getTransactionSetting()->toJson() : null,
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
+            "enableBlackListRestriction" => $this->getEnableBlackListRestriction(),
             "followScript" => $this->getFollowScript() !== null ? $this->getFollowScript()->toJson() : null,
             "unfollowScript" => $this->getUnfollowScript() !== null ? $this->getUnfollowScript()->toJson() : null,
             "sendRequestScript" => $this->getSendRequestScript() !== null ? $this->getSendRequestScript()->toJson() : null,

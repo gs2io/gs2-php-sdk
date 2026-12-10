@@ -2508,6 +2508,9 @@ class SubscribeTask extends Gs2RestSessionTask {
         $url = str_replace("{roomName}", $this->request->getRoomName() === null|| strlen($this->request->getRoomName()) == 0 ? "null" : $this->request->getRoomName(), $url);
 
         $json = [];
+        if ($this->request->getPassword() !== null) {
+            $json["password"] = $this->request->getPassword();
+        }
         if ($this->request->getNotificationTypes() !== null) {
             $array = [];
             foreach ($this->request->getNotificationTypes() as $item)
@@ -2579,6 +2582,9 @@ class SubscribeByUserIdTask extends Gs2RestSessionTask {
         $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
 
         $json = [];
+        if ($this->request->getPassword() !== null) {
+            $json["password"] = $this->request->getPassword();
+        }
         if ($this->request->getNotificationTypes() !== null) {
             $array = [];
             foreach ($this->request->getNotificationTypes() as $item)

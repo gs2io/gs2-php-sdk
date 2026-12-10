@@ -30,6 +30,8 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string Room name to subscribe to */
     private $roomName;
+    /** @var string Password required to access the room */
+    private $password;
     /** @var string User ID */
     private $userId;
     /** @var array List of categories to receive notifications of new messages */
@@ -68,6 +70,22 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
      */
 	public function withRoomName(?string $roomName): SubscribeByUserIdRequest {
 		$this->roomName = $roomName;
+		return $this;
+	}
+    /** @return string|null Password required to access the room */
+	public function getPassword(): ?string {
+		return $this->password;
+	}
+    /** @param string|null $password Password required to access the room */
+	public function setPassword(?string $password) {
+		$this->password = $password;
+	}
+    /**
+     * @param string|null $password Password required to access the room
+     * @return SubscribeByUserIdRequest
+     */
+	public function withPassword(?string $password): SubscribeByUserIdRequest {
+		$this->password = $password;
 		return $this;
 	}
     /** @return string|null User ID */
@@ -139,6 +157,7 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
         return (new SubscribeByUserIdRequest())
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withRoomName(array_key_exists('roomName', $data) && $data['roomName'] !== null ? $data['roomName'] : null)
+            ->withPassword(array_key_exists('password', $data) && $data['password'] !== null ? $data['password'] : null)
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
             ->withNotificationTypes(!array_key_exists('notificationTypes', $data) || $data['notificationTypes'] === null ? null : array_map(
                 function ($item) {
@@ -153,6 +172,7 @@ class SubscribeByUserIdRequest extends Gs2BasicRequest {
         return array(
             "namespaceName" => $this->getNamespaceName(),
             "roomName" => $this->getRoomName(),
+            "password" => $this->getPassword(),
             "userId" => $this->getUserId(),
             "notificationTypes" => $this->getNotificationTypes() === null ? null : array_map(
                 function ($item) {

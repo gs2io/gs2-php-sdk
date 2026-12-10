@@ -30,6 +30,8 @@ class SubscribeRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string Room name to subscribe to */
     private $roomName;
+    /** @var string Password required to access the room */
+    private $password;
     /** @var string User ID */
     private $accessToken;
     /** @var array List of categories to receive notifications of new messages */
@@ -66,6 +68,22 @@ class SubscribeRequest extends Gs2BasicRequest {
      */
 	public function withRoomName(?string $roomName): SubscribeRequest {
 		$this->roomName = $roomName;
+		return $this;
+	}
+    /** @return string|null Password required to access the room */
+	public function getPassword(): ?string {
+		return $this->password;
+	}
+    /** @param string|null $password Password required to access the room */
+	public function setPassword(?string $password) {
+		$this->password = $password;
+	}
+    /**
+     * @param string|null $password Password required to access the room
+     * @return SubscribeRequest
+     */
+	public function withPassword(?string $password): SubscribeRequest {
+		$this->password = $password;
 		return $this;
 	}
     /** @return string|null User ID */
@@ -121,6 +139,7 @@ class SubscribeRequest extends Gs2BasicRequest {
         return (new SubscribeRequest())
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withRoomName(array_key_exists('roomName', $data) && $data['roomName'] !== null ? $data['roomName'] : null)
+            ->withPassword(array_key_exists('password', $data) && $data['password'] !== null ? $data['password'] : null)
             ->withAccessToken(array_key_exists('accessToken', $data) && $data['accessToken'] !== null ? $data['accessToken'] : null)
             ->withNotificationTypes(!array_key_exists('notificationTypes', $data) || $data['notificationTypes'] === null ? null : array_map(
                 function ($item) {
@@ -134,6 +153,7 @@ class SubscribeRequest extends Gs2BasicRequest {
         return array(
             "namespaceName" => $this->getNamespaceName(),
             "roomName" => $this->getRoomName(),
+            "password" => $this->getPassword(),
             "accessToken" => $this->getAccessToken(),
             "notificationTypes" => $this->getNotificationTypes() === null ? null : array_map(
                 function ($item) {

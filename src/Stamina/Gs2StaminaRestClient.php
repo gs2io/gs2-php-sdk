@@ -131,6 +131,8 @@ use Gs2\Stamina\Request\ApplyStaminaByUserIdRequest;
 use Gs2\Stamina\Result\ApplyStaminaByUserIdResult;
 use Gs2\Stamina\Request\RecoverStaminaByUserIdRequest;
 use Gs2\Stamina\Result\RecoverStaminaByUserIdResult;
+use Gs2\Stamina\Request\RecoverStaminaByRateByUserIdRequest;
+use Gs2\Stamina\Result\RecoverStaminaByRateByUserIdResult;
 use Gs2\Stamina\Request\RaiseMaxValueByUserIdRequest;
 use Gs2\Stamina\Result\RaiseMaxValueByUserIdResult;
 use Gs2\Stamina\Request\DecreaseMaxValueRequest;
@@ -173,6 +175,8 @@ use Gs2\Stamina\Request\VerifyStaminaOverflowValueByUserIdRequest;
 use Gs2\Stamina\Result\VerifyStaminaOverflowValueByUserIdResult;
 use Gs2\Stamina\Request\RecoverStaminaByStampSheetRequest;
 use Gs2\Stamina\Result\RecoverStaminaByStampSheetResult;
+use Gs2\Stamina\Request\RecoverStaminaByRateByStampSheetRequest;
+use Gs2\Stamina\Result\RecoverStaminaByRateByStampSheetResult;
 use Gs2\Stamina\Request\RaiseMaxValueByStampSheetRequest;
 use Gs2\Stamina\Result\RaiseMaxValueByStampSheetResult;
 use Gs2\Stamina\Request\DecreaseMaxValueByStampTaskRequest;
@@ -3479,6 +3483,72 @@ class RecoverStaminaByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class RecoverStaminaByRateByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RecoverStaminaByRateByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RecoverStaminaByRateByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RecoverStaminaByRateByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RecoverStaminaByRateByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RecoverStaminaByRateByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "stamina", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/stamina/{staminaName}/recover/rate";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{staminaName}", $this->request->getStaminaName() === null|| strlen($this->request->getStaminaName()) == 0 ? "null" : $this->request->getStaminaName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getRecoverRate() !== null) {
+            $json["recoverRate"] = $this->request->getRecoverRate();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class RaiseMaxValueByUserIdTask extends Gs2RestSessionTask {
 
     /**
@@ -4879,6 +4949,65 @@ class RecoverStaminaByStampSheetTask extends Gs2RestSessionTask {
     public function executeImpl(): PromiseInterface {
 
         $url = str_replace('{service}', "stamina", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamina/recover";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RecoverStaminaByRateByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RecoverStaminaByRateByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RecoverStaminaByRateByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RecoverStaminaByRateByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RecoverStaminaByRateByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RecoverStaminaByRateByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "stamina", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamina/recover/rate";
 
         $json = [];
         if ($this->request->getStampSheet() !== null) {
@@ -7250,6 +7379,39 @@ class Gs2StaminaRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Recover Stamina by a percentage of the maximum value by User ID
+     *
+     * @param RecoverStaminaByRateByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/stamina/sdk/#recoverstaminabyratebyuserid
+     */
+    public function recoverStaminaByRateByUserIdAsync(
+            RecoverStaminaByRateByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RecoverStaminaByRateByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Recover Stamina by a percentage of the maximum value by User ID
+     *
+     * @param RecoverStaminaByRateByUserIdRequest $request
+     * @return RecoverStaminaByRateByUserIdResult
+     * @see https://docs.gs2.io/api_reference/stamina/sdk/#recoverstaminabyratebyuserid
+     */
+    public function recoverStaminaByRateByUserId (
+            RecoverStaminaByRateByUserIdRequest $request
+    ): RecoverStaminaByRateByUserIdResult {
+        return $this->recoverStaminaByRateByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Add the maximum value of stamina by specifying the user ID
      *
      * @param RaiseMaxValueByUserIdRequest $request
@@ -7938,6 +8100,39 @@ class Gs2StaminaRestClient extends AbstractGs2Client {
             RecoverStaminaByStampSheetRequest $request
     ): RecoverStaminaByStampSheetResult {
         return $this->recoverStaminaByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Execute stamina recovery by a percentage of the maximum value as an acquire action
+     *
+     * @param RecoverStaminaByRateByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/stamina/stamp_sheet/#gs2staminarecoverstaminabyratebyuserid
+     */
+    public function recoverStaminaByRateByStampSheetAsync(
+            RecoverStaminaByRateByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RecoverStaminaByRateByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Execute stamina recovery by a percentage of the maximum value as an acquire action
+     *
+     * @param RecoverStaminaByRateByStampSheetRequest $request
+     * @return RecoverStaminaByRateByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/stamina/stamp_sheet/#gs2staminarecoverstaminabyratebyuserid
+     */
+    public function recoverStaminaByRateByStampSheet (
+            RecoverStaminaByRateByStampSheetRequest $request
+    ): RecoverStaminaByRateByStampSheetResult {
+        return $this->recoverStaminaByRateByStampSheetAsync(
             $request
         )->wait();
     }

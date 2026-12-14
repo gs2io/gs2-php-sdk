@@ -63,6 +63,8 @@ use Gs2\SerialKey\Request\GetIssueJobRequest;
 use Gs2\SerialKey\Result\GetIssueJobResult;
 use Gs2\SerialKey\Request\IssueRequest;
 use Gs2\SerialKey\Result\IssueResult;
+use Gs2\SerialKey\Request\InvalidateIssueJobRequest;
+use Gs2\SerialKey\Result\InvalidateIssueJobResult;
 use Gs2\SerialKey\Request\DescribeSerialKeysRequest;
 use Gs2\SerialKey\Result\DescribeSerialKeysResult;
 use Gs2\SerialKey\Request\DownloadSerialCodesRequest;
@@ -81,6 +83,10 @@ use Gs2\SerialKey\Request\UseByUserIdRequest;
 use Gs2\SerialKey\Result\UseByUserIdResult;
 use Gs2\SerialKey\Request\RevertUseByUserIdRequest;
 use Gs2\SerialKey\Result\RevertUseByUserIdResult;
+use Gs2\SerialKey\Request\InvalidateSerialKeyRequest;
+use Gs2\SerialKey\Result\InvalidateSerialKeyResult;
+use Gs2\SerialKey\Request\ActivateSerialKeyRequest;
+use Gs2\SerialKey\Result\ActivateSerialKeyResult;
 use Gs2\SerialKey\Request\UseByStampTaskRequest;
 use Gs2\SerialKey\Result\UseByStampTaskResult;
 use Gs2\SerialKey\Request\RevertUseByStampSheetRequest;
@@ -1140,6 +1146,63 @@ class IssueTask extends Gs2RestSessionTask {
     }
 }
 
+class InvalidateIssueJobTask extends Gs2RestSessionTask {
+
+    /**
+     * @var InvalidateIssueJobRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * InvalidateIssueJobTask constructor.
+     * @param Gs2RestSession $session
+     * @param InvalidateIssueJobRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        InvalidateIssueJobRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            InvalidateIssueJobResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "serial-key", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/campaign/{campaignModelName}/issue/{issueJobName}/invalidate";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{campaignModelName}", $this->request->getCampaignModelName() === null|| strlen($this->request->getCampaignModelName()) == 0 ? "null" : $this->request->getCampaignModelName(), $url);
+        $url = str_replace("{issueJobName}", $this->request->getIssueJobName() === null|| strlen($this->request->getIssueJobName()) == 0 ? "null" : $this->request->getIssueJobName(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DescribeSerialKeysTask extends Gs2RestSessionTask {
 
     /**
@@ -1710,6 +1773,118 @@ class RevertUseByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTimeOffsetToken() !== null) {
             $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class InvalidateSerialKeyTask extends Gs2RestSessionTask {
+
+    /**
+     * @var InvalidateSerialKeyRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * InvalidateSerialKeyTask constructor.
+     * @param Gs2RestSession $session
+     * @param InvalidateSerialKeyRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        InvalidateSerialKeyRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            InvalidateSerialKeyResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "serial-key", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/serialKey/{code}/invalidate";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{code}", $this->request->getCode() === null|| strlen($this->request->getCode()) == 0 ? "null" : $this->request->getCode(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ActivateSerialKeyTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ActivateSerialKeyRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ActivateSerialKeyTask constructor.
+     * @param Gs2RestSession $session
+     * @param ActivateSerialKeyRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ActivateSerialKeyRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ActivateSerialKeyResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "serial-key", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/serialKey/{code}/activate";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{code}", $this->request->getCode() === null|| strlen($this->request->getCode()) == 0 ? "null" : $this->request->getCode(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
         }
 
         return parent::executeImpl();
@@ -3273,6 +3448,39 @@ class Gs2SerialKeyRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Invalidate the serial codes of an issuance job
+     *
+     * @param InvalidateIssueJobRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#invalidateissuejob
+     */
+    public function invalidateIssueJobAsync(
+            InvalidateIssueJobRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new InvalidateIssueJobTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Invalidate the serial codes of an issuance job
+     *
+     * @param InvalidateIssueJobRequest $request
+     * @return InvalidateIssueJobResult
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#invalidateissuejob
+     */
+    public function invalidateIssueJob (
+            InvalidateIssueJobRequest $request
+    ): InvalidateIssueJobResult {
+        return $this->invalidateIssueJobAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * List Serial Codes
      *
      * @param DescribeSerialKeysRequest $request
@@ -3565,6 +3773,72 @@ class Gs2SerialKeyRestClient extends AbstractGs2Client {
             RevertUseByUserIdRequest $request
     ): RevertUseByUserIdResult {
         return $this->revertUseByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Invalidate serial code
+     *
+     * @param InvalidateSerialKeyRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#invalidateserialkey
+     */
+    public function invalidateSerialKeyAsync(
+            InvalidateSerialKeyRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new InvalidateSerialKeyTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Invalidate serial code
+     *
+     * @param InvalidateSerialKeyRequest $request
+     * @return InvalidateSerialKeyResult
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#invalidateserialkey
+     */
+    public function invalidateSerialKey (
+            InvalidateSerialKeyRequest $request
+    ): InvalidateSerialKeyResult {
+        return $this->invalidateSerialKeyAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Activate invalidated serial code
+     *
+     * @param ActivateSerialKeyRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#activateserialkey
+     */
+    public function activateSerialKeyAsync(
+            ActivateSerialKeyRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ActivateSerialKeyTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Activate invalidated serial code
+     *
+     * @param ActivateSerialKeyRequest $request
+     * @return ActivateSerialKeyResult
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#activateserialkey
+     */
+    public function activateSerialKey (
+            ActivateSerialKeyRequest $request
+    ): ActivateSerialKeyResult {
+        return $this->activateSerialKeyAsync(
             $request
         )->wait();
     }

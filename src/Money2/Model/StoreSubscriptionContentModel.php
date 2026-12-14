@@ -27,7 +27,7 @@ use Gs2\Core\Model\IModel;
  */
 class StoreSubscriptionContentModel implements IModel {
 	/**
-     * @var string Subscription Content Model GRN
+     * @var string Store Subscription Content Model GRN
 	 */
 	private $storeSubscriptionContentModelId;
 	/**
@@ -66,16 +66,16 @@ class StoreSubscriptionContentModel implements IModel {
      * @var GooglePlaySubscriptionContent Google Play Content
 	 */
 	private $googlePlay;
-    /** @return string|null Subscription Content Model GRN */
+    /** @return string|null Store Subscription Content Model GRN */
 	public function getStoreSubscriptionContentModelId(): ?string {
 		return $this->storeSubscriptionContentModelId;
 	}
-    /** @param string|null $storeSubscriptionContentModelId Subscription Content Model GRN */
+    /** @param string|null $storeSubscriptionContentModelId Store Subscription Content Model GRN */
 	public function setStoreSubscriptionContentModelId(?string $storeSubscriptionContentModelId) {
 		$this->storeSubscriptionContentModelId = $storeSubscriptionContentModelId;
 	}
     /**
-     * @param string|null $storeSubscriptionContentModelId Subscription Content Model GRN
+     * @param string|null $storeSubscriptionContentModelId Store Subscription Content Model GRN
      * @return StoreSubscriptionContentModel
      */
 	public function withStoreSubscriptionContentModelId(?string $storeSubscriptionContentModelId): StoreSubscriptionContentModel {

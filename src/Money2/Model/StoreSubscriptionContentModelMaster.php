@@ -27,7 +27,7 @@ use Gs2\Core\Model\IModel;
  */
 class StoreSubscriptionContentModelMaster implements IModel {
 	/**
-     * @var string Subscription Content Model Master GRN
+     * @var string Store Subscription Content Model Master GRN
 	 */
 	private $storeSubscriptionContentModelId;
 	/**
@@ -82,16 +82,16 @@ class StoreSubscriptionContentModelMaster implements IModel {
      * @var int Revision
 	 */
 	private $revision;
-    /** @return string|null Subscription Content Model Master GRN */
+    /** @return string|null Store Subscription Content Model Master GRN */
 	public function getStoreSubscriptionContentModelId(): ?string {
 		return $this->storeSubscriptionContentModelId;
 	}
-    /** @param string|null $storeSubscriptionContentModelId Subscription Content Model Master GRN */
+    /** @param string|null $storeSubscriptionContentModelId Store Subscription Content Model Master GRN */
 	public function setStoreSubscriptionContentModelId(?string $storeSubscriptionContentModelId) {
 		$this->storeSubscriptionContentModelId = $storeSubscriptionContentModelId;
 	}
     /**
-     * @param string|null $storeSubscriptionContentModelId Subscription Content Model Master GRN
+     * @param string|null $storeSubscriptionContentModelId Store Subscription Content Model Master GRN
      * @return StoreSubscriptionContentModelMaster
      */
 	public function withStoreSubscriptionContentModelId(?string $storeSubscriptionContentModelId): StoreSubscriptionContentModelMaster {

@@ -47,6 +47,8 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
     private $errorScript;
     /** @var int Lowest version of the state machine */
     private $lowestStateMachineVersion;
+    /** @var bool Whether to allow game players to forcibly delete state machines */
+    private $allowDeleteStatus;
     /** @var LogSetting Log Output Setting */
     private $logSetting;
     /** @return string|null Namespace name */
@@ -200,6 +202,22 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
 		$this->lowestStateMachineVersion = $lowestStateMachineVersion;
 		return $this;
 	}
+    /** @return bool|null Whether to allow game players to forcibly delete state machines */
+	public function getAllowDeleteStatus(): ?bool {
+		return $this->allowDeleteStatus;
+	}
+    /** @param bool|null $allowDeleteStatus Whether to allow game players to forcibly delete state machines */
+	public function setAllowDeleteStatus(?bool $allowDeleteStatus) {
+		$this->allowDeleteStatus = $allowDeleteStatus;
+	}
+    /**
+     * @param bool|null $allowDeleteStatus Whether to allow game players to forcibly delete state machines
+     * @return CreateNamespaceRequest
+     */
+	public function withAllowDeleteStatus(?bool $allowDeleteStatus): CreateNamespaceRequest {
+		$this->allowDeleteStatus = $allowDeleteStatus;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -231,6 +249,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             ->withPassScript(array_key_exists('passScript', $data) && $data['passScript'] !== null ? ScriptSetting::fromJson($data['passScript']) : null)
             ->withErrorScript(array_key_exists('errorScript', $data) && $data['errorScript'] !== null ? ScriptSetting::fromJson($data['errorScript']) : null)
             ->withLowestStateMachineVersion(array_key_exists('lowestStateMachineVersion', $data) && $data['lowestStateMachineVersion'] !== null ? $data['lowestStateMachineVersion'] : null)
+            ->withAllowDeleteStatus(array_key_exists('allowDeleteStatus', $data) ? $data['allowDeleteStatus'] : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null);
     }
 
@@ -245,6 +264,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             "passScript" => $this->getPassScript() !== null ? $this->getPassScript()->toJson() : null,
             "errorScript" => $this->getErrorScript() !== null ? $this->getErrorScript()->toJson() : null,
             "lowestStateMachineVersion" => $this->getLowestStateMachineVersion(),
+            "allowDeleteStatus" => $this->getAllowDeleteStatus(),
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
         );
     }

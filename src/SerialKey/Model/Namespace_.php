@@ -39,6 +39,10 @@ class Namespace_ implements IModel {
 	 */
 	private $description;
 	/**
+     * @var LockoutSetting Lockout Configuration
+	 */
+	private $lockoutSetting;
+	/**
      * @var TransactionSetting Transaction Setting
 	 */
 	private $transactionSetting;
@@ -108,6 +112,22 @@ class Namespace_ implements IModel {
      */
 	public function withDescription(?string $description): Namespace_ {
 		$this->description = $description;
+		return $this;
+	}
+    /** @return LockoutSetting|null Lockout Configuration */
+	public function getLockoutSetting(): ?LockoutSetting {
+		return $this->lockoutSetting;
+	}
+    /** @param LockoutSetting|null $lockoutSetting Lockout Configuration */
+	public function setLockoutSetting(?LockoutSetting $lockoutSetting) {
+		$this->lockoutSetting = $lockoutSetting;
+	}
+    /**
+     * @param LockoutSetting|null $lockoutSetting Lockout Configuration
+     * @return Namespace_
+     */
+	public function withLockoutSetting(?LockoutSetting $lockoutSetting): Namespace_ {
+		$this->lockoutSetting = $lockoutSetting;
 		return $this;
 	}
     /**
@@ -222,6 +242,7 @@ class Namespace_ implements IModel {
             ->withNamespaceId(array_key_exists('namespaceId', $data) && $data['namespaceId'] !== null ? $data['namespaceId'] : null)
             ->withName(array_key_exists('name', $data) && $data['name'] !== null ? $data['name'] : null)
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
+            ->withLockoutSetting(array_key_exists('lockoutSetting', $data) && $data['lockoutSetting'] !== null ? LockoutSetting::fromJson($data['lockoutSetting']) : null)
             ->withTransactionSetting(array_key_exists('transactionSetting', $data) && $data['transactionSetting'] !== null ? TransactionSetting::fromJson($data['transactionSetting']) : null)
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
@@ -235,6 +256,7 @@ class Namespace_ implements IModel {
             "namespaceId" => $this->getNamespaceId(),
             "name" => $this->getName(),
             "description" => $this->getDescription(),
+            "lockoutSetting" => $this->getLockoutSetting() !== null ? $this->getLockoutSetting()->toJson() : null,
             "transactionSetting" => $this->getTransactionSetting() !== null ? $this->getTransactionSetting()->toJson() : null,
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,

@@ -224,6 +224,9 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getDescription() !== null) {
             $json["description"] = $this->request->getDescription();
         }
+        if ($this->request->getLockoutSetting() !== null) {
+            $json["lockoutSetting"] = $this->request->getLockoutSetting()->toJson();
+        }
         if ($this->request->getTransactionSetting() !== null) {
             $json["transactionSetting"] = $this->request->getTransactionSetting()->toJson();
         }
@@ -404,6 +407,9 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         $json = [];
         if ($this->request->getDescription() !== null) {
             $json["description"] = $this->request->getDescription();
+        }
+        if ($this->request->getLockoutSetting() !== null) {
+            $json["lockoutSetting"] = $this->request->getLockoutSetting()->toJson();
         }
         if ($this->request->getTransactionSetting() !== null) {
             $json["transactionSetting"] = $this->request->getTransactionSetting()->toJson();

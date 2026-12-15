@@ -141,6 +141,8 @@ use Gs2\Experience\Request\SubRankCapByStampTaskRequest;
 use Gs2\Experience\Result\SubRankCapByStampTaskResult;
 use Gs2\Experience\Request\SetRankCapByStampSheetRequest;
 use Gs2\Experience\Result\SetRankCapByStampSheetResult;
+use Gs2\Experience\Request\DeleteStatusByStampTaskRequest;
+use Gs2\Experience\Result\DeleteStatusByStampTaskResult;
 use Gs2\Experience\Request\MultiplyAcquireActionsByUserIdRequest;
 use Gs2\Experience\Result\MultiplyAcquireActionsByUserIdResult;
 use Gs2\Experience\Request\MultiplyAcquireActionsByStampSheetRequest;
@@ -3811,6 +3813,65 @@ class SetRankCapByStampSheetTask extends Gs2RestSessionTask {
     }
 }
 
+class DeleteStatusByStampTaskTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteStatusByStampTaskRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteStatusByStampTaskTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteStatusByStampTaskRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteStatusByStampTaskRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteStatusByStampTaskResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "experience", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/delete";
+
+        $json = [];
+        if ($this->request->getStampTask() !== null) {
+            $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class MultiplyAcquireActionsByUserIdTask extends Gs2RestSessionTask {
 
     /**
@@ -6691,6 +6752,39 @@ class Gs2ExperienceRestClient extends AbstractGs2Client {
             SetRankCapByStampSheetRequest $request
     ): SetRankCapByStampSheetResult {
         return $this->setRankCapByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Execute the deletion of a status as a consume action
+     *
+     * @param DeleteStatusByStampTaskRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencedeletestatusbyuserid
+     */
+    public function deleteStatusByStampTaskAsync(
+            DeleteStatusByStampTaskRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteStatusByStampTaskTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Execute the deletion of a status as a consume action
+     *
+     * @param DeleteStatusByStampTaskRequest $request
+     * @return DeleteStatusByStampTaskResult
+     * @see https://docs.gs2.io/api_reference/experience/stamp_sheet/#gs2experiencedeletestatusbyuserid
+     */
+    public function deleteStatusByStampTask (
+            DeleteStatusByStampTaskRequest $request
+    ): DeleteStatusByStampTaskResult {
+        return $this->deleteStatusByStampTaskAsync(
             $request
         )->wait();
     }

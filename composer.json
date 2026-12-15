@@ -1,6 +1,6 @@
 {
   "name": "gs2/gs2-php-sdk",
-  "version": "1.4.366",
+  "version": "1.4.367",
   "license": "Apache-2.0",
   "require": {
     "php": ">= 8.0",

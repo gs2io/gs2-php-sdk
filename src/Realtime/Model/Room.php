@@ -39,6 +39,10 @@ class Room implements IModel {
 	 */
 	private $ipAddress;
 	/**
+     * @var string Host Name
+	 */
+	private $hostName;
+	/**
      * @var int Port
 	 */
 	private $port;
@@ -108,6 +112,22 @@ class Room implements IModel {
      */
 	public function withIpAddress(?string $ipAddress): Room {
 		$this->ipAddress = $ipAddress;
+		return $this;
+	}
+    /** @return string|null Host Name */
+	public function getHostName(): ?string {
+		return $this->hostName;
+	}
+    /** @param string|null $hostName Host Name */
+	public function setHostName(?string $hostName) {
+		$this->hostName = $hostName;
+	}
+    /**
+     * @param string|null $hostName Host Name
+     * @return Room
+     */
+	public function withHostName(?string $hostName): Room {
+		$this->hostName = $hostName;
 		return $this;
 	}
     /** @return int|null Port */
@@ -215,6 +235,7 @@ class Room implements IModel {
             ->withRoomId(array_key_exists('roomId', $data) && $data['roomId'] !== null ? $data['roomId'] : null)
             ->withName(array_key_exists('name', $data) && $data['name'] !== null ? $data['name'] : null)
             ->withIpAddress(array_key_exists('ipAddress', $data) && $data['ipAddress'] !== null ? $data['ipAddress'] : null)
+            ->withHostName(array_key_exists('hostName', $data) && $data['hostName'] !== null ? $data['hostName'] : null)
             ->withPort(array_key_exists('port', $data) && $data['port'] !== null ? $data['port'] : null)
             ->withEncryptionKey(array_key_exists('encryptionKey', $data) && $data['encryptionKey'] !== null ? $data['encryptionKey'] : null)
             ->withNotificationUserIds(!array_key_exists('notificationUserIds', $data) || $data['notificationUserIds'] === null ? null : array_map(
@@ -233,6 +254,7 @@ class Room implements IModel {
             "roomId" => $this->getRoomId(),
             "name" => $this->getName(),
             "ipAddress" => $this->getIpAddress(),
+            "hostName" => $this->getHostName(),
             "port" => $this->getPort(),
             "encryptionKey" => $this->getEncryptionKey(),
             "notificationUserIds" => $this->getNotificationUserIds() === null ? null : array_map(

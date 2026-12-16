@@ -123,6 +123,8 @@ use Gs2\Distributor\Request\DescribeUserDataRequest;
 use Gs2\Distributor\Result\DescribeUserDataResult;
 use Gs2\Distributor\Request\DescribeUserDataByUserIdRequest;
 use Gs2\Distributor\Result\DescribeUserDataByUserIdResult;
+use Gs2\Distributor\Request\DescribeMasterDataRequest;
+use Gs2\Distributor\Result\DescribeMasterDataResult;
 use Gs2\Distributor\Request\RunTransactionRequest;
 use Gs2\Distributor\Result\RunTransactionResult;
 use Gs2\Distributor\Request\GetTransactionResultRequest;
@@ -3113,6 +3115,70 @@ class DescribeUserDataByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class DescribeMasterDataTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeMasterDataRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeMasterDataTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeMasterDataRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeMasterDataRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeMasterDataResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "distributor", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/masterdata/describe";
+
+        $json = [];
+        if ($this->request->getTargets() !== null) {
+            $array = [];
+            foreach ($this->request->getTargets() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["targets"] = $array;
+        }
+        if ($this->request->getPageToken() !== null) {
+            $json["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class RunTransactionTask extends Gs2RestSessionTask {
 
     /**
@@ -4856,6 +4922,39 @@ class Gs2DistributorRestClient extends AbstractGs2Client {
             DescribeUserDataByUserIdRequest $request
     ): DescribeUserDataByUserIdResult {
         return $this->describeUserDataByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List the master data of the specified namespaces in bulk
+     *
+     * @param DescribeMasterDataRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/distributor/sdk/#describemasterdata
+     */
+    public function describeMasterDataAsync(
+            DescribeMasterDataRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeMasterDataTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List the master data of the specified namespaces in bulk
+     *
+     * @param DescribeMasterDataRequest $request
+     * @return DescribeMasterDataResult
+     * @see https://docs.gs2.io/api_reference/distributor/sdk/#describemasterdata
+     */
+    public function describeMasterData (
+            DescribeMasterDataRequest $request
+    ): DescribeMasterDataResult {
+        return $this->describeMasterDataAsync(
             $request
         )->wait();
     }

@@ -35,6 +35,8 @@ class CheckVersionResult implements IResult {
     private $warnings;
     /** @var array Version Verification Results List of errors */
     private $errors;
+    /** @var string Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+    private $newContextStack;
 
     /** @return string|null Signed in to the project token. */
 	public function getProjectToken(): ?string {
@@ -93,6 +95,25 @@ class CheckVersionResult implements IResult {
 		return $this;
 	}
 
+    /** @return string|null Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+	public function getNewContextStack(): ?string {
+		return $this->newContextStack;
+	}
+
+    /** @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+	public function setNewContextStack(?string $newContextStack) {
+		$this->newContextStack = $newContextStack;
+	}
+
+    /**
+     * @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days.
+     * @return CheckVersionResult
+     */
+	public function withNewContextStack(?string $newContextStack): CheckVersionResult {
+		$this->newContextStack = $newContextStack;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?CheckVersionResult {
         if ($data === null) {
             return null;
@@ -110,7 +131,8 @@ class CheckVersionResult implements IResult {
                     return Status::fromJson($item);
                 },
                 $data['errors']
-            ));
+            ))
+            ->withNewContextStack(array_key_exists('newContextStack', $data) && $data['newContextStack'] !== null ? $data['newContextStack'] : null);
     }
 
     public function toJson(): array {
@@ -128,6 +150,7 @@ class CheckVersionResult implements IResult {
                 },
                 $this->getErrors()
             ),
+            "newContextStack" => $this->getNewContextStack(),
         );
     }
 }

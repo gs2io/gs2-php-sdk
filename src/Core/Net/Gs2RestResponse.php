@@ -8,6 +8,7 @@ use Exception;
 use Gs2\Core\Exception\BadGatewayException;
 use Gs2\Core\Exception\BadRequestException;
 use Gs2\Core\Exception\ConflictException;
+use Gs2\Core\Exception\UpgradeRequiredException;
 use Gs2\Core\Exception\InternalServerErrorException;
 use Gs2\Core\Exception\NotFoundException;
 use Gs2\Core\Exception\QuotaLimitExceededException;
@@ -58,6 +59,9 @@ class Gs2RestResponse extends Gs2Response {
                 break;
             case 409:
                 $this->exception = new ConflictException($errorMessage);
+                break;
+            case 426:
+                $this->exception = new UpgradeRequiredException($errorMessage);
                 break;
             case 500:
                 $this->exception = new InternalServerErrorException($errorMessage);

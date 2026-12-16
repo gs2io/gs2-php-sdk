@@ -221,6 +221,12 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getAssumeUserId() !== null) {
             $json["assumeUserId"] = $this->request->getAssumeUserId();
         }
+        if ($this->request->getEnforceOnAllRequests() !== null) {
+            $json["enforceOnAllRequests"] = $this->request->getEnforceOnAllRequests();
+        }
+        if ($this->request->getEnforcementExemptSecurityPolicyId() !== null) {
+            $json["enforcementExemptSecurityPolicyId"] = $this->request->getEnforcementExemptSecurityPolicyId();
+        }
         if ($this->request->getAcceptVersionScript() !== null) {
             $json["acceptVersionScript"] = $this->request->getAcceptVersionScript()->toJson();
         }
@@ -410,6 +416,12 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getAssumeUserId() !== null) {
             $json["assumeUserId"] = $this->request->getAssumeUserId();
+        }
+        if ($this->request->getEnforceOnAllRequests() !== null) {
+            $json["enforceOnAllRequests"] = $this->request->getEnforceOnAllRequests();
+        }
+        if ($this->request->getEnforcementExemptSecurityPolicyId() !== null) {
+            $json["enforcementExemptSecurityPolicyId"] = $this->request->getEnforcementExemptSecurityPolicyId();
         }
         if ($this->request->getAcceptVersionScript() !== null) {
             $json["acceptVersionScript"] = $this->request->getAcceptVersionScript()->toJson();

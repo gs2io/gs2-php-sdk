@@ -39,6 +39,10 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $transactionSettingV2;
     /** @var string GS2-Identifier user GRN to be promoted if the version check is passed */
     private $assumeUserId;
+    /** @var bool Enforce the version check on all APIs */
+    private $enforceOnAllRequests;
+    /** @var string Security policy of the APIs not rejected by the enforcement on all APIs */
+    private $enforcementExemptSecurityPolicyId;
     /** @var ScriptSetting Script setting to be executed when a version is accepted/approved */
     private $acceptVersionScript;
     /** @var string GS2-Script script GRN to perform version checking process */
@@ -132,6 +136,38 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->assumeUserId = $assumeUserId;
 		return $this;
 	}
+    /** @return bool|null Enforce the version check on all APIs */
+	public function getEnforceOnAllRequests(): ?bool {
+		return $this->enforceOnAllRequests;
+	}
+    /** @param bool|null $enforceOnAllRequests Enforce the version check on all APIs */
+	public function setEnforceOnAllRequests(?bool $enforceOnAllRequests) {
+		$this->enforceOnAllRequests = $enforceOnAllRequests;
+	}
+    /**
+     * @param bool|null $enforceOnAllRequests Enforce the version check on all APIs
+     * @return UpdateNamespaceRequest
+     */
+	public function withEnforceOnAllRequests(?bool $enforceOnAllRequests): UpdateNamespaceRequest {
+		$this->enforceOnAllRequests = $enforceOnAllRequests;
+		return $this;
+	}
+    /** @return string|null Security policy of the APIs not rejected by the enforcement on all APIs */
+	public function getEnforcementExemptSecurityPolicyId(): ?string {
+		return $this->enforcementExemptSecurityPolicyId;
+	}
+    /** @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs */
+	public function setEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId) {
+		$this->enforcementExemptSecurityPolicyId = $enforcementExemptSecurityPolicyId;
+	}
+    /**
+     * @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs
+     * @return UpdateNamespaceRequest
+     */
+	public function withEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId): UpdateNamespaceRequest {
+		$this->enforcementExemptSecurityPolicyId = $enforcementExemptSecurityPolicyId;
+		return $this;
+	}
     /** @return ScriptSetting|null Script setting to be executed when a version is accepted/approved */
 	public function getAcceptVersionScript(): ?ScriptSetting {
 		return $this->acceptVersionScript;
@@ -191,6 +227,8 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
             ->withTransactionSetting(array_key_exists('transactionSetting', $data) && $data['transactionSetting'] !== null ? TransactionSetting::fromJson($data['transactionSetting']) : null)
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
             ->withAssumeUserId(array_key_exists('assumeUserId', $data) && $data['assumeUserId'] !== null ? $data['assumeUserId'] : null)
+            ->withEnforceOnAllRequests(array_key_exists('enforceOnAllRequests', $data) ? $data['enforceOnAllRequests'] : null)
+            ->withEnforcementExemptSecurityPolicyId(array_key_exists('enforcementExemptSecurityPolicyId', $data) && $data['enforcementExemptSecurityPolicyId'] !== null ? $data['enforcementExemptSecurityPolicyId'] : null)
             ->withAcceptVersionScript(array_key_exists('acceptVersionScript', $data) && $data['acceptVersionScript'] !== null ? ScriptSetting::fromJson($data['acceptVersionScript']) : null)
             ->withCheckVersionTriggerScriptId(array_key_exists('checkVersionTriggerScriptId', $data) && $data['checkVersionTriggerScriptId'] !== null ? $data['checkVersionTriggerScriptId'] : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null);
@@ -203,6 +241,8 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
             "transactionSetting" => $this->getTransactionSetting() !== null ? $this->getTransactionSetting()->toJson() : null,
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
             "assumeUserId" => $this->getAssumeUserId(),
+            "enforceOnAllRequests" => $this->getEnforceOnAllRequests(),
+            "enforcementExemptSecurityPolicyId" => $this->getEnforcementExemptSecurityPolicyId(),
             "acceptVersionScript" => $this->getAcceptVersionScript() !== null ? $this->getAcceptVersionScript()->toJson() : null,
             "checkVersionTriggerScriptId" => $this->getCheckVersionTriggerScriptId(),
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,

@@ -71,6 +71,20 @@ use Gs2\Version\Request\DescribeVersionModelsRequest;
 use Gs2\Version\Result\DescribeVersionModelsResult;
 use Gs2\Version\Request\GetVersionModelRequest;
 use Gs2\Version\Result\GetVersionModelResult;
+use Gs2\Version\Request\DescribeMaintenanceModelMastersRequest;
+use Gs2\Version\Result\DescribeMaintenanceModelMastersResult;
+use Gs2\Version\Request\CreateMaintenanceModelMasterRequest;
+use Gs2\Version\Result\CreateMaintenanceModelMasterResult;
+use Gs2\Version\Request\GetMaintenanceModelMasterRequest;
+use Gs2\Version\Result\GetMaintenanceModelMasterResult;
+use Gs2\Version\Request\UpdateMaintenanceModelMasterRequest;
+use Gs2\Version\Result\UpdateMaintenanceModelMasterResult;
+use Gs2\Version\Request\DeleteMaintenanceModelMasterRequest;
+use Gs2\Version\Result\DeleteMaintenanceModelMasterResult;
+use Gs2\Version\Request\DescribeMaintenanceModelsRequest;
+use Gs2\Version\Result\DescribeMaintenanceModelsResult;
+use Gs2\Version\Request\GetMaintenanceModelRequest;
+use Gs2\Version\Result\GetMaintenanceModelResult;
 use Gs2\Version\Request\DescribeAcceptVersionsRequest;
 use Gs2\Version\Result\DescribeAcceptVersionsResult;
 use Gs2\Version\Request\DescribeAcceptVersionsByUserIdRequest;
@@ -1443,6 +1457,457 @@ class GetVersionModelTask extends Gs2RestSessionTask {
 
         $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
         $url = str_replace("{versionName}", $this->request->getVersionName() === null|| strlen($this->request->getVersionName()) == 0 ? "null" : $this->request->getVersionName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeMaintenanceModelMastersTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeMaintenanceModelMastersRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeMaintenanceModelMastersTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeMaintenanceModelMastersRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeMaintenanceModelMastersRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeMaintenanceModelMastersResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/master/maintenance";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getNamePrefix() !== null) {
+            $queryStrings["namePrefix"] = $this->request->getNamePrefix();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class CreateMaintenanceModelMasterTask extends Gs2RestSessionTask {
+
+    /**
+     * @var CreateMaintenanceModelMasterRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * CreateMaintenanceModelMasterTask constructor.
+     * @param Gs2RestSession $session
+     * @param CreateMaintenanceModelMasterRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        CreateMaintenanceModelMasterRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            CreateMaintenanceModelMasterResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/master/maintenance";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getName() !== null) {
+            $json["name"] = $this->request->getName();
+        }
+        if ($this->request->getDescription() !== null) {
+            $json["description"] = $this->request->getDescription();
+        }
+        if ($this->request->getMetadata() !== null) {
+            $json["metadata"] = $this->request->getMetadata();
+        }
+        if ($this->request->getScheduleEventId() !== null) {
+            $json["scheduleEventId"] = $this->request->getScheduleEventId();
+        }
+        if ($this->request->getDenySecurityPolicyId() !== null) {
+            $json["denySecurityPolicyId"] = $this->request->getDenySecurityPolicyId();
+        }
+        if ($this->request->getAllowUserIds() !== null) {
+            $array = [];
+            foreach ($this->request->getAllowUserIds() as $item)
+            {
+                array_push($array, $item);
+            }
+            $json["allowUserIds"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetMaintenanceModelMasterTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetMaintenanceModelMasterRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetMaintenanceModelMasterTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetMaintenanceModelMasterRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetMaintenanceModelMasterRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetMaintenanceModelMasterResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/master/maintenance/{maintenanceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{maintenanceName}", $this->request->getMaintenanceName() === null|| strlen($this->request->getMaintenanceName()) == 0 ? "null" : $this->request->getMaintenanceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class UpdateMaintenanceModelMasterTask extends Gs2RestSessionTask {
+
+    /**
+     * @var UpdateMaintenanceModelMasterRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * UpdateMaintenanceModelMasterTask constructor.
+     * @param Gs2RestSession $session
+     * @param UpdateMaintenanceModelMasterRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        UpdateMaintenanceModelMasterRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            UpdateMaintenanceModelMasterResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/master/maintenance/{maintenanceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{maintenanceName}", $this->request->getMaintenanceName() === null|| strlen($this->request->getMaintenanceName()) == 0 ? "null" : $this->request->getMaintenanceName(), $url);
+
+        $json = [];
+        if ($this->request->getDescription() !== null) {
+            $json["description"] = $this->request->getDescription();
+        }
+        if ($this->request->getMetadata() !== null) {
+            $json["metadata"] = $this->request->getMetadata();
+        }
+        if ($this->request->getScheduleEventId() !== null) {
+            $json["scheduleEventId"] = $this->request->getScheduleEventId();
+        }
+        if ($this->request->getDenySecurityPolicyId() !== null) {
+            $json["denySecurityPolicyId"] = $this->request->getDenySecurityPolicyId();
+        }
+        if ($this->request->getAllowUserIds() !== null) {
+            $array = [];
+            foreach ($this->request->getAllowUserIds() as $item)
+            {
+                array_push($array, $item);
+            }
+            $json["allowUserIds"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeleteMaintenanceModelMasterTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteMaintenanceModelMasterRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteMaintenanceModelMasterTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteMaintenanceModelMasterRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteMaintenanceModelMasterRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteMaintenanceModelMasterResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/master/maintenance/{maintenanceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{maintenanceName}", $this->request->getMaintenanceName() === null|| strlen($this->request->getMaintenanceName()) == 0 ? "null" : $this->request->getMaintenanceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("DELETE")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeMaintenanceModelsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeMaintenanceModelsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeMaintenanceModelsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeMaintenanceModelsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeMaintenanceModelsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeMaintenanceModelsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/maintenance";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetMaintenanceModelTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetMaintenanceModelRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetMaintenanceModelTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetMaintenanceModelRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetMaintenanceModelRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetMaintenanceModelResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "version", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/maintenance/{maintenanceName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{maintenanceName}", $this->request->getMaintenanceName() === null|| strlen($this->request->getMaintenanceName()) == 0 ? "null" : $this->request->getMaintenanceName(), $url);
 
         $queryStrings = [];
         if ($this->request->getContextStack() !== null) {
@@ -3340,6 +3805,237 @@ class Gs2VersionRestClient extends AbstractGs2Client {
             GetVersionModelRequest $request
     ): GetVersionModelResult {
         return $this->getVersionModelAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Maintenance Model Masters
+     *
+     * @param DescribeMaintenanceModelMastersRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#describemaintenancemodelmasters
+     */
+    public function describeMaintenanceModelMastersAsync(
+            DescribeMaintenanceModelMastersRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeMaintenanceModelMastersTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Maintenance Model Masters
+     *
+     * @param DescribeMaintenanceModelMastersRequest $request
+     * @return DescribeMaintenanceModelMastersResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#describemaintenancemodelmasters
+     */
+    public function describeMaintenanceModelMasters (
+            DescribeMaintenanceModelMastersRequest $request
+    ): DescribeMaintenanceModelMastersResult {
+        return $this->describeMaintenanceModelMastersAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Create Maintenance Model Master
+     *
+     * @param CreateMaintenanceModelMasterRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#createmaintenancemodelmaster
+     */
+    public function createMaintenanceModelMasterAsync(
+            CreateMaintenanceModelMasterRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new CreateMaintenanceModelMasterTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Create Maintenance Model Master
+     *
+     * @param CreateMaintenanceModelMasterRequest $request
+     * @return CreateMaintenanceModelMasterResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#createmaintenancemodelmaster
+     */
+    public function createMaintenanceModelMaster (
+            CreateMaintenanceModelMasterRequest $request
+    ): CreateMaintenanceModelMasterResult {
+        return $this->createMaintenanceModelMasterAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Maintenance Model Master
+     *
+     * @param GetMaintenanceModelMasterRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#getmaintenancemodelmaster
+     */
+    public function getMaintenanceModelMasterAsync(
+            GetMaintenanceModelMasterRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetMaintenanceModelMasterTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Maintenance Model Master
+     *
+     * @param GetMaintenanceModelMasterRequest $request
+     * @return GetMaintenanceModelMasterResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#getmaintenancemodelmaster
+     */
+    public function getMaintenanceModelMaster (
+            GetMaintenanceModelMasterRequest $request
+    ): GetMaintenanceModelMasterResult {
+        return $this->getMaintenanceModelMasterAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Update Maintenance Model Master
+     *
+     * @param UpdateMaintenanceModelMasterRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#updatemaintenancemodelmaster
+     */
+    public function updateMaintenanceModelMasterAsync(
+            UpdateMaintenanceModelMasterRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new UpdateMaintenanceModelMasterTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Update Maintenance Model Master
+     *
+     * @param UpdateMaintenanceModelMasterRequest $request
+     * @return UpdateMaintenanceModelMasterResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#updatemaintenancemodelmaster
+     */
+    public function updateMaintenanceModelMaster (
+            UpdateMaintenanceModelMasterRequest $request
+    ): UpdateMaintenanceModelMasterResult {
+        return $this->updateMaintenanceModelMasterAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete Maintenance Model Master
+     *
+     * @param DeleteMaintenanceModelMasterRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#deletemaintenancemodelmaster
+     */
+    public function deleteMaintenanceModelMasterAsync(
+            DeleteMaintenanceModelMasterRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteMaintenanceModelMasterTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete Maintenance Model Master
+     *
+     * @param DeleteMaintenanceModelMasterRequest $request
+     * @return DeleteMaintenanceModelMasterResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#deletemaintenancemodelmaster
+     */
+    public function deleteMaintenanceModelMaster (
+            DeleteMaintenanceModelMasterRequest $request
+    ): DeleteMaintenanceModelMasterResult {
+        return $this->deleteMaintenanceModelMasterAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Maintenance Models
+     *
+     * @param DescribeMaintenanceModelsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#describemaintenancemodels
+     */
+    public function describeMaintenanceModelsAsync(
+            DescribeMaintenanceModelsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeMaintenanceModelsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Maintenance Models
+     *
+     * @param DescribeMaintenanceModelsRequest $request
+     * @return DescribeMaintenanceModelsResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#describemaintenancemodels
+     */
+    public function describeMaintenanceModels (
+            DescribeMaintenanceModelsRequest $request
+    ): DescribeMaintenanceModelsResult {
+        return $this->describeMaintenanceModelsAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Maintenance Model
+     *
+     * @param GetMaintenanceModelRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/version/sdk/#getmaintenancemodel
+     */
+    public function getMaintenanceModelAsync(
+            GetMaintenanceModelRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetMaintenanceModelTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Maintenance Model
+     *
+     * @param GetMaintenanceModelRequest $request
+     * @return GetMaintenanceModelResult
+     * @see https://docs.gs2.io/api_reference/version/sdk/#getmaintenancemodel
+     */
+    public function getMaintenanceModel (
+            GetMaintenanceModelRequest $request
+    ): GetMaintenanceModelResult {
+        return $this->getMaintenanceModelAsync(
             $request
         )->wait();
     }

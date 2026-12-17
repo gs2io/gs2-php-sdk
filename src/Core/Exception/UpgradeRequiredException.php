@@ -50,4 +50,22 @@ class UpgradeRequiredException extends Gs2Exception {
     function getErrors(): array {
         return $this->errors;
     }
+
+    /**
+     * The exception of a 426: MaintenanceException for a GS2-Version maintenance, UpgradeRequiredException otherwise.
+     *
+     * @param array $errors List of errors
+     * @return UpgradeRequiredException
+     */
+    static function of($errors): UpgradeRequiredException {
+        if (is_array($errors)) {
+            foreach ($errors as $error) {
+                if (is_array($error) && isset($error["message"]) && is_string($error["message"])
+                        && strpos($error["message"], "version.maintenance.") === 0) {
+                    return new MaintenanceException($errors);
+                }
+            }
+        }
+        return new UpgradeRequiredException($errors);
+    }
 }

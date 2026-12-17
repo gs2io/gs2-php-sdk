@@ -22,6 +22,7 @@ use Gs2\Version\Model\Version;
 use Gs2\Version\Model\ScheduleVersion;
 use Gs2\Version\Model\VersionModel;
 use Gs2\Version\Model\Status;
+use Gs2\Version\Model\Maintenance;
 
 /**
  * Result of checkVersion: Check Version
@@ -35,7 +36,9 @@ class CheckVersionResult implements IResult {
     private $warnings;
     /** @var array Version Verification Results List of errors */
     private $errors;
-    /** @var string Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+    /** @var array Maintenances running at the time of the check that stop this player. While one of them stops all APIs (stopsAllApis), no project token is issued. Players let through by a Maintenance Model (allowUserIds) or by the check script do not get them. */
+    private $maintenances;
+    /** @var string Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs or has Maintenance Models). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
     private $newContextStack;
 
     /** @return string|null Signed in to the project token. */
@@ -95,18 +98,37 @@ class CheckVersionResult implements IResult {
 		return $this;
 	}
 
-    /** @return string|null Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+    /** @return array|null Maintenances running at the time of the check that stop this player. While one of them stops all APIs (stopsAllApis), no project token is issued. Players let through by a Maintenance Model (allowUserIds) or by the check script do not get them. */
+	public function getMaintenances(): ?array {
+		return $this->maintenances;
+	}
+
+    /** @param array|null $maintenances Maintenances running at the time of the check that stop this player. While one of them stops all APIs (stopsAllApis), no project token is issued. Players let through by a Maintenance Model (allowUserIds) or by the check script do not get them. */
+	public function setMaintenances(?array $maintenances) {
+		$this->maintenances = $maintenances;
+	}
+
+    /**
+     * @param array|null $maintenances Maintenances running at the time of the check that stop this player. While one of them stops all APIs (stopsAllApis), no project token is issued. Players let through by a Maintenance Model (allowUserIds) or by the check script do not get them.
+     * @return CheckVersionResult
+     */
+	public function withMaintenances(?array $maintenances): CheckVersionResult {
+		$this->maintenances = $maintenances;
+		return $this;
+	}
+
+    /** @return string|null Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs or has Maintenance Models). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
 	public function getNewContextStack(): ?string {
 		return $this->newContextStack;
 	}
 
-    /** @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
+    /** @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs or has Maintenance Models). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days. */
 	public function setNewContextStack(?string $newContextStack) {
 		$this->newContextStack = $newContextStack;
 	}
 
     /**
-     * @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days.
+     * @param string|null $newContextStack Context stack that carries the proof of the versions that passed the check (only when the namespace enforces the version check on all APIs or has Maintenance Models). The game engine SDKs use it as the default context stack, so later requests carry the proof. Valid for 7 days.
      * @return CheckVersionResult
      */
 	public function withNewContextStack(?string $newContextStack): CheckVersionResult {
@@ -132,6 +154,12 @@ class CheckVersionResult implements IResult {
                 },
                 $data['errors']
             ))
+            ->withMaintenances(!array_key_exists('maintenances', $data) || $data['maintenances'] === null ? null : array_map(
+                function ($item) {
+                    return Maintenance::fromJson($item);
+                },
+                $data['maintenances']
+            ))
             ->withNewContextStack(array_key_exists('newContextStack', $data) && $data['newContextStack'] !== null ? $data['newContextStack'] : null);
     }
 
@@ -149,6 +177,12 @@ class CheckVersionResult implements IResult {
                     return $item->toJson();
                 },
                 $this->getErrors()
+            ),
+            "maintenances" => $this->getMaintenances() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getMaintenances()
             ),
             "newContextStack" => $this->getNewContextStack(),
         );

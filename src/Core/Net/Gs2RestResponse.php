@@ -61,7 +61,7 @@ class Gs2RestResponse extends Gs2Response {
                 $this->exception = new ConflictException($errorMessage);
                 break;
             case 426:
-                $this->exception = new UpgradeRequiredException($errorMessage);
+                $this->exception = UpgradeRequiredException::of($errorMessage);
                 break;
             case 500:
                 $this->exception = new InternalServerErrorException($errorMessage);

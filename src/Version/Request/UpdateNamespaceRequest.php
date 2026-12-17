@@ -41,7 +41,7 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
     private $assumeUserId;
     /** @var bool Enforce the version check on all APIs */
     private $enforceOnAllRequests;
-    /** @var string Security policy of the APIs not rejected by the enforcement on all APIs */
+    /** @var string Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances */
     private $enforcementExemptSecurityPolicyId;
     /** @var ScriptSetting Script setting to be executed when a version is accepted/approved */
     private $acceptVersionScript;
@@ -152,16 +152,16 @@ class UpdateNamespaceRequest extends Gs2BasicRequest {
 		$this->enforceOnAllRequests = $enforceOnAllRequests;
 		return $this;
 	}
-    /** @return string|null Security policy of the APIs not rejected by the enforcement on all APIs */
+    /** @return string|null Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances */
 	public function getEnforcementExemptSecurityPolicyId(): ?string {
 		return $this->enforcementExemptSecurityPolicyId;
 	}
-    /** @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs */
+    /** @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances */
 	public function setEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId) {
 		$this->enforcementExemptSecurityPolicyId = $enforcementExemptSecurityPolicyId;
 	}
     /**
-     * @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs
+     * @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances
      * @return UpdateNamespaceRequest
      */
 	public function withEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId): UpdateNamespaceRequest {

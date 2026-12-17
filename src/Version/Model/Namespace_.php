@@ -55,7 +55,7 @@ class Namespace_ implements IModel {
 	 */
 	private $enforceOnAllRequests;
 	/**
-     * @var string Security policy of the APIs not rejected by the enforcement on all APIs
+     * @var string Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances
 	 */
 	private $enforcementExemptSecurityPolicyId;
 	/**
@@ -201,16 +201,16 @@ class Namespace_ implements IModel {
 		$this->enforceOnAllRequests = $enforceOnAllRequests;
 		return $this;
 	}
-    /** @return string|null Security policy of the APIs not rejected by the enforcement on all APIs */
+    /** @return string|null Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances */
 	public function getEnforcementExemptSecurityPolicyId(): ?string {
 		return $this->enforcementExemptSecurityPolicyId;
 	}
-    /** @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs */
+    /** @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances */
 	public function setEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId) {
 		$this->enforcementExemptSecurityPolicyId = $enforcementExemptSecurityPolicyId;
 	}
     /**
-     * @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs
+     * @param string|null $enforcementExemptSecurityPolicyId Security policy of the APIs not rejected by the enforcement on all APIs and by maintenances
      * @return Namespace_
      */
 	public function withEnforcementExemptSecurityPolicyId(?string $enforcementExemptSecurityPolicyId): Namespace_ {

@@ -89,10 +89,16 @@ use Gs2\StateMachine\Request\DeleteStatusRequest;
 use Gs2\StateMachine\Result\DeleteStatusResult;
 use Gs2\StateMachine\Request\DeleteStatusByUserIdRequest;
 use Gs2\StateMachine\Result\DeleteStatusByUserIdResult;
+use Gs2\StateMachine\Request\RestoreStatusByUserIdRequest;
+use Gs2\StateMachine\Result\RestoreStatusByUserIdResult;
 use Gs2\StateMachine\Request\ExitStateMachineRequest;
 use Gs2\StateMachine\Result\ExitStateMachineResult;
 use Gs2\StateMachine\Request\ExitStateMachineByUserIdRequest;
 use Gs2\StateMachine\Result\ExitStateMachineByUserIdResult;
+use Gs2\StateMachine\Request\RestoreStatusByStampSheetRequest;
+use Gs2\StateMachine\Result\RestoreStatusByStampSheetResult;
+use Gs2\StateMachine\Request\DeleteStatusByStampTaskRequest;
+use Gs2\StateMachine\Result\DeleteStatusByStampTaskResult;
 
 class DescribeNamespacesTask extends Gs2RestSessionTask {
 
@@ -2007,6 +2013,74 @@ class DeleteStatusByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class RestoreStatusByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreStatusByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreStatusByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreStatusByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreStatusByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreStatusByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "state-machine", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/status/restore";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getStatus() !== null) {
+            $json["status"] = $this->request->getStatus()->toJson();
+        }
+        if ($this->request->getTtlAt() !== null) {
+            $json["ttlAt"] = $this->request->getTtlAt();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class ExitStateMachineTask extends Gs2RestSessionTask {
 
     /**
@@ -2130,6 +2204,124 @@ class ExitStateMachineByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTimeOffsetToken() !== null) {
             $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class RestoreStatusByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var RestoreStatusByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * RestoreStatusByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param RestoreStatusByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        RestoreStatusByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            RestoreStatusByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "state-machine", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/restore";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeleteStatusByStampTaskTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteStatusByStampTaskRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteStatusByStampTaskTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteStatusByStampTaskRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteStatusByStampTaskRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteStatusByStampTaskResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "state-machine", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/status/delete";
+
+        $json = [];
+        if ($this->request->getStampTask() !== null) {
+            $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
         }
 
         return parent::executeImpl();
@@ -3138,6 +3330,39 @@ class Gs2StateMachineRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Restore a deleted state machine by User ID
+     *
+     * @param RestoreStatusByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/state_machine/sdk/#restorestatusbyuserid
+     */
+    public function restoreStatusByUserIdAsync(
+            RestoreStatusByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreStatusByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted state machine by User ID
+     *
+     * @param RestoreStatusByUserIdRequest $request
+     * @return RestoreStatusByUserIdResult
+     * @see https://docs.gs2.io/api_reference/state_machine/sdk/#restorestatusbyuserid
+     */
+    public function restoreStatusByUserId (
+            RestoreStatusByUserIdRequest $request
+    ): RestoreStatusByUserIdResult {
+        return $this->restoreStatusByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Exit and delete state machine
      *
      * @param ExitStateMachineRequest $request
@@ -3199,6 +3424,72 @@ class Gs2StateMachineRestClient extends AbstractGs2Client {
             ExitStateMachineByUserIdRequest $request
     ): ExitStateMachineByUserIdResult {
         return $this->exitStateMachineByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Restore a deleted state machine as an acquire action
+     *
+     * @param RestoreStatusByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/state_machine/stamp_sheet/#gs2statemachinerestorestatusbyuserid
+     */
+    public function restoreStatusByStampSheetAsync(
+            RestoreStatusByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new RestoreStatusByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Restore a deleted state machine as an acquire action
+     *
+     * @param RestoreStatusByStampSheetRequest $request
+     * @return RestoreStatusByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/state_machine/stamp_sheet/#gs2statemachinerestorestatusbyuserid
+     */
+    public function restoreStatusByStampSheet (
+            RestoreStatusByStampSheetRequest $request
+    ): RestoreStatusByStampSheetResult {
+        return $this->restoreStatusByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete the state machine status as a consume action
+     *
+     * @param DeleteStatusByStampTaskRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/state_machine/stamp_sheet/#gs2statemachinedeletestatusbyuserid
+     */
+    public function deleteStatusByStampTaskAsync(
+            DeleteStatusByStampTaskRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteStatusByStampTaskTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete the state machine status as a consume action
+     *
+     * @param DeleteStatusByStampTaskRequest $request
+     * @return DeleteStatusByStampTaskResult
+     * @see https://docs.gs2.io/api_reference/state_machine/stamp_sheet/#gs2statemachinedeletestatusbyuserid
+     */
+    public function deleteStatusByStampTask (
+            DeleteStatusByStampTaskRequest $request
+    ): DeleteStatusByStampTaskResult {
+        return $this->deleteStatusByStampTaskAsync(
             $request
         )->wait();
     }

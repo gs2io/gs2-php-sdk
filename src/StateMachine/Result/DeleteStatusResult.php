@@ -23,6 +23,7 @@ use Gs2\StateMachine\Model\RandomStatus;
 use Gs2\StateMachine\Model\StackEntry;
 use Gs2\StateMachine\Model\Variable;
 use Gs2\StateMachine\Model\Status;
+use Gs2\StateMachine\Model\AcquireAction;
 
 /**
  * Result of deleteStatus: Delete state machine
@@ -32,6 +33,8 @@ use Gs2\StateMachine\Model\Status;
 class DeleteStatusResult implements IResult {
     /** @var Status Stopped state machine */
     private $item;
+    /** @var array Acquire actions that revert this deletion (recreates the status as it was. When speculative execution is disabled, the random number state is not carried over and is generated anew) */
+    private $revertAcquireActions;
 
     /** @return Status|null Stopped state machine */
 	public function getItem(): ?Status {
@@ -52,17 +55,48 @@ class DeleteStatusResult implements IResult {
 		return $this;
 	}
 
+    /** @return array|null Acquire actions that revert this deletion (recreates the status as it was. When speculative execution is disabled, the random number state is not carried over and is generated anew) */
+	public function getRevertAcquireActions(): ?array {
+		return $this->revertAcquireActions;
+	}
+
+    /** @param array|null $revertAcquireActions Acquire actions that revert this deletion (recreates the status as it was. When speculative execution is disabled, the random number state is not carried over and is generated anew) */
+	public function setRevertAcquireActions(?array $revertAcquireActions) {
+		$this->revertAcquireActions = $revertAcquireActions;
+	}
+
+    /**
+     * @param array|null $revertAcquireActions Acquire actions that revert this deletion (recreates the status as it was. When speculative execution is disabled, the random number state is not carried over and is generated anew)
+     * @return DeleteStatusResult
+     */
+	public function withRevertAcquireActions(?array $revertAcquireActions): DeleteStatusResult {
+		$this->revertAcquireActions = $revertAcquireActions;
+		return $this;
+	}
+
     public static function fromJson(?array $data): ?DeleteStatusResult {
         if ($data === null) {
             return null;
         }
         return (new DeleteStatusResult())
-            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null);
+            ->withItem(array_key_exists('item', $data) && $data['item'] !== null ? Status::fromJson($data['item']) : null)
+            ->withRevertAcquireActions(!array_key_exists('revertAcquireActions', $data) || $data['revertAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['revertAcquireActions']
+            ));
     }
 
     public function toJson(): array {
         return array(
             "item" => $this->getItem() !== null ? $this->getItem()->toJson() : null,
+            "revertAcquireActions" => $this->getRevertAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRevertAcquireActions()
+            ),
         );
     }
 }

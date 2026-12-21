@@ -18,6 +18,7 @@
 namespace Gs2\SeasonRating\Result;
 
 use Gs2\Core\Model\IResult;
+use Gs2\SeasonRating\Model\AcquireAction;
 use Gs2\SeasonRating\Model\TierModel;
 use Gs2\SeasonRating\Model\SeasonModelMaster;
 

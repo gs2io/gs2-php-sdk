@@ -99,6 +99,30 @@ use Gs2\SeasonRating\Request\VoteMultipleRequest;
 use Gs2\SeasonRating\Result\VoteMultipleResult;
 use Gs2\SeasonRating\Request\CommitVoteRequest;
 use Gs2\SeasonRating\Result\CommitVoteResult;
+use Gs2\SeasonRating\Request\DescribeParticipationsRequest;
+use Gs2\SeasonRating\Result\DescribeParticipationsResult;
+use Gs2\SeasonRating\Request\DescribeParticipationsByUserIdRequest;
+use Gs2\SeasonRating\Result\DescribeParticipationsByUserIdResult;
+use Gs2\SeasonRating\Request\GetParticipationRequest;
+use Gs2\SeasonRating\Result\GetParticipationResult;
+use Gs2\SeasonRating\Request\GetParticipationByUserIdRequest;
+use Gs2\SeasonRating\Result\GetParticipationByUserIdResult;
+use Gs2\SeasonRating\Request\DescribeReceivedSeasonRewardsRequest;
+use Gs2\SeasonRating\Result\DescribeReceivedSeasonRewardsResult;
+use Gs2\SeasonRating\Request\DescribeReceivedSeasonRewardsByUserIdRequest;
+use Gs2\SeasonRating\Result\DescribeReceivedSeasonRewardsByUserIdResult;
+use Gs2\SeasonRating\Request\GetReceivedSeasonRewardRequest;
+use Gs2\SeasonRating\Result\GetReceivedSeasonRewardResult;
+use Gs2\SeasonRating\Request\GetReceivedSeasonRewardByUserIdRequest;
+use Gs2\SeasonRating\Result\GetReceivedSeasonRewardByUserIdResult;
+use Gs2\SeasonRating\Request\ReceiveSeasonRewardRequest;
+use Gs2\SeasonRating\Result\ReceiveSeasonRewardResult;
+use Gs2\SeasonRating\Request\ReceiveSeasonRewardByUserIdRequest;
+use Gs2\SeasonRating\Result\ReceiveSeasonRewardByUserIdResult;
+use Gs2\SeasonRating\Request\MarkSeasonRewardReceivedByUserIdRequest;
+use Gs2\SeasonRating\Result\MarkSeasonRewardReceivedByUserIdResult;
+use Gs2\SeasonRating\Request\MarkSeasonRewardReceivedByStampTaskRequest;
+use Gs2\SeasonRating\Result\MarkSeasonRewardReceivedByStampTaskResult;
 
 class DescribeNamespacesTask extends Gs2RestSessionTask {
 
@@ -2287,6 +2311,781 @@ class CommitVoteTask extends Gs2RestSessionTask {
     }
 }
 
+class DescribeParticipationsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeParticipationsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeParticipationsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeParticipationsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeParticipationsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeParticipationsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/participation";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeParticipationsByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeParticipationsByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeParticipationsByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeParticipationsByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeParticipationsByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeParticipationsByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/participation";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetParticipationTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetParticipationRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetParticipationTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetParticipationRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetParticipationRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetParticipationResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/participation/{seasonName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetParticipationByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetParticipationByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetParticipationByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetParticipationByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetParticipationByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetParticipationByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/participation/{seasonName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeReceivedSeasonRewardsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeReceivedSeasonRewardsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeReceivedSeasonRewardsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeReceivedSeasonRewardsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeReceivedSeasonRewardsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeReceivedSeasonRewardsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/reward/received";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeReceivedSeasonRewardsByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeReceivedSeasonRewardsByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeReceivedSeasonRewardsByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeReceivedSeasonRewardsByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeReceivedSeasonRewardsByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeReceivedSeasonRewardsByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/reward/received";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetReceivedSeasonRewardTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetReceivedSeasonRewardRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetReceivedSeasonRewardTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetReceivedSeasonRewardRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetReceivedSeasonRewardRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetReceivedSeasonRewardResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/reward/received/{seasonName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetReceivedSeasonRewardByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetReceivedSeasonRewardByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetReceivedSeasonRewardByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetReceivedSeasonRewardByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetReceivedSeasonRewardByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetReceivedSeasonRewardByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/reward/received/{seasonName}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ReceiveSeasonRewardTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ReceiveSeasonRewardRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ReceiveSeasonRewardTask constructor.
+     * @param Gs2RestSession $session
+     * @param ReceiveSeasonRewardRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ReceiveSeasonRewardRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ReceiveSeasonRewardResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/reward/{seasonName}/receive";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $json = [];
+        if ($this->request->getConfig() !== null) {
+            $array = [];
+            foreach ($this->request->getConfig() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["config"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ReceiveSeasonRewardByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ReceiveSeasonRewardByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ReceiveSeasonRewardByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param ReceiveSeasonRewardByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ReceiveSeasonRewardByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ReceiveSeasonRewardByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/reward/{seasonName}/receive";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $json = [];
+        if ($this->request->getConfig() !== null) {
+            $array = [];
+            foreach ($this->request->getConfig() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["config"] = $array;
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class MarkSeasonRewardReceivedByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var MarkSeasonRewardReceivedByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * MarkSeasonRewardReceivedByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param MarkSeasonRewardReceivedByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        MarkSeasonRewardReceivedByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            MarkSeasonRewardReceivedByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/reward/{seasonName}/received/mark";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{seasonName}", $this->request->getSeasonName() === null|| strlen($this->request->getSeasonName()) == 0 ? "null" : $this->request->getSeasonName(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class MarkSeasonRewardReceivedByStampTaskTask extends Gs2RestSessionTask {
+
+    /**
+     * @var MarkSeasonRewardReceivedByStampTaskRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * MarkSeasonRewardReceivedByStampTaskTask constructor.
+     * @param Gs2RestSession $session
+     * @param MarkSeasonRewardReceivedByStampTaskRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        MarkSeasonRewardReceivedByStampTaskRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            MarkSeasonRewardReceivedByStampTaskResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "season-rating", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/reward/received/mark";
+
+        $json = [];
+        if ($this->request->getStampTask() !== null) {
+            $json["stampTask"] = $this->request->getStampTask();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 /**
  * GS2-SeasonRating API client
  *
@@ -3449,6 +4248,402 @@ class Gs2SeasonRatingRestClient extends AbstractGs2Client {
             CommitVoteRequest $request
     ): CommitVoteResult {
         return $this->commitVoteAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Participations
+     *
+     * @param DescribeParticipationsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describeparticipations
+     */
+    public function describeParticipationsAsync(
+            DescribeParticipationsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeParticipationsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Participations
+     *
+     * @param DescribeParticipationsRequest $request
+     * @return DescribeParticipationsResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describeparticipations
+     */
+    public function describeParticipations (
+            DescribeParticipationsRequest $request
+    ): DescribeParticipationsResult {
+        return $this->describeParticipationsAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Participations by User ID
+     *
+     * @param DescribeParticipationsByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describeparticipationsbyuserid
+     */
+    public function describeParticipationsByUserIdAsync(
+            DescribeParticipationsByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeParticipationsByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Participations by User ID
+     *
+     * @param DescribeParticipationsByUserIdRequest $request
+     * @return DescribeParticipationsByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describeparticipationsbyuserid
+     */
+    public function describeParticipationsByUserId (
+            DescribeParticipationsByUserIdRequest $request
+    ): DescribeParticipationsByUserIdResult {
+        return $this->describeParticipationsByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get a Participation
+     *
+     * @param GetParticipationRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getparticipation
+     */
+    public function getParticipationAsync(
+            GetParticipationRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetParticipationTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get a Participation
+     *
+     * @param GetParticipationRequest $request
+     * @return GetParticipationResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getparticipation
+     */
+    public function getParticipation (
+            GetParticipationRequest $request
+    ): GetParticipationResult {
+        return $this->getParticipationAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get a Participation by User ID
+     *
+     * @param GetParticipationByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getparticipationbyuserid
+     */
+    public function getParticipationByUserIdAsync(
+            GetParticipationByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetParticipationByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get a Participation by User ID
+     *
+     * @param GetParticipationByUserIdRequest $request
+     * @return GetParticipationByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getparticipationbyuserid
+     */
+    public function getParticipationByUserId (
+            GetParticipationByUserIdRequest $request
+    ): GetParticipationByUserIdResult {
+        return $this->getParticipationByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Received Season Rewards
+     *
+     * @param DescribeReceivedSeasonRewardsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describereceivedseasonrewards
+     */
+    public function describeReceivedSeasonRewardsAsync(
+            DescribeReceivedSeasonRewardsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeReceivedSeasonRewardsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Received Season Rewards
+     *
+     * @param DescribeReceivedSeasonRewardsRequest $request
+     * @return DescribeReceivedSeasonRewardsResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describereceivedseasonrewards
+     */
+    public function describeReceivedSeasonRewards (
+            DescribeReceivedSeasonRewardsRequest $request
+    ): DescribeReceivedSeasonRewardsResult {
+        return $this->describeReceivedSeasonRewardsAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Received Season Rewards by User ID
+     *
+     * @param DescribeReceivedSeasonRewardsByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describereceivedseasonrewardsbyuserid
+     */
+    public function describeReceivedSeasonRewardsByUserIdAsync(
+            DescribeReceivedSeasonRewardsByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeReceivedSeasonRewardsByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Received Season Rewards by User ID
+     *
+     * @param DescribeReceivedSeasonRewardsByUserIdRequest $request
+     * @return DescribeReceivedSeasonRewardsByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#describereceivedseasonrewardsbyuserid
+     */
+    public function describeReceivedSeasonRewardsByUserId (
+            DescribeReceivedSeasonRewardsByUserIdRequest $request
+    ): DescribeReceivedSeasonRewardsByUserIdResult {
+        return $this->describeReceivedSeasonRewardsByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get a Received Season Reward
+     *
+     * @param GetReceivedSeasonRewardRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getreceivedseasonreward
+     */
+    public function getReceivedSeasonRewardAsync(
+            GetReceivedSeasonRewardRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetReceivedSeasonRewardTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get a Received Season Reward
+     *
+     * @param GetReceivedSeasonRewardRequest $request
+     * @return GetReceivedSeasonRewardResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getreceivedseasonreward
+     */
+    public function getReceivedSeasonReward (
+            GetReceivedSeasonRewardRequest $request
+    ): GetReceivedSeasonRewardResult {
+        return $this->getReceivedSeasonRewardAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get a Received Season Reward by User ID
+     *
+     * @param GetReceivedSeasonRewardByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getreceivedseasonrewardbyuserid
+     */
+    public function getReceivedSeasonRewardByUserIdAsync(
+            GetReceivedSeasonRewardByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetReceivedSeasonRewardByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get a Received Season Reward by User ID
+     *
+     * @param GetReceivedSeasonRewardByUserIdRequest $request
+     * @return GetReceivedSeasonRewardByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#getreceivedseasonrewardbyuserid
+     */
+    public function getReceivedSeasonRewardByUserId (
+            GetReceivedSeasonRewardByUserIdRequest $request
+    ): GetReceivedSeasonRewardByUserIdResult {
+        return $this->getReceivedSeasonRewardByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Receive a Season Reward
+     *
+     * @param ReceiveSeasonRewardRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#receiveseasonreward
+     */
+    public function receiveSeasonRewardAsync(
+            ReceiveSeasonRewardRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ReceiveSeasonRewardTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Receive a Season Reward
+     *
+     * @param ReceiveSeasonRewardRequest $request
+     * @return ReceiveSeasonRewardResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#receiveseasonreward
+     */
+    public function receiveSeasonReward (
+            ReceiveSeasonRewardRequest $request
+    ): ReceiveSeasonRewardResult {
+        return $this->receiveSeasonRewardAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Receive a Season Reward by User ID
+     *
+     * @param ReceiveSeasonRewardByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#receiveseasonrewardbyuserid
+     */
+    public function receiveSeasonRewardByUserIdAsync(
+            ReceiveSeasonRewardByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ReceiveSeasonRewardByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Receive a Season Reward by User ID
+     *
+     * @param ReceiveSeasonRewardByUserIdRequest $request
+     * @return ReceiveSeasonRewardByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#receiveseasonrewardbyuserid
+     */
+    public function receiveSeasonRewardByUserId (
+            ReceiveSeasonRewardByUserIdRequest $request
+    ): ReceiveSeasonRewardByUserIdResult {
+        return $this->receiveSeasonRewardByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Record a Season Reward as received by User ID
+     *
+     * @param MarkSeasonRewardReceivedByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#markseasonrewardreceivedbyuserid
+     */
+    public function markSeasonRewardReceivedByUserIdAsync(
+            MarkSeasonRewardReceivedByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new MarkSeasonRewardReceivedByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Record a Season Reward as received by User ID
+     *
+     * @param MarkSeasonRewardReceivedByUserIdRequest $request
+     * @return MarkSeasonRewardReceivedByUserIdResult
+     * @see https://docs.gs2.io/api_reference/season_rating/sdk/#markseasonrewardreceivedbyuserid
+     */
+    public function markSeasonRewardReceivedByUserId (
+            MarkSeasonRewardReceivedByUserIdRequest $request
+    ): MarkSeasonRewardReceivedByUserIdResult {
+        return $this->markSeasonRewardReceivedByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Execute recording a Season Reward as received as a consume action
+     *
+     * @param MarkSeasonRewardReceivedByStampTaskRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/season_rating/stamp_sheet/#gs2seasonratingmarkseasonrewardreceivedbyuserid
+     */
+    public function markSeasonRewardReceivedByStampTaskAsync(
+            MarkSeasonRewardReceivedByStampTaskRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new MarkSeasonRewardReceivedByStampTaskTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Execute recording a Season Reward as received as a consume action
+     *
+     * @param MarkSeasonRewardReceivedByStampTaskRequest $request
+     * @return MarkSeasonRewardReceivedByStampTaskResult
+     * @see https://docs.gs2.io/api_reference/season_rating/stamp_sheet/#gs2seasonratingmarkseasonrewardreceivedbyuserid
+     */
+    public function markSeasonRewardReceivedByStampTask (
+            MarkSeasonRewardReceivedByStampTaskRequest $request
+    ): MarkSeasonRewardReceivedByStampTaskResult {
+        return $this->markSeasonRewardReceivedByStampTaskAsync(
             $request
         )->wait();
     }

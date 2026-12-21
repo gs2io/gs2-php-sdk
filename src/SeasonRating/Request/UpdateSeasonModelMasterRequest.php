@@ -18,6 +18,7 @@
 namespace Gs2\SeasonRating\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\SeasonRating\Model\AcquireAction;
 use Gs2\SeasonRating\Model\TierModel;
 
 /**

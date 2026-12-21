@@ -46,6 +46,10 @@ class TierModel implements IModel {
      * @var int Maximum Change Point
 	 */
 	private $maximumChangePoint;
+	/**
+     * @var array Reward Acquire Actions
+	 */
+	private $rewardAcquireActions;
     /** @return string|null Metadata */
 	public function getMetadata(): ?string {
 		return $this->metadata;
@@ -126,6 +130,22 @@ class TierModel implements IModel {
 		$this->maximumChangePoint = $maximumChangePoint;
 		return $this;
 	}
+    /** @return array|null Reward Acquire Actions */
+	public function getRewardAcquireActions(): ?array {
+		return $this->rewardAcquireActions;
+	}
+    /** @param array|null $rewardAcquireActions Reward Acquire Actions */
+	public function setRewardAcquireActions(?array $rewardAcquireActions) {
+		$this->rewardAcquireActions = $rewardAcquireActions;
+	}
+    /**
+     * @param array|null $rewardAcquireActions Reward Acquire Actions
+     * @return TierModel
+     */
+	public function withRewardAcquireActions(?array $rewardAcquireActions): TierModel {
+		$this->rewardAcquireActions = $rewardAcquireActions;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?TierModel {
         if ($data === null) {
@@ -136,7 +156,13 @@ class TierModel implements IModel {
             ->withRaiseRankBonus(array_key_exists('raiseRankBonus', $data) && $data['raiseRankBonus'] !== null ? $data['raiseRankBonus'] : null)
             ->withEntryFee(array_key_exists('entryFee', $data) && $data['entryFee'] !== null ? $data['entryFee'] : null)
             ->withMinimumChangePoint(array_key_exists('minimumChangePoint', $data) && $data['minimumChangePoint'] !== null ? $data['minimumChangePoint'] : null)
-            ->withMaximumChangePoint(array_key_exists('maximumChangePoint', $data) && $data['maximumChangePoint'] !== null ? $data['maximumChangePoint'] : null);
+            ->withMaximumChangePoint(array_key_exists('maximumChangePoint', $data) && $data['maximumChangePoint'] !== null ? $data['maximumChangePoint'] : null)
+            ->withRewardAcquireActions(!array_key_exists('rewardAcquireActions', $data) || $data['rewardAcquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['rewardAcquireActions']
+            ));
     }
 
     public function toJson(): array {
@@ -146,6 +172,12 @@ class TierModel implements IModel {
             "entryFee" => $this->getEntryFee(),
             "minimumChangePoint" => $this->getMinimumChangePoint(),
             "maximumChangePoint" => $this->getMaximumChangePoint(),
+            "rewardAcquireActions" => $this->getRewardAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getRewardAcquireActions()
+            ),
         );
     }
 }

@@ -51,7 +51,7 @@ class Receipt implements IModel {
 	 */
 	private $slot;
 	/**
-     * @var float Unit Price
+     * @var float Price
 	 */
 	private $price;
 	/**
@@ -174,16 +174,16 @@ class Receipt implements IModel {
 		$this->slot = $slot;
 		return $this;
 	}
-    /** @return float|null Unit Price */
+    /** @return float|null Price */
 	public function getPrice(): ?float {
 		return $this->price;
 	}
-    /** @param float|null $price Unit Price */
+    /** @param float|null $price Price */
 	public function setPrice(?float $price) {
 		$this->price = $price;
 	}
     /**
-     * @param float|null $price Unit Price
+     * @param float|null $price Price
      * @return Receipt
      */
 	public function withPrice(?float $price): Receipt {

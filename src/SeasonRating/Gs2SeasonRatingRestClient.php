@@ -234,6 +234,9 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getTransactionSettingV2() !== null) {
             $json["transactionSettingV2"] = $this->request->getTransactionSettingV2()->toJson();
         }
+        if ($this->request->getChangeRatingNotification() !== null) {
+            $json["changeRatingNotification"] = $this->request->getChangeRatingNotification()->toJson();
+        }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
         }
@@ -414,6 +417,9 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTransactionSettingV2() !== null) {
             $json["transactionSettingV2"] = $this->request->getTransactionSettingV2()->toJson();
+        }
+        if ($this->request->getChangeRatingNotification() !== null) {
+            $json["changeRatingNotification"] = $this->request->getChangeRatingNotification()->toJson();
         }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();

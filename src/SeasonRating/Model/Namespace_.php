@@ -47,6 +47,10 @@ class Namespace_ implements IModel {
 	 */
 	private $transactionSettingV2;
 	/**
+     * @var NotificationSetting Change Rating Notification
+	 */
+	private $changeRatingNotification;
+	/**
      * @var LogSetting Log Output Setting
 	 */
 	private $logSetting;
@@ -149,6 +153,22 @@ class Namespace_ implements IModel {
 		$this->transactionSettingV2 = $transactionSettingV2;
 		return $this;
 	}
+    /** @return NotificationSetting|null Change Rating Notification */
+	public function getChangeRatingNotification(): ?NotificationSetting {
+		return $this->changeRatingNotification;
+	}
+    /** @param NotificationSetting|null $changeRatingNotification Change Rating Notification */
+	public function setChangeRatingNotification(?NotificationSetting $changeRatingNotification) {
+		$this->changeRatingNotification = $changeRatingNotification;
+	}
+    /**
+     * @param NotificationSetting|null $changeRatingNotification Change Rating Notification
+     * @return Namespace_
+     */
+	public function withChangeRatingNotification(?NotificationSetting $changeRatingNotification): Namespace_ {
+		$this->changeRatingNotification = $changeRatingNotification;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -224,6 +244,7 @@ class Namespace_ implements IModel {
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withTransactionSetting(array_key_exists('transactionSetting', $data) && $data['transactionSetting'] !== null ? TransactionSetting::fromJson($data['transactionSetting']) : null)
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
+            ->withChangeRatingNotification(array_key_exists('changeRatingNotification', $data) && $data['changeRatingNotification'] !== null ? NotificationSetting::fromJson($data['changeRatingNotification']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -237,6 +258,7 @@ class Namespace_ implements IModel {
             "description" => $this->getDescription(),
             "transactionSetting" => $this->getTransactionSetting() !== null ? $this->getTransactionSetting()->toJson() : null,
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
+            "changeRatingNotification" => $this->getChangeRatingNotification() !== null ? $this->getChangeRatingNotification()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

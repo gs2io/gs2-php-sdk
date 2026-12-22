@@ -18,6 +18,7 @@
 namespace Gs2\SerialKey\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\SerialKey\Model\AcquireAction;
 
 /**
  * Request for createCampaignModelMaster: Create Campaign Model Master Data
@@ -35,6 +36,8 @@ class CreateCampaignModelMasterRequest extends Gs2BasicRequest {
     private $metadata;
     /** @var bool Whether to allow use of campaign codes */
     private $enableCampaignCode;
+    /** @var array Rewards */
+    private $acquireActions;
     /** @return string|null Namespace name */
 	public function getNamespaceName(): ?string {
 		return $this->namespaceName;
@@ -115,6 +118,22 @@ class CreateCampaignModelMasterRequest extends Gs2BasicRequest {
 		$this->enableCampaignCode = $enableCampaignCode;
 		return $this;
 	}
+    /** @return array|null Rewards */
+	public function getAcquireActions(): ?array {
+		return $this->acquireActions;
+	}
+    /** @param array|null $acquireActions Rewards */
+	public function setAcquireActions(?array $acquireActions) {
+		$this->acquireActions = $acquireActions;
+	}
+    /**
+     * @param array|null $acquireActions Rewards
+     * @return CreateCampaignModelMasterRequest
+     */
+	public function withAcquireActions(?array $acquireActions): CreateCampaignModelMasterRequest {
+		$this->acquireActions = $acquireActions;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?CreateCampaignModelMasterRequest {
         if ($data === null) {
@@ -125,7 +144,13 @@ class CreateCampaignModelMasterRequest extends Gs2BasicRequest {
             ->withName(array_key_exists('name', $data) && $data['name'] !== null ? $data['name'] : null)
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withMetadata(array_key_exists('metadata', $data) && $data['metadata'] !== null ? $data['metadata'] : null)
-            ->withEnableCampaignCode(array_key_exists('enableCampaignCode', $data) ? $data['enableCampaignCode'] : null);
+            ->withEnableCampaignCode(array_key_exists('enableCampaignCode', $data) ? $data['enableCampaignCode'] : null)
+            ->withAcquireActions(!array_key_exists('acquireActions', $data) || $data['acquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['acquireActions']
+            ));
     }
 
     public function toJson(): array {
@@ -135,6 +160,12 @@ class CreateCampaignModelMasterRequest extends Gs2BasicRequest {
             "description" => $this->getDescription(),
             "metadata" => $this->getMetadata(),
             "enableCampaignCode" => $this->getEnableCampaignCode(),
+            "acquireActions" => $this->getAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getAcquireActions()
+            ),
         );
     }
 }

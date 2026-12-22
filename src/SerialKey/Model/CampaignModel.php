@@ -42,6 +42,10 @@ class CampaignModel implements IModel {
      * @var bool Whether to allow use of campaign codes
 	 */
 	private $enableCampaignCode;
+	/**
+     * @var array Rewards
+	 */
+	private $acquireActions;
     /** @return string|null GRN of the Campaign Model */
 	public function getCampaignId(): ?string {
 		return $this->campaignId;
@@ -106,6 +110,22 @@ class CampaignModel implements IModel {
 		$this->enableCampaignCode = $enableCampaignCode;
 		return $this;
 	}
+    /** @return array|null Rewards */
+	public function getAcquireActions(): ?array {
+		return $this->acquireActions;
+	}
+    /** @param array|null $acquireActions Rewards */
+	public function setAcquireActions(?array $acquireActions) {
+		$this->acquireActions = $acquireActions;
+	}
+    /**
+     * @param array|null $acquireActions Rewards
+     * @return CampaignModel
+     */
+	public function withAcquireActions(?array $acquireActions): CampaignModel {
+		$this->acquireActions = $acquireActions;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?CampaignModel {
         if ($data === null) {
@@ -115,7 +135,13 @@ class CampaignModel implements IModel {
             ->withCampaignId(array_key_exists('campaignId', $data) && $data['campaignId'] !== null ? $data['campaignId'] : null)
             ->withName(array_key_exists('name', $data) && $data['name'] !== null ? $data['name'] : null)
             ->withMetadata(array_key_exists('metadata', $data) && $data['metadata'] !== null ? $data['metadata'] : null)
-            ->withEnableCampaignCode(array_key_exists('enableCampaignCode', $data) ? $data['enableCampaignCode'] : null);
+            ->withEnableCampaignCode(array_key_exists('enableCampaignCode', $data) ? $data['enableCampaignCode'] : null)
+            ->withAcquireActions(!array_key_exists('acquireActions', $data) || $data['acquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['acquireActions']
+            ));
     }
 
     public function toJson(): array {
@@ -124,6 +150,12 @@ class CampaignModel implements IModel {
             "name" => $this->getName(),
             "metadata" => $this->getMetadata(),
             "enableCampaignCode" => $this->getEnableCampaignCode(),
+            "acquireActions" => $this->getAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getAcquireActions()
+            ),
         );
     }
 }

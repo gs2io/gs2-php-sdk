@@ -47,6 +47,10 @@ class CampaignModelMaster implements IModel {
 	 */
 	private $enableCampaignCode;
 	/**
+     * @var array Rewards
+	 */
+	private $acquireActions;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -138,6 +142,22 @@ class CampaignModelMaster implements IModel {
 		$this->enableCampaignCode = $enableCampaignCode;
 		return $this;
 	}
+    /** @return array|null Rewards */
+	public function getAcquireActions(): ?array {
+		return $this->acquireActions;
+	}
+    /** @param array|null $acquireActions Rewards */
+	public function setAcquireActions(?array $acquireActions) {
+		$this->acquireActions = $acquireActions;
+	}
+    /**
+     * @param array|null $acquireActions Rewards
+     * @return CampaignModelMaster
+     */
+	public function withAcquireActions(?array $acquireActions): CampaignModelMaster {
+		$this->acquireActions = $acquireActions;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -197,6 +217,12 @@ class CampaignModelMaster implements IModel {
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withMetadata(array_key_exists('metadata', $data) && $data['metadata'] !== null ? $data['metadata'] : null)
             ->withEnableCampaignCode(array_key_exists('enableCampaignCode', $data) ? $data['enableCampaignCode'] : null)
+            ->withAcquireActions(!array_key_exists('acquireActions', $data) || $data['acquireActions'] === null ? null : array_map(
+                function ($item) {
+                    return AcquireAction::fromJson($item);
+                },
+                $data['acquireActions']
+            ))
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -209,6 +235,12 @@ class CampaignModelMaster implements IModel {
             "description" => $this->getDescription(),
             "metadata" => $this->getMetadata(),
             "enableCampaignCode" => $this->getEnableCampaignCode(),
+            "acquireActions" => $this->getAcquireActions() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getAcquireActions()
+            ),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),
             "revision" => $this->getRevision(),

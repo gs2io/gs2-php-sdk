@@ -83,6 +83,8 @@ use Gs2\SerialKey\Request\UseByUserIdRequest;
 use Gs2\SerialKey\Result\UseByUserIdResult;
 use Gs2\SerialKey\Request\RevertUseByUserIdRequest;
 use Gs2\SerialKey\Result\RevertUseByUserIdResult;
+use Gs2\SerialKey\Request\AcquireCampaignRewardByUserIdRequest;
+use Gs2\SerialKey\Result\AcquireCampaignRewardByUserIdResult;
 use Gs2\SerialKey\Request\InvalidateSerialKeyRequest;
 use Gs2\SerialKey\Result\InvalidateSerialKeyResult;
 use Gs2\SerialKey\Request\ActivateSerialKeyRequest;
@@ -95,6 +97,8 @@ use Gs2\SerialKey\Request\VerifyByStampTaskRequest;
 use Gs2\SerialKey\Result\VerifyByStampTaskResult;
 use Gs2\SerialKey\Request\IssueOnceByStampSheetRequest;
 use Gs2\SerialKey\Result\IssueOnceByStampSheetResult;
+use Gs2\SerialKey\Request\AcquireCampaignRewardByStampSheetRequest;
+use Gs2\SerialKey\Result\AcquireCampaignRewardByStampSheetResult;
 use Gs2\SerialKey\Request\DescribeCampaignModelsRequest;
 use Gs2\SerialKey\Result\DescribeCampaignModelsResult;
 use Gs2\SerialKey\Request\GetCampaignModelRequest;
@@ -1785,6 +1789,71 @@ class RevertUseByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class AcquireCampaignRewardByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AcquireCampaignRewardByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AcquireCampaignRewardByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param AcquireCampaignRewardByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AcquireCampaignRewardByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AcquireCampaignRewardByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "serial-key", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/serialKey/campaign/reward/acquire";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getCode() !== null) {
+            $json["code"] = $this->request->getCode();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class InvalidateSerialKeyTask extends Gs2RestSessionTask {
 
     /**
@@ -2133,6 +2202,65 @@ class IssueOnceByStampSheetTask extends Gs2RestSessionTask {
     }
 }
 
+class AcquireCampaignRewardByStampSheetTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AcquireCampaignRewardByStampSheetRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AcquireCampaignRewardByStampSheetTask constructor.
+     * @param Gs2RestSession $session
+     * @param AcquireCampaignRewardByStampSheetRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AcquireCampaignRewardByStampSheetRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AcquireCampaignRewardByStampSheetResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "serial-key", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/stamp/serialKey/campaign/reward/acquire";
+
+        $json = [];
+        if ($this->request->getStampSheet() !== null) {
+            $json["stampSheet"] = $this->request->getStampSheet();
+        }
+        if ($this->request->getKeyId() !== null) {
+            $json["keyId"] = $this->request->getKeyId();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class DescribeCampaignModelsTask extends Gs2RestSessionTask {
 
     /**
@@ -2362,6 +2490,14 @@ class CreateCampaignModelMasterTask extends Gs2RestSessionTask {
         if ($this->request->getEnableCampaignCode() !== null) {
             $json["enableCampaignCode"] = $this->request->getEnableCampaignCode();
         }
+        if ($this->request->getAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["acquireActions"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2484,6 +2620,14 @@ class UpdateCampaignModelMasterTask extends Gs2RestSessionTask {
         }
         if ($this->request->getEnableCampaignCode() !== null) {
             $json["enableCampaignCode"] = $this->request->getEnableCampaignCode();
+        }
+        if ($this->request->getAcquireActions() !== null) {
+            $array = [];
+            foreach ($this->request->getAcquireActions() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["acquireActions"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -3784,6 +3928,39 @@ class Gs2SerialKeyRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Acquire the rewards of the campaign of a serial code by user ID
+     *
+     * @param AcquireCampaignRewardByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#acquirecampaignrewardbyuserid
+     */
+    public function acquireCampaignRewardByUserIdAsync(
+            AcquireCampaignRewardByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AcquireCampaignRewardByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Acquire the rewards of the campaign of a serial code by user ID
+     *
+     * @param AcquireCampaignRewardByUserIdRequest $request
+     * @return AcquireCampaignRewardByUserIdResult
+     * @see https://docs.gs2.io/api_reference/serial_key/sdk/#acquirecampaignrewardbyuserid
+     */
+    public function acquireCampaignRewardByUserId (
+            AcquireCampaignRewardByUserIdRequest $request
+    ): AcquireCampaignRewardByUserIdResult {
+        return $this->acquireCampaignRewardByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Invalidate serial code
      *
      * @param InvalidateSerialKeyRequest $request
@@ -3977,6 +4154,39 @@ class Gs2SerialKeyRestClient extends AbstractGs2Client {
             IssueOnceByStampSheetRequest $request
     ): IssueOnceByStampSheetResult {
         return $this->issueOnceByStampSheetAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Acquire the rewards of the campaign of a serial code as acquire action
+     *
+     * @param AcquireCampaignRewardByStampSheetRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/serial_key/stamp_sheet/#gs2serialkeyacquirecampaignrewardbyuserid
+     */
+    public function acquireCampaignRewardByStampSheetAsync(
+            AcquireCampaignRewardByStampSheetRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AcquireCampaignRewardByStampSheetTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Acquire the rewards of the campaign of a serial code as acquire action
+     *
+     * @param AcquireCampaignRewardByStampSheetRequest $request
+     * @return AcquireCampaignRewardByStampSheetResult
+     * @see https://docs.gs2.io/api_reference/serial_key/stamp_sheet/#gs2serialkeyacquirecampaignrewardbyuserid
+     */
+    public function acquireCampaignRewardByStampSheet (
+            AcquireCampaignRewardByStampSheetRequest $request
+    ): AcquireCampaignRewardByStampSheetResult {
+        return $this->acquireCampaignRewardByStampSheetAsync(
             $request
         )->wait();
     }

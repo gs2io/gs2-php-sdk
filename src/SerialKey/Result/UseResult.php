@@ -19,8 +19,8 @@ namespace Gs2\SerialKey\Result;
 
 use Gs2\Core\Model\IResult;
 use Gs2\SerialKey\Model\SerialKey;
-use Gs2\SerialKey\Model\CampaignModel;
 use Gs2\SerialKey\Model\AcquireAction;
+use Gs2\SerialKey\Model\CampaignModel;
 
 /**
  * Result of use: Use serial code

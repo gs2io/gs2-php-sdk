@@ -47,6 +47,18 @@ class Namespace_ implements IModel {
 	 */
 	private $transactionSettingV2;
 	/**
+     * @var ScriptSetting Script setting to be executed when a global ranking score is registered
+	 */
+	private $putGlobalRankingScoreScript;
+	/**
+     * @var ScriptSetting Script setting to be executed when a cluster ranking score is registered
+	 */
+	private $putClusterRankingScoreScript;
+	/**
+     * @var ScriptSetting Script setting to be executed when a subscribe ranking score is registered
+	 */
+	private $putSubscribeRankingScoreScript;
+	/**
      * @var LogSetting Log Output Setting
 	 */
 	private $logSetting;
@@ -149,6 +161,54 @@ class Namespace_ implements IModel {
 		$this->transactionSettingV2 = $transactionSettingV2;
 		return $this;
 	}
+    /** @return ScriptSetting|null Script setting to be executed when a global ranking score is registered */
+	public function getPutGlobalRankingScoreScript(): ?ScriptSetting {
+		return $this->putGlobalRankingScoreScript;
+	}
+    /** @param ScriptSetting|null $putGlobalRankingScoreScript Script setting to be executed when a global ranking score is registered */
+	public function setPutGlobalRankingScoreScript(?ScriptSetting $putGlobalRankingScoreScript) {
+		$this->putGlobalRankingScoreScript = $putGlobalRankingScoreScript;
+	}
+    /**
+     * @param ScriptSetting|null $putGlobalRankingScoreScript Script setting to be executed when a global ranking score is registered
+     * @return Namespace_
+     */
+	public function withPutGlobalRankingScoreScript(?ScriptSetting $putGlobalRankingScoreScript): Namespace_ {
+		$this->putGlobalRankingScoreScript = $putGlobalRankingScoreScript;
+		return $this;
+	}
+    /** @return ScriptSetting|null Script setting to be executed when a cluster ranking score is registered */
+	public function getPutClusterRankingScoreScript(): ?ScriptSetting {
+		return $this->putClusterRankingScoreScript;
+	}
+    /** @param ScriptSetting|null $putClusterRankingScoreScript Script setting to be executed when a cluster ranking score is registered */
+	public function setPutClusterRankingScoreScript(?ScriptSetting $putClusterRankingScoreScript) {
+		$this->putClusterRankingScoreScript = $putClusterRankingScoreScript;
+	}
+    /**
+     * @param ScriptSetting|null $putClusterRankingScoreScript Script setting to be executed when a cluster ranking score is registered
+     * @return Namespace_
+     */
+	public function withPutClusterRankingScoreScript(?ScriptSetting $putClusterRankingScoreScript): Namespace_ {
+		$this->putClusterRankingScoreScript = $putClusterRankingScoreScript;
+		return $this;
+	}
+    /** @return ScriptSetting|null Script setting to be executed when a subscribe ranking score is registered */
+	public function getPutSubscribeRankingScoreScript(): ?ScriptSetting {
+		return $this->putSubscribeRankingScoreScript;
+	}
+    /** @param ScriptSetting|null $putSubscribeRankingScoreScript Script setting to be executed when a subscribe ranking score is registered */
+	public function setPutSubscribeRankingScoreScript(?ScriptSetting $putSubscribeRankingScoreScript) {
+		$this->putSubscribeRankingScoreScript = $putSubscribeRankingScoreScript;
+	}
+    /**
+     * @param ScriptSetting|null $putSubscribeRankingScoreScript Script setting to be executed when a subscribe ranking score is registered
+     * @return Namespace_
+     */
+	public function withPutSubscribeRankingScoreScript(?ScriptSetting $putSubscribeRankingScoreScript): Namespace_ {
+		$this->putSubscribeRankingScoreScript = $putSubscribeRankingScoreScript;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -224,6 +284,9 @@ class Namespace_ implements IModel {
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withTransactionSetting(array_key_exists('transactionSetting', $data) && $data['transactionSetting'] !== null ? TransactionSetting::fromJson($data['transactionSetting']) : null)
             ->withTransactionSettingV2(array_key_exists('transactionSettingV2', $data) && $data['transactionSettingV2'] !== null ? TransactionSettingV2::fromJson($data['transactionSettingV2']) : null)
+            ->withPutGlobalRankingScoreScript(array_key_exists('putGlobalRankingScoreScript', $data) && $data['putGlobalRankingScoreScript'] !== null ? ScriptSetting::fromJson($data['putGlobalRankingScoreScript']) : null)
+            ->withPutClusterRankingScoreScript(array_key_exists('putClusterRankingScoreScript', $data) && $data['putClusterRankingScoreScript'] !== null ? ScriptSetting::fromJson($data['putClusterRankingScoreScript']) : null)
+            ->withPutSubscribeRankingScoreScript(array_key_exists('putSubscribeRankingScoreScript', $data) && $data['putSubscribeRankingScoreScript'] !== null ? ScriptSetting::fromJson($data['putSubscribeRankingScoreScript']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -237,6 +300,9 @@ class Namespace_ implements IModel {
             "description" => $this->getDescription(),
             "transactionSetting" => $this->getTransactionSetting() !== null ? $this->getTransactionSetting()->toJson() : null,
             "transactionSettingV2" => $this->getTransactionSettingV2() !== null ? $this->getTransactionSettingV2()->toJson() : null,
+            "putGlobalRankingScoreScript" => $this->getPutGlobalRankingScoreScript() !== null ? $this->getPutGlobalRankingScoreScript()->toJson() : null,
+            "putClusterRankingScoreScript" => $this->getPutClusterRankingScoreScript() !== null ? $this->getPutClusterRankingScoreScript()->toJson() : null,
+            "putSubscribeRankingScoreScript" => $this->getPutSubscribeRankingScoreScript() !== null ? $this->getPutSubscribeRankingScoreScript()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

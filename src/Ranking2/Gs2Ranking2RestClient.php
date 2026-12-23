@@ -57,6 +57,14 @@ use Gs2\Ranking2\Request\ImportUserDataByUserIdRequest;
 use Gs2\Ranking2\Result\ImportUserDataByUserIdResult;
 use Gs2\Ranking2\Request\CheckImportUserDataByUserIdRequest;
 use Gs2\Ranking2\Result\CheckImportUserDataByUserIdResult;
+use Gs2\Ranking2\Request\DescribeIgnoreUsersRequest;
+use Gs2\Ranking2\Result\DescribeIgnoreUsersResult;
+use Gs2\Ranking2\Request\GetIgnoreUserRequest;
+use Gs2\Ranking2\Result\GetIgnoreUserResult;
+use Gs2\Ranking2\Request\AddIgnoreUserRequest;
+use Gs2\Ranking2\Result\AddIgnoreUserResult;
+use Gs2\Ranking2\Request\DeleteIgnoreUserRequest;
+use Gs2\Ranking2\Result\DeleteIgnoreUserResult;
 use Gs2\Ranking2\Request\DescribeGlobalRankingModelsRequest;
 use Gs2\Ranking2\Result\DescribeGlobalRankingModelsResult;
 use Gs2\Ranking2\Request\GetGlobalRankingModelRequest;
@@ -364,6 +372,15 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getTransactionSettingV2() !== null) {
             $json["transactionSettingV2"] = $this->request->getTransactionSettingV2()->toJson();
         }
+        if ($this->request->getPutGlobalRankingScoreScript() !== null) {
+            $json["putGlobalRankingScoreScript"] = $this->request->getPutGlobalRankingScoreScript()->toJson();
+        }
+        if ($this->request->getPutClusterRankingScoreScript() !== null) {
+            $json["putClusterRankingScoreScript"] = $this->request->getPutClusterRankingScoreScript()->toJson();
+        }
+        if ($this->request->getPutSubscribeRankingScoreScript() !== null) {
+            $json["putSubscribeRankingScoreScript"] = $this->request->getPutSubscribeRankingScoreScript()->toJson();
+        }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
         }
@@ -544,6 +561,15 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTransactionSettingV2() !== null) {
             $json["transactionSettingV2"] = $this->request->getTransactionSettingV2()->toJson();
+        }
+        if ($this->request->getPutGlobalRankingScoreScript() !== null) {
+            $json["putGlobalRankingScoreScript"] = $this->request->getPutGlobalRankingScoreScript()->toJson();
+        }
+        if ($this->request->getPutClusterRankingScoreScript() !== null) {
+            $json["putClusterRankingScoreScript"] = $this->request->getPutClusterRankingScoreScript()->toJson();
+        }
+        if ($this->request->getPutSubscribeRankingScoreScript() !== null) {
+            $json["putSubscribeRankingScoreScript"] = $this->request->getPutSubscribeRankingScoreScript()->toJson();
         }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
@@ -1080,6 +1106,250 @@ class CheckImportUserDataByUserIdTask extends Gs2RestSessionTask {
         }
 
         $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeIgnoreUsersTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeIgnoreUsersRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeIgnoreUsersTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeIgnoreUsersRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeIgnoreUsersRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeIgnoreUsersResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/ignore/user";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetIgnoreUserTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetIgnoreUserRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetIgnoreUserTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetIgnoreUserRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetIgnoreUserRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetIgnoreUserResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/ignore/user/{userId}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class AddIgnoreUserTask extends Gs2RestSessionTask {
+
+    /**
+     * @var AddIgnoreUserRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * AddIgnoreUserTask constructor.
+     * @param Gs2RestSession $session
+     * @param AddIgnoreUserRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        AddIgnoreUserRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            AddIgnoreUserResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/ignore/user/{userId}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DeleteIgnoreUserTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DeleteIgnoreUserRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DeleteIgnoreUserTask constructor.
+     * @param Gs2RestSession $session
+     * @param DeleteIgnoreUserRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DeleteIgnoreUserRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DeleteIgnoreUserResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/ignore/user/{userId}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("DELETE")
             ->setUrl($url)
             ->setHeader("Content-Type", "application/json")
             ->setHttpResponseHandler($this);
@@ -2080,7 +2350,7 @@ class VerifyGlobalRankingScoreTask extends Gs2RestSessionTask {
 
     public function executeImpl(): PromiseInterface {
 
-        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/score/global/{rankingName}/verify/{verifyType}";
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/score/global/{rankingName}/verify/{verifyType}";
 
         $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
         $url = str_replace("{rankingName}", $this->request->getRankingName() === null|| strlen($this->request->getRankingName()) == 0 ? "null" : $this->request->getRankingName(), $url);
@@ -4265,7 +4535,7 @@ class VerifyClusterRankingScoreTask extends Gs2RestSessionTask {
 
     public function executeImpl(): PromiseInterface {
 
-        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/score/cluster/{rankingName}/{clusterName}/verify/{verifyType}";
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/score/cluster/{rankingName}/{clusterName}/verify/{verifyType}";
 
         $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
         $url = str_replace("{rankingName}", $this->request->getRankingName() === null|| strlen($this->request->getRankingName()) == 0 ? "null" : $this->request->getRankingName(), $url);
@@ -6690,7 +6960,7 @@ class VerifySubscribeRankingScoreTask extends Gs2RestSessionTask {
 
     public function executeImpl(): PromiseInterface {
 
-        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/{userId}/score/subscribe/{rankingName}/verify/{verifyType}";
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/user/me/score/subscribe/{rankingName}/verify/{verifyType}";
 
         $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
         $url = str_replace("{rankingName}", $this->request->getRankingName() === null|| strlen($this->request->getRankingName()) == 0 ? "null" : $this->request->getRankingName(), $url);
@@ -8183,6 +8453,138 @@ class Gs2Ranking2RestClient extends AbstractGs2Client {
             CheckImportUserDataByUserIdRequest $request
     ): CheckImportUserDataByUserIdResult {
         return $this->checkImportUserDataByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Ignore Users
+     *
+     * @param DescribeIgnoreUsersRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#describeignoreusers
+     */
+    public function describeIgnoreUsersAsync(
+            DescribeIgnoreUsersRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeIgnoreUsersTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Ignore Users
+     *
+     * @param DescribeIgnoreUsersRequest $request
+     * @return DescribeIgnoreUsersResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#describeignoreusers
+     */
+    public function describeIgnoreUsers (
+            DescribeIgnoreUsersRequest $request
+    ): DescribeIgnoreUsersResult {
+        return $this->describeIgnoreUsersAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Ignore User
+     *
+     * @param GetIgnoreUserRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#getignoreuser
+     */
+    public function getIgnoreUserAsync(
+            GetIgnoreUserRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetIgnoreUserTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Ignore User
+     *
+     * @param GetIgnoreUserRequest $request
+     * @return GetIgnoreUserResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#getignoreuser
+     */
+    public function getIgnoreUser (
+            GetIgnoreUserRequest $request
+    ): GetIgnoreUserResult {
+        return $this->getIgnoreUserAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Add Ignore User
+     *
+     * @param AddIgnoreUserRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#addignoreuser
+     */
+    public function addIgnoreUserAsync(
+            AddIgnoreUserRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new AddIgnoreUserTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Add Ignore User
+     *
+     * @param AddIgnoreUserRequest $request
+     * @return AddIgnoreUserResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#addignoreuser
+     */
+    public function addIgnoreUser (
+            AddIgnoreUserRequest $request
+    ): AddIgnoreUserResult {
+        return $this->addIgnoreUserAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Delete Ignore User
+     *
+     * @param DeleteIgnoreUserRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#deleteignoreuser
+     */
+    public function deleteIgnoreUserAsync(
+            DeleteIgnoreUserRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DeleteIgnoreUserTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Delete Ignore User
+     *
+     * @param DeleteIgnoreUserRequest $request
+     * @return DeleteIgnoreUserResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#deleteignoreuser
+     */
+    public function deleteIgnoreUser (
+            DeleteIgnoreUserRequest $request
+    ): DeleteIgnoreUserResult {
+        return $this->deleteIgnoreUserAsync(
             $request
         )->wait();
     }

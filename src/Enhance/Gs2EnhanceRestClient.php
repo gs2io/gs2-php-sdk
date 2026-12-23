@@ -3087,6 +3087,9 @@ class DeleteProgressByUserIdTask extends Gs2RestSessionTask {
         if ($this->request->getContextStack() !== null) {
             $queryStrings["contextStack"] = $this->request->getContextStack();
         }
+        if ($this->request->getProgressName() !== null) {
+            $queryStrings["progressName"] = $this->request->getProgressName();
+        }
 
         if (count($queryStrings) > 0) {
             $url .= '?'. http_build_query($queryStrings);

@@ -29,6 +29,8 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string User ID */
     private $userId;
+    /** @var string Name of the enhancement progress to delete */
+    private $progressName;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -63,6 +65,22 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
      */
 	public function withUserId(?string $userId): DeleteProgressByUserIdRequest {
 		$this->userId = $userId;
+		return $this;
+	}
+    /** @return string|null Name of the enhancement progress to delete */
+	public function getProgressName(): ?string {
+		return $this->progressName;
+	}
+    /** @param string|null $progressName Name of the enhancement progress to delete */
+	public function setProgressName(?string $progressName) {
+		$this->progressName = $progressName;
+	}
+    /**
+     * @param string|null $progressName Name of the enhancement progress to delete
+     * @return DeleteProgressByUserIdRequest
+     */
+	public function withProgressName(?string $progressName): DeleteProgressByUserIdRequest {
+		$this->progressName = $progressName;
 		return $this;
 	}
     /** @return string|null Time offset token */
@@ -102,6 +120,7 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
         return (new DeleteProgressByUserIdRequest())
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
+            ->withProgressName(array_key_exists('progressName', $data) && $data['progressName'] !== null ? $data['progressName'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -109,6 +128,7 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
         return array(
             "namespaceName" => $this->getNamespaceName(),
             "userId" => $this->getUserId(),
+            "progressName" => $this->getProgressName(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

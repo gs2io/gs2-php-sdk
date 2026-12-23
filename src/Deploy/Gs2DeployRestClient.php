@@ -269,6 +269,14 @@ class CreateStackTask extends Gs2RestSessionTask {
         if ($this->request->getUploadToken() !== null) {
             $json["uploadToken"] = $this->request->getUploadToken();
         }
+        if ($this->request->getParameters() !== null) {
+            $array = [];
+            foreach ($this->request->getParameters() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["parameters"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -330,6 +338,14 @@ class CreateStackFromGitHubTask extends Gs2RestSessionTask {
         }
         if ($this->request->getCheckoutSetting() !== null) {
             $json["checkoutSetting"] = $this->request->getCheckoutSetting()->toJson();
+        }
+        if ($this->request->getParameters() !== null) {
+            $array = [];
+            foreach ($this->request->getParameters() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["parameters"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -735,6 +751,14 @@ class UpdateStackTask extends Gs2RestSessionTask {
         if ($this->request->getUploadToken() !== null) {
             $json["uploadToken"] = $this->request->getUploadToken();
         }
+        if ($this->request->getParameters() !== null) {
+            $array = [];
+            foreach ($this->request->getParameters() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["parameters"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -882,6 +906,14 @@ class ChangeSetTask extends Gs2RestSessionTask {
         if ($this->request->getUploadToken() !== null) {
             $json["uploadToken"] = $this->request->getUploadToken();
         }
+        if ($this->request->getParameters() !== null) {
+            $array = [];
+            foreach ($this->request->getParameters() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["parameters"] = $array;
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -942,6 +974,14 @@ class UpdateStackFromGitHubTask extends Gs2RestSessionTask {
         }
         if ($this->request->getCheckoutSetting() !== null) {
             $json["checkoutSetting"] = $this->request->getCheckoutSetting()->toJson();
+        }
+        if ($this->request->getParameters() !== null) {
+            $array = [];
+            foreach ($this->request->getParameters() as $item)
+            {
+                array_push($array, $item->toJson());
+            }
+            $json["parameters"] = $array;
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();

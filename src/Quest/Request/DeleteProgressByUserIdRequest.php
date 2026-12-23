@@ -29,6 +29,8 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
     private $namespaceName;
     /** @var string User ID */
     private $userId;
+    /** @var string Transaction ID of the quest progress to delete */
+    private $transactionId;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -63,6 +65,22 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
      */
 	public function withUserId(?string $userId): DeleteProgressByUserIdRequest {
 		$this->userId = $userId;
+		return $this;
+	}
+    /** @return string|null Transaction ID of the quest progress to delete */
+	public function getTransactionId(): ?string {
+		return $this->transactionId;
+	}
+    /** @param string|null $transactionId Transaction ID of the quest progress to delete */
+	public function setTransactionId(?string $transactionId) {
+		$this->transactionId = $transactionId;
+	}
+    /**
+     * @param string|null $transactionId Transaction ID of the quest progress to delete
+     * @return DeleteProgressByUserIdRequest
+     */
+	public function withTransactionId(?string $transactionId): DeleteProgressByUserIdRequest {
+		$this->transactionId = $transactionId;
 		return $this;
 	}
     /** @return string|null Time offset token */
@@ -102,6 +120,7 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
         return (new DeleteProgressByUserIdRequest())
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
+            ->withTransactionId(array_key_exists('transactionId', $data) && $data['transactionId'] !== null ? $data['transactionId'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -109,6 +128,7 @@ class DeleteProgressByUserIdRequest extends Gs2BasicRequest {
         return array(
             "namespaceName" => $this->getNamespaceName(),
             "userId" => $this->getUserId(),
+            "transactionId" => $this->getTransactionId(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

@@ -19,6 +19,7 @@ namespace Gs2\Deploy\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
 use Gs2\Deploy\Model\GitHubCheckoutSetting;
+use Gs2\Deploy\Model\StackParameter;
 
 /**
  * Request for updateStackFromGitHub: Update Stack from GitHub
@@ -32,6 +33,8 @@ class UpdateStackFromGitHubRequest extends Gs2BasicRequest {
     private $description;
     /** @var GitHubCheckoutSetting Setup to check out template file from GitHub */
     private $checkoutSetting;
+    /** @var array Template parameter values */
+    private $parameters;
     /** @return string|null Stack name */
 	public function getStackName(): ?string {
 		return $this->stackName;
@@ -80,6 +83,22 @@ class UpdateStackFromGitHubRequest extends Gs2BasicRequest {
 		$this->checkoutSetting = $checkoutSetting;
 		return $this;
 	}
+    /** @return array|null Template parameter values */
+	public function getParameters(): ?array {
+		return $this->parameters;
+	}
+    /** @param array|null $parameters Template parameter values */
+	public function setParameters(?array $parameters) {
+		$this->parameters = $parameters;
+	}
+    /**
+     * @param array|null $parameters Template parameter values
+     * @return UpdateStackFromGitHubRequest
+     */
+	public function withParameters(?array $parameters): UpdateStackFromGitHubRequest {
+		$this->parameters = $parameters;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?UpdateStackFromGitHubRequest {
         if ($data === null) {
@@ -88,7 +107,13 @@ class UpdateStackFromGitHubRequest extends Gs2BasicRequest {
         return (new UpdateStackFromGitHubRequest())
             ->withStackName(array_key_exists('stackName', $data) && $data['stackName'] !== null ? $data['stackName'] : null)
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
-            ->withCheckoutSetting(array_key_exists('checkoutSetting', $data) && $data['checkoutSetting'] !== null ? GitHubCheckoutSetting::fromJson($data['checkoutSetting']) : null);
+            ->withCheckoutSetting(array_key_exists('checkoutSetting', $data) && $data['checkoutSetting'] !== null ? GitHubCheckoutSetting::fromJson($data['checkoutSetting']) : null)
+            ->withParameters(!array_key_exists('parameters', $data) || $data['parameters'] === null ? null : array_map(
+                function ($item) {
+                    return StackParameter::fromJson($item);
+                },
+                $data['parameters']
+            ));
     }
 
     public function toJson(): array {
@@ -96,6 +121,12 @@ class UpdateStackFromGitHubRequest extends Gs2BasicRequest {
             "stackName" => $this->getStackName(),
             "description" => $this->getDescription(),
             "checkoutSetting" => $this->getCheckoutSetting() !== null ? $this->getCheckoutSetting()->toJson() : null,
+            "parameters" => $this->getParameters() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getParameters()
+            ),
         );
     }
 }

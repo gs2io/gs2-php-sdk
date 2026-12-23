@@ -18,6 +18,7 @@
 namespace Gs2\Deploy\Request;
 
 use Gs2\Core\Control\Gs2BasicRequest;
+use Gs2\Deploy\Model\StackParameter;
 
 /**
  * Request for updateStack: Update Stack
@@ -35,6 +36,8 @@ class UpdateStackRequest extends Gs2BasicRequest {
     private $template;
     /** @var string Token obtained by pre-upload */
     private $uploadToken;
+    /** @var array Template parameter values */
+    private $parameters;
     /** @return string|null Stack name */
 	public function getStackName(): ?string {
 		return $this->stackName;
@@ -115,6 +118,22 @@ class UpdateStackRequest extends Gs2BasicRequest {
 		$this->uploadToken = $uploadToken;
 		return $this;
 	}
+    /** @return array|null Template parameter values */
+	public function getParameters(): ?array {
+		return $this->parameters;
+	}
+    /** @param array|null $parameters Template parameter values */
+	public function setParameters(?array $parameters) {
+		$this->parameters = $parameters;
+	}
+    /**
+     * @param array|null $parameters Template parameter values
+     * @return UpdateStackRequest
+     */
+	public function withParameters(?array $parameters): UpdateStackRequest {
+		$this->parameters = $parameters;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?UpdateStackRequest {
         if ($data === null) {
@@ -125,7 +144,13 @@ class UpdateStackRequest extends Gs2BasicRequest {
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withMode(array_key_exists('mode', $data) && $data['mode'] !== null ? $data['mode'] : null)
             ->withTemplate(array_key_exists('template', $data) && $data['template'] !== null ? $data['template'] : null)
-            ->withUploadToken(array_key_exists('uploadToken', $data) && $data['uploadToken'] !== null ? $data['uploadToken'] : null);
+            ->withUploadToken(array_key_exists('uploadToken', $data) && $data['uploadToken'] !== null ? $data['uploadToken'] : null)
+            ->withParameters(!array_key_exists('parameters', $data) || $data['parameters'] === null ? null : array_map(
+                function ($item) {
+                    return StackParameter::fromJson($item);
+                },
+                $data['parameters']
+            ));
     }
 
     public function toJson(): array {
@@ -135,6 +160,12 @@ class UpdateStackRequest extends Gs2BasicRequest {
             "mode" => $this->getMode(),
             "template" => $this->getTemplate(),
             "uploadToken" => $this->getUploadToken(),
+            "parameters" => $this->getParameters() === null ? null : array_map(
+                function ($item) {
+                    return $item->toJson();
+                },
+                $this->getParameters()
+            ),
         );
     }
 }

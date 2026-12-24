@@ -51,6 +51,10 @@ class StoreSubscriptionContentModelMaster implements IModel {
 	 */
 	private $triggerName;
 	/**
+     * @var string Mode for handling the trigger start time when the subscription period is updated
+	 */
+	private $triggerStartMode;
+	/**
      * @var int Time span (days) that allows subscription contract information to be assigned to other users
 	 */
 	private $reallocateSpanDays;
@@ -176,6 +180,22 @@ class StoreSubscriptionContentModelMaster implements IModel {
      */
 	public function withTriggerName(?string $triggerName): StoreSubscriptionContentModelMaster {
 		$this->triggerName = $triggerName;
+		return $this;
+	}
+    /** @return string|null Mode for handling the trigger start time when the subscription period is updated */
+	public function getTriggerStartMode(): ?string {
+		return $this->triggerStartMode;
+	}
+    /** @param string|null $triggerStartMode Mode for handling the trigger start time when the subscription period is updated */
+	public function setTriggerStartMode(?string $triggerStartMode) {
+		$this->triggerStartMode = $triggerStartMode;
+	}
+    /**
+     * @param string|null $triggerStartMode Mode for handling the trigger start time when the subscription period is updated
+     * @return StoreSubscriptionContentModelMaster
+     */
+	public function withTriggerStartMode(?string $triggerStartMode): StoreSubscriptionContentModelMaster {
+		$this->triggerStartMode = $triggerStartMode;
 		return $this;
 	}
     /** @return int|null Time span (days) that allows subscription contract information to be assigned to other users */
@@ -318,6 +338,7 @@ class StoreSubscriptionContentModelMaster implements IModel {
             ->withMetadata(array_key_exists('metadata', $data) && $data['metadata'] !== null ? $data['metadata'] : null)
             ->withScheduleNamespaceId(array_key_exists('scheduleNamespaceId', $data) && $data['scheduleNamespaceId'] !== null ? $data['scheduleNamespaceId'] : null)
             ->withTriggerName(array_key_exists('triggerName', $data) && $data['triggerName'] !== null ? $data['triggerName'] : null)
+            ->withTriggerStartMode(array_key_exists('triggerStartMode', $data) && $data['triggerStartMode'] !== null ? $data['triggerStartMode'] : null)
             ->withReallocateSpanDays(array_key_exists('reallocateSpanDays', $data) && $data['reallocateSpanDays'] !== null ? $data['reallocateSpanDays'] : null)
             ->withTriggerExtendMode(array_key_exists('triggerExtendMode', $data) && $data['triggerExtendMode'] !== null ? $data['triggerExtendMode'] : null)
             ->withRollupHour(array_key_exists('rollupHour', $data) && $data['rollupHour'] !== null ? $data['rollupHour'] : null)
@@ -336,6 +357,7 @@ class StoreSubscriptionContentModelMaster implements IModel {
             "metadata" => $this->getMetadata(),
             "scheduleNamespaceId" => $this->getScheduleNamespaceId(),
             "triggerName" => $this->getTriggerName(),
+            "triggerStartMode" => $this->getTriggerStartMode(),
             "reallocateSpanDays" => $this->getReallocateSpanDays(),
             "triggerExtendMode" => $this->getTriggerExtendMode(),
             "rollupHour" => $this->getRollupHour(),

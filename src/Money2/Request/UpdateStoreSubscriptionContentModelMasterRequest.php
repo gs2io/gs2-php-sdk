@@ -43,6 +43,8 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
     private $triggerExtendMode;
     /** @var int Hour of the day to roll up the subscription period (UTC) */
     private $rollupHour;
+    /** @var string Mode for handling the trigger start time when the subscription period is updated */
+    private $triggerStartMode;
     /** @var int Time span (days) that allows subscription contract information to be assigned to other users */
     private $reallocateSpanDays;
     /** @var AppleAppStoreSubscriptionContent Apple App Store Content */
@@ -177,6 +179,22 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
 		$this->rollupHour = $rollupHour;
 		return $this;
 	}
+    /** @return string|null Mode for handling the trigger start time when the subscription period is updated */
+	public function getTriggerStartMode(): ?string {
+		return $this->triggerStartMode;
+	}
+    /** @param string|null $triggerStartMode Mode for handling the trigger start time when the subscription period is updated */
+	public function setTriggerStartMode(?string $triggerStartMode) {
+		$this->triggerStartMode = $triggerStartMode;
+	}
+    /**
+     * @param string|null $triggerStartMode Mode for handling the trigger start time when the subscription period is updated
+     * @return UpdateStoreSubscriptionContentModelMasterRequest
+     */
+	public function withTriggerStartMode(?string $triggerStartMode): UpdateStoreSubscriptionContentModelMasterRequest {
+		$this->triggerStartMode = $triggerStartMode;
+		return $this;
+	}
     /** @return int|null Time span (days) that allows subscription contract information to be assigned to other users */
 	public function getReallocateSpanDays(): ?int {
 		return $this->reallocateSpanDays;
@@ -239,6 +257,7 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
             ->withTriggerName(array_key_exists('triggerName', $data) && $data['triggerName'] !== null ? $data['triggerName'] : null)
             ->withTriggerExtendMode(array_key_exists('triggerExtendMode', $data) && $data['triggerExtendMode'] !== null ? $data['triggerExtendMode'] : null)
             ->withRollupHour(array_key_exists('rollupHour', $data) && $data['rollupHour'] !== null ? $data['rollupHour'] : null)
+            ->withTriggerStartMode(array_key_exists('triggerStartMode', $data) && $data['triggerStartMode'] !== null ? $data['triggerStartMode'] : null)
             ->withReallocateSpanDays(array_key_exists('reallocateSpanDays', $data) && $data['reallocateSpanDays'] !== null ? $data['reallocateSpanDays'] : null)
             ->withAppleAppStore(array_key_exists('appleAppStore', $data) && $data['appleAppStore'] !== null ? AppleAppStoreSubscriptionContent::fromJson($data['appleAppStore']) : null)
             ->withGooglePlay(array_key_exists('googlePlay', $data) && $data['googlePlay'] !== null ? GooglePlaySubscriptionContent::fromJson($data['googlePlay']) : null);
@@ -254,6 +273,7 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
             "triggerName" => $this->getTriggerName(),
             "triggerExtendMode" => $this->getTriggerExtendMode(),
             "rollupHour" => $this->getRollupHour(),
+            "triggerStartMode" => $this->getTriggerStartMode(),
             "reallocateSpanDays" => $this->getReallocateSpanDays(),
             "appleAppStore" => $this->getAppleAppStore() !== null ? $this->getAppleAppStore()->toJson() : null,
             "googlePlay" => $this->getGooglePlay() !== null ? $this->getGooglePlay()->toJson() : null,

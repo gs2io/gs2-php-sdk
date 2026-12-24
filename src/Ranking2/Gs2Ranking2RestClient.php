@@ -65,6 +65,10 @@ use Gs2\Ranking2\Request\AddIgnoreUserRequest;
 use Gs2\Ranking2\Result\AddIgnoreUserResult;
 use Gs2\Ranking2\Request\DeleteIgnoreUserRequest;
 use Gs2\Ranking2\Result\DeleteIgnoreUserResult;
+use Gs2\Ranking2\Request\DescribeRankingResetsRequest;
+use Gs2\Ranking2\Result\DescribeRankingResetsResult;
+use Gs2\Ranking2\Request\ResetRankingRequest;
+use Gs2\Ranking2\Result\ResetRankingResult;
 use Gs2\Ranking2\Request\DescribeGlobalRankingModelsRequest;
 use Gs2\Ranking2\Result\DescribeGlobalRankingModelsResult;
 use Gs2\Ranking2\Request\GetGlobalRankingModelRequest;
@@ -1359,6 +1363,133 @@ class DeleteIgnoreUserTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTimeOffsetToken() !== null) {
             $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeRankingResetsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeRankingResetsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeRankingResetsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeRankingResetsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeRankingResetsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeRankingResetsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/reset";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class ResetRankingTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ResetRankingRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ResetRankingTask constructor.
+     * @param Gs2RestSession $session
+     * @param ResetRankingRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ResetRankingRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ResetRankingResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "ranking2", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/reset";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getRankingType() !== null) {
+            $json["rankingType"] = $this->request->getRankingType();
+        }
+        if ($this->request->getRankingName() !== null) {
+            $json["rankingName"] = $this->request->getRankingName();
+        }
+        if ($this->request->getSeason() !== null) {
+            $json["season"] = $this->request->getSeason();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
         }
 
         return parent::executeImpl();
@@ -8585,6 +8716,72 @@ class Gs2Ranking2RestClient extends AbstractGs2Client {
             DeleteIgnoreUserRequest $request
     ): DeleteIgnoreUserResult {
         return $this->deleteIgnoreUserAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Ranking Resets
+     *
+     * @param DescribeRankingResetsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#describerankingresets
+     */
+    public function describeRankingResetsAsync(
+            DescribeRankingResetsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeRankingResetsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Ranking Resets
+     *
+     * @param DescribeRankingResetsRequest $request
+     * @return DescribeRankingResetsResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#describerankingresets
+     */
+    public function describeRankingResets (
+            DescribeRankingResetsRequest $request
+    ): DescribeRankingResetsResult {
+        return $this->describeRankingResetsAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Reset Ranking
+     *
+     * @param ResetRankingRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#resetranking
+     */
+    public function resetRankingAsync(
+            ResetRankingRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ResetRankingTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Reset Ranking
+     *
+     * @param ResetRankingRequest $request
+     * @return ResetRankingResult
+     * @see https://docs.gs2.io/api_reference/ranking2/sdk/#resetranking
+     */
+    public function resetRanking (
+            ResetRankingRequest $request
+    ): ResetRankingResult {
+        return $this->resetRankingAsync(
             $request
         )->wait();
     }

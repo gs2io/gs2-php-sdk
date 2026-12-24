@@ -3337,6 +3337,9 @@ class CreateStoreSubscriptionContentModelMasterTask extends Gs2RestSessionTask {
         if ($this->request->getRollupHour() !== null) {
             $json["rollupHour"] = $this->request->getRollupHour();
         }
+        if ($this->request->getTriggerStartMode() !== null) {
+            $json["triggerStartMode"] = $this->request->getTriggerStartMode();
+        }
         if ($this->request->getReallocateSpanDays() !== null) {
             $json["reallocateSpanDays"] = $this->request->getReallocateSpanDays();
         }
@@ -3477,6 +3480,9 @@ class UpdateStoreSubscriptionContentModelMasterTask extends Gs2RestSessionTask {
         }
         if ($this->request->getRollupHour() !== null) {
             $json["rollupHour"] = $this->request->getRollupHour();
+        }
+        if ($this->request->getTriggerStartMode() !== null) {
+            $json["triggerStartMode"] = $this->request->getTriggerStartMode();
         }
         if ($this->request->getReallocateSpanDays() !== null) {
             $json["reallocateSpanDays"] = $this->request->getReallocateSpanDays();

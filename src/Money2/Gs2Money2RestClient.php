@@ -296,6 +296,9 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         if ($this->request->getTakeOverScript() !== null) {
             $json["takeOverScript"] = $this->request->getTakeOverScript()->toJson();
         }
+        if ($this->request->getRefundScript() !== null) {
+            $json["refundScript"] = $this->request->getRefundScript();
+        }
         if ($this->request->getChangeSubscriptionStatusNotification() !== null) {
             $json["changeSubscriptionStatusNotification"] = $this->request->getChangeSubscriptionStatusNotification()->toJson();
         }
@@ -506,6 +509,9 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTakeOverScript() !== null) {
             $json["takeOverScript"] = $this->request->getTakeOverScript()->toJson();
+        }
+        if ($this->request->getRefundScript() !== null) {
+            $json["refundScript"] = $this->request->getRefundScript();
         }
         if ($this->request->getChangeSubscriptionStatusNotification() !== null) {
             $json["changeSubscriptionStatusNotification"] = $this->request->getChangeSubscriptionStatusNotification()->toJson();

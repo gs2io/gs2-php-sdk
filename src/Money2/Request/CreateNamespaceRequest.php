@@ -63,6 +63,8 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
     private $unsubscribeScript;
     /** @var ScriptSetting Script setting to be executed when changing the user associated with a subscription */
     private $takeOverScript;
+    /** @var string GS2-Script script GRN to be executed when a one-time purchase is refunded by the store (Called asynchronously, once per order, after the refund history is recorded / Not called for subscription refunds) */
+    private $refundScript;
     /** @var NotificationSetting Push notification when the subscription status changes */
     private $changeSubscriptionStatusNotification;
     /** @var LogSetting Log Output Setting */
@@ -298,6 +300,22 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
 		$this->takeOverScript = $takeOverScript;
 		return $this;
 	}
+    /** @return string|null GS2-Script script GRN to be executed when a one-time purchase is refunded by the store (Called asynchronously, once per order, after the refund history is recorded / Not called for subscription refunds) */
+	public function getRefundScript(): ?string {
+		return $this->refundScript;
+	}
+    /** @param string|null $refundScript GS2-Script script GRN to be executed when a one-time purchase is refunded by the store (Called asynchronously, once per order, after the refund history is recorded / Not called for subscription refunds) */
+	public function setRefundScript(?string $refundScript) {
+		$this->refundScript = $refundScript;
+	}
+    /**
+     * @param string|null $refundScript GS2-Script script GRN to be executed when a one-time purchase is refunded by the store (Called asynchronously, once per order, after the refund history is recorded / Not called for subscription refunds)
+     * @return CreateNamespaceRequest
+     */
+	public function withRefundScript(?string $refundScript): CreateNamespaceRequest {
+		$this->refundScript = $refundScript;
+		return $this;
+	}
     /** @return NotificationSetting|null Push notification when the subscription status changes */
 	public function getChangeSubscriptionStatusNotification(): ?NotificationSetting {
 		return $this->changeSubscriptionStatusNotification;
@@ -350,6 +368,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             ->withRenewScript(array_key_exists('renewScript', $data) && $data['renewScript'] !== null ? $data['renewScript'] : null)
             ->withUnsubscribeScript(array_key_exists('unsubscribeScript', $data) && $data['unsubscribeScript'] !== null ? $data['unsubscribeScript'] : null)
             ->withTakeOverScript(array_key_exists('takeOverScript', $data) && $data['takeOverScript'] !== null ? ScriptSetting::fromJson($data['takeOverScript']) : null)
+            ->withRefundScript(array_key_exists('refundScript', $data) && $data['refundScript'] !== null ? $data['refundScript'] : null)
             ->withChangeSubscriptionStatusNotification(array_key_exists('changeSubscriptionStatusNotification', $data) && $data['changeSubscriptionStatusNotification'] !== null ? NotificationSetting::fromJson($data['changeSubscriptionStatusNotification']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null);
     }
@@ -370,6 +389,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             "renewScript" => $this->getRenewScript(),
             "unsubscribeScript" => $this->getUnsubscribeScript(),
             "takeOverScript" => $this->getTakeOverScript() !== null ? $this->getTakeOverScript()->toJson() : null,
+            "refundScript" => $this->getRefundScript(),
             "changeSubscriptionStatusNotification" => $this->getChangeSubscriptionStatusNotification() !== null ? $this->getChangeSubscriptionStatusNotification()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
         );

@@ -31,6 +31,8 @@ class MarkResetByUserIdRequest extends Gs2BasicRequest {
     private $userId;
     /** @var string Property ID */
     private $propertyId;
+    /** @var int Expected revision of the status to reset */
+    private $expectedRevision;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -83,6 +85,22 @@ class MarkResetByUserIdRequest extends Gs2BasicRequest {
 		$this->propertyId = $propertyId;
 		return $this;
 	}
+    /** @return int|null Expected revision of the status to reset */
+	public function getExpectedRevision(): ?int {
+		return $this->expectedRevision;
+	}
+    /** @param int|null $expectedRevision Expected revision of the status to reset */
+	public function setExpectedRevision(?int $expectedRevision) {
+		$this->expectedRevision = $expectedRevision;
+	}
+    /**
+     * @param int|null $expectedRevision Expected revision of the status to reset
+     * @return MarkResetByUserIdRequest
+     */
+	public function withExpectedRevision(?int $expectedRevision): MarkResetByUserIdRequest {
+		$this->expectedRevision = $expectedRevision;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -121,6 +139,7 @@ class MarkResetByUserIdRequest extends Gs2BasicRequest {
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
             ->withPropertyId(array_key_exists('propertyId', $data) && $data['propertyId'] !== null ? $data['propertyId'] : null)
+            ->withExpectedRevision(array_key_exists('expectedRevision', $data) && $data['expectedRevision'] !== null ? $data['expectedRevision'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -129,6 +148,7 @@ class MarkResetByUserIdRequest extends Gs2BasicRequest {
             "namespaceName" => $this->getNamespaceName(),
             "userId" => $this->getUserId(),
             "propertyId" => $this->getPropertyId(),
+            "expectedRevision" => $this->getExpectedRevision(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

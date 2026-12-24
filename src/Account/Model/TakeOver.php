@@ -47,6 +47,10 @@ class TakeOver implements IModel {
 	 */
 	private $password;
 	/**
+     * @var bool Whether the authorization at the IdP can be revoked
+	 */
+	private $revocable;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -142,6 +146,22 @@ class TakeOver implements IModel {
 		$this->password = $password;
 		return $this;
 	}
+    /** @return bool|null Whether the authorization at the IdP can be revoked */
+	public function getRevocable(): ?bool {
+		return $this->revocable;
+	}
+    /** @param bool|null $revocable Whether the authorization at the IdP can be revoked */
+	public function setRevocable(?bool $revocable) {
+		$this->revocable = $revocable;
+	}
+    /**
+     * @param bool|null $revocable Whether the authorization at the IdP can be revoked
+     * @return TakeOver
+     */
+	public function withRevocable(?bool $revocable): TakeOver {
+		$this->revocable = $revocable;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -217,6 +237,7 @@ class TakeOver implements IModel {
             ->withType(array_key_exists('type', $data) && $data['type'] !== null ? $data['type'] : null)
             ->withUserIdentifier(array_key_exists('userIdentifier', $data) && $data['userIdentifier'] !== null ? $data['userIdentifier'] : null)
             ->withPassword(array_key_exists('password', $data) && $data['password'] !== null ? $data['password'] : null)
+            ->withRevocable(array_key_exists('revocable', $data) ? $data['revocable'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withExpiresAt(array_key_exists('expiresAt', $data) && $data['expiresAt'] !== null ? $data['expiresAt'] : null)
             ->withFailedAttempts(array_key_exists('failedAttempts', $data) && $data['failedAttempts'] !== null ? $data['failedAttempts'] : null)
@@ -230,6 +251,7 @@ class TakeOver implements IModel {
             "type" => $this->getType(),
             "userIdentifier" => $this->getUserIdentifier(),
             "password" => $this->getPassword(),
+            "revocable" => $this->getRevocable(),
             "createdAt" => $this->getCreatedAt(),
             "expiresAt" => $this->getExpiresAt(),
             "failedAttempts" => $this->getFailedAttempts(),

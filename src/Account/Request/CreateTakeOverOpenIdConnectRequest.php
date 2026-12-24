@@ -33,6 +33,8 @@ class CreateTakeOverOpenIdConnectRequest extends Gs2BasicRequest {
     private $type;
     /** @var string OpenID Connect ID Token */
     private $idToken;
+    /** @var string Authorization code */
+    private $authorizationCode;
     /** @var string */
     private $duplicationAvoider;
     /** @return string|null Namespace name */
@@ -99,6 +101,22 @@ class CreateTakeOverOpenIdConnectRequest extends Gs2BasicRequest {
 		$this->idToken = $idToken;
 		return $this;
 	}
+    /** @return string|null Authorization code */
+	public function getAuthorizationCode(): ?string {
+		return $this->authorizationCode;
+	}
+    /** @param string|null $authorizationCode Authorization code */
+	public function setAuthorizationCode(?string $authorizationCode) {
+		$this->authorizationCode = $authorizationCode;
+	}
+    /**
+     * @param string|null $authorizationCode Authorization code
+     * @return CreateTakeOverOpenIdConnectRequest
+     */
+	public function withAuthorizationCode(?string $authorizationCode): CreateTakeOverOpenIdConnectRequest {
+		$this->authorizationCode = $authorizationCode;
+		return $this;
+	}
 
 	public function getDuplicationAvoider(): ?string {
 		return $this->duplicationAvoider;
@@ -121,7 +139,8 @@ class CreateTakeOverOpenIdConnectRequest extends Gs2BasicRequest {
             ->withNamespaceName(array_key_exists('namespaceName', $data) && $data['namespaceName'] !== null ? $data['namespaceName'] : null)
             ->withAccessToken(array_key_exists('accessToken', $data) && $data['accessToken'] !== null ? $data['accessToken'] : null)
             ->withType(array_key_exists('type', $data) && $data['type'] !== null ? $data['type'] : null)
-            ->withIdToken(array_key_exists('idToken', $data) && $data['idToken'] !== null ? $data['idToken'] : null);
+            ->withIdToken(array_key_exists('idToken', $data) && $data['idToken'] !== null ? $data['idToken'] : null)
+            ->withAuthorizationCode(array_key_exists('authorizationCode', $data) && $data['authorizationCode'] !== null ? $data['authorizationCode'] : null);
     }
 
     public function toJson(): array {
@@ -130,6 +149,7 @@ class CreateTakeOverOpenIdConnectRequest extends Gs2BasicRequest {
             "accessToken" => $this->getAccessToken(),
             "type" => $this->getType(),
             "idToken" => $this->getIdToken(),
+            "authorizationCode" => $this->getAuthorizationCode(),
         );
     }
 }

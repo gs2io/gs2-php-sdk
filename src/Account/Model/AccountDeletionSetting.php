@@ -38,6 +38,10 @@ class AccountDeletionSetting implements IModel {
      * @var string Range of user data to delete
 	 */
 	private $cleanUserDataScope;
+	/**
+     * @var bool Whether game players can delete the Account without waiting for the grace period
+	 */
+	private $allowImmediateDeletion;
     /** @return int|null Grace period (minutes) */
 	public function getGracePeriodMinutes(): ?int {
 		return $this->gracePeriodMinutes;
@@ -86,6 +90,22 @@ class AccountDeletionSetting implements IModel {
 		$this->cleanUserDataScope = $cleanUserDataScope;
 		return $this;
 	}
+    /** @return bool|null Whether game players can delete the Account without waiting for the grace period */
+	public function getAllowImmediateDeletion(): ?bool {
+		return $this->allowImmediateDeletion;
+	}
+    /** @param bool|null $allowImmediateDeletion Whether game players can delete the Account without waiting for the grace period */
+	public function setAllowImmediateDeletion(?bool $allowImmediateDeletion) {
+		$this->allowImmediateDeletion = $allowImmediateDeletion;
+	}
+    /**
+     * @param bool|null $allowImmediateDeletion Whether game players can delete the Account without waiting for the grace period
+     * @return AccountDeletionSetting
+     */
+	public function withAllowImmediateDeletion(?bool $allowImmediateDeletion): AccountDeletionSetting {
+		$this->allowImmediateDeletion = $allowImmediateDeletion;
+		return $this;
+	}
 
     public static function fromJson(?array $data): ?AccountDeletionSetting {
         if ($data === null) {
@@ -94,7 +114,8 @@ class AccountDeletionSetting implements IModel {
         return (new AccountDeletionSetting())
             ->withGracePeriodMinutes(array_key_exists('gracePeriodMinutes', $data) && $data['gracePeriodMinutes'] !== null ? $data['gracePeriodMinutes'] : null)
             ->withLoginDuringGracePeriod(array_key_exists('loginDuringGracePeriod', $data) && $data['loginDuringGracePeriod'] !== null ? $data['loginDuringGracePeriod'] : null)
-            ->withCleanUserDataScope(array_key_exists('cleanUserDataScope', $data) && $data['cleanUserDataScope'] !== null ? $data['cleanUserDataScope'] : null);
+            ->withCleanUserDataScope(array_key_exists('cleanUserDataScope', $data) && $data['cleanUserDataScope'] !== null ? $data['cleanUserDataScope'] : null)
+            ->withAllowImmediateDeletion(array_key_exists('allowImmediateDeletion', $data) ? $data['allowImmediateDeletion'] : null);
     }
 
     public function toJson(): array {
@@ -102,6 +123,7 @@ class AccountDeletionSetting implements IModel {
             "gracePeriodMinutes" => $this->getGracePeriodMinutes(),
             "loginDuringGracePeriod" => $this->getLoginDuringGracePeriod(),
             "cleanUserDataScope" => $this->getCleanUserDataScope(),
+            "allowImmediateDeletion" => $this->getAllowImmediateDeletion(),
         );
     }
 }

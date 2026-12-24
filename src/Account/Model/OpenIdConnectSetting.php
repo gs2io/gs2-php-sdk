@@ -35,6 +35,10 @@ class OpenIdConnectSetting implements IModel {
 	 */
 	private $clientId;
 	/**
+     * @var array List of client IDs whose ID Tokens are accepted
+	 */
+	private $allowedClientIds;
+	/**
      * @var string Client Secret
 	 */
 	private $clientSecret;
@@ -92,6 +96,22 @@ class OpenIdConnectSetting implements IModel {
      */
 	public function withClientId(?string $clientId): OpenIdConnectSetting {
 		$this->clientId = $clientId;
+		return $this;
+	}
+    /** @return array|null List of client IDs whose ID Tokens are accepted */
+	public function getAllowedClientIds(): ?array {
+		return $this->allowedClientIds;
+	}
+    /** @param array|null $allowedClientIds List of client IDs whose ID Tokens are accepted */
+	public function setAllowedClientIds(?array $allowedClientIds) {
+		$this->allowedClientIds = $allowedClientIds;
+	}
+    /**
+     * @param array|null $allowedClientIds List of client IDs whose ID Tokens are accepted
+     * @return OpenIdConnectSetting
+     */
+	public function withAllowedClientIds(?array $allowedClientIds): OpenIdConnectSetting {
+		$this->allowedClientIds = $allowedClientIds;
 		return $this;
 	}
     /** @return string|null Client Secret */
@@ -214,6 +234,12 @@ class OpenIdConnectSetting implements IModel {
         return (new OpenIdConnectSetting())
             ->withConfigurationPath(array_key_exists('configurationPath', $data) && $data['configurationPath'] !== null ? $data['configurationPath'] : null)
             ->withClientId(array_key_exists('clientId', $data) && $data['clientId'] !== null ? $data['clientId'] : null)
+            ->withAllowedClientIds(!array_key_exists('allowedClientIds', $data) || $data['allowedClientIds'] === null ? null : array_map(
+                function ($item) {
+                    return $item;
+                },
+                $data['allowedClientIds']
+            ))
             ->withClientSecret(array_key_exists('clientSecret', $data) && $data['clientSecret'] !== null ? $data['clientSecret'] : null)
             ->withAppleTeamId(array_key_exists('appleTeamId', $data) && $data['appleTeamId'] !== null ? $data['appleTeamId'] : null)
             ->withAppleKeyId(array_key_exists('appleKeyId', $data) && $data['appleKeyId'] !== null ? $data['appleKeyId'] : null)
@@ -237,6 +263,12 @@ class OpenIdConnectSetting implements IModel {
         return array(
             "configurationPath" => $this->getConfigurationPath(),
             "clientId" => $this->getClientId(),
+            "allowedClientIds" => $this->getAllowedClientIds() === null ? null : array_map(
+                function ($item) {
+                    return $item;
+                },
+                $this->getAllowedClientIds()
+            ),
             "clientSecret" => $this->getClientSecret(),
             "appleTeamId" => $this->getAppleTeamId(),
             "appleKeyId" => $this->getAppleKeyId(),

@@ -2234,6 +2234,9 @@ class MarkResetByUserIdTask extends Gs2RestSessionTask {
         $url = str_replace("{propertyId}", $this->request->getPropertyId() === null|| strlen($this->request->getPropertyId()) == 0 ? "null" : $this->request->getPropertyId(), $url);
 
         $json = [];
+        if ($this->request->getExpectedRevision() !== null) {
+            $json["expectedRevision"] = $this->request->getExpectedRevision();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }

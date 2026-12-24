@@ -22,6 +22,7 @@ use Gs2\Account\Model\TransactionSetting;
 use Gs2\Account\Model\TransactionSettingV2;
 use Gs2\Account\Model\ScriptSetting;
 use Gs2\Account\Model\AccountDeletionSetting;
+use Gs2\Account\Model\RevocationSetting;
 use Gs2\Account\Model\LogSetting;
 
 /**
@@ -62,6 +63,8 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
     private $cancelDeletionScript;
     /** @var ScriptSetting Script setting to be executed when an account is deleted after the grace period */
     private $executeDeletionScript;
+    /** @var RevocationSetting Authorization Revocation Setting */
+    private $revocationSetting;
     /** @var LogSetting Log Output Setting */
     private $logSetting;
     /** @return string|null Namespace name */
@@ -327,6 +330,22 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
 		$this->executeDeletionScript = $executeDeletionScript;
 		return $this;
 	}
+    /** @return RevocationSetting|null Authorization Revocation Setting */
+	public function getRevocationSetting(): ?RevocationSetting {
+		return $this->revocationSetting;
+	}
+    /** @param RevocationSetting|null $revocationSetting Authorization Revocation Setting */
+	public function setRevocationSetting(?RevocationSetting $revocationSetting) {
+		$this->revocationSetting = $revocationSetting;
+	}
+    /**
+     * @param RevocationSetting|null $revocationSetting Authorization Revocation Setting
+     * @return CreateNamespaceRequest
+     */
+	public function withRevocationSetting(?RevocationSetting $revocationSetting): CreateNamespaceRequest {
+		$this->revocationSetting = $revocationSetting;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -365,6 +384,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             ->withRequestDeletionScript(array_key_exists('requestDeletionScript', $data) && $data['requestDeletionScript'] !== null ? ScriptSetting::fromJson($data['requestDeletionScript']) : null)
             ->withCancelDeletionScript(array_key_exists('cancelDeletionScript', $data) && $data['cancelDeletionScript'] !== null ? ScriptSetting::fromJson($data['cancelDeletionScript']) : null)
             ->withExecuteDeletionScript(array_key_exists('executeDeletionScript', $data) && $data['executeDeletionScript'] !== null ? ScriptSetting::fromJson($data['executeDeletionScript']) : null)
+            ->withRevocationSetting(array_key_exists('revocationSetting', $data) && $data['revocationSetting'] !== null ? RevocationSetting::fromJson($data['revocationSetting']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null);
     }
 
@@ -386,6 +406,7 @@ class CreateNamespaceRequest extends Gs2BasicRequest {
             "requestDeletionScript" => $this->getRequestDeletionScript() !== null ? $this->getRequestDeletionScript()->toJson() : null,
             "cancelDeletionScript" => $this->getCancelDeletionScript() !== null ? $this->getCancelDeletionScript()->toJson() : null,
             "executeDeletionScript" => $this->getExecuteDeletionScript() !== null ? $this->getExecuteDeletionScript()->toJson() : null,
+            "revocationSetting" => $this->getRevocationSetting() !== null ? $this->getRevocationSetting()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
         );
     }

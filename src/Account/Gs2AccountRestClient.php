@@ -87,6 +87,8 @@ use Gs2\Account\Request\CancelDeletionRequest;
 use Gs2\Account\Result\CancelDeletionResult;
 use Gs2\Account\Request\CancelDeletionByUserIdRequest;
 use Gs2\Account\Result\CancelDeletionByUserIdResult;
+use Gs2\Account\Request\ExecuteDeletionRequest;
+use Gs2\Account\Result\ExecuteDeletionResult;
 use Gs2\Account\Request\ExecuteDeletionByUserIdRequest;
 use Gs2\Account\Result\ExecuteDeletionByUserIdResult;
 use Gs2\Account\Request\DescribeTakeOversRequest;
@@ -113,6 +115,10 @@ use Gs2\Account\Request\UpdateTakeOverRequest;
 use Gs2\Account\Result\UpdateTakeOverResult;
 use Gs2\Account\Request\UpdateTakeOverByUserIdRequest;
 use Gs2\Account\Result\UpdateTakeOverByUserIdResult;
+use Gs2\Account\Request\UpdateTakeOverOpenIdConnectRequest;
+use Gs2\Account\Result\UpdateTakeOverOpenIdConnectResult;
+use Gs2\Account\Request\UpdateTakeOverOpenIdConnectByUserIdRequest;
+use Gs2\Account\Result\UpdateTakeOverOpenIdConnectByUserIdResult;
 use Gs2\Account\Request\DeleteTakeOverRequest;
 use Gs2\Account\Result\DeleteTakeOverResult;
 use Gs2\Account\Request\DeleteTakeOverByUserIdentifierRequest;
@@ -153,6 +159,12 @@ use Gs2\Account\Request\UpdateDataOwnerByUserIdRequest;
 use Gs2\Account\Result\UpdateDataOwnerByUserIdResult;
 use Gs2\Account\Request\DeleteDataOwnerByUserIdRequest;
 use Gs2\Account\Result\DeleteDataOwnerByUserIdResult;
+use Gs2\Account\Request\DescribeRevocationResultsRequest;
+use Gs2\Account\Result\DescribeRevocationResultsResult;
+use Gs2\Account\Request\DescribeRevocationResultsByUserIdRequest;
+use Gs2\Account\Result\DescribeRevocationResultsByUserIdResult;
+use Gs2\Account\Request\GetRevocationResultRequest;
+use Gs2\Account\Result\GetRevocationResultResult;
 use Gs2\Account\Request\DescribeTakeOverTypeModelsRequest;
 use Gs2\Account\Result\DescribeTakeOverTypeModelsResult;
 use Gs2\Account\Request\GetTakeOverTypeModelRequest;
@@ -323,6 +335,9 @@ class CreateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getExecuteDeletionScript() !== null) {
             $json["executeDeletionScript"] = $this->request->getExecuteDeletionScript()->toJson();
+        }
+        if ($this->request->getRevocationSetting() !== null) {
+            $json["revocationSetting"] = $this->request->getRevocationSetting()->toJson();
         }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
@@ -537,6 +552,9 @@ class UpdateNamespaceTask extends Gs2RestSessionTask {
         }
         if ($this->request->getExecuteDeletionScript() !== null) {
             $json["executeDeletionScript"] = $this->request->getExecuteDeletionScript()->toJson();
+        }
+        if ($this->request->getRevocationSetting() !== null) {
+            $json["revocationSetting"] = $this->request->getRevocationSetting()->toJson();
         }
         if ($this->request->getLogSetting() !== null) {
             $json["logSetting"] = $this->request->getLogSetting()->toJson();
@@ -2035,6 +2053,67 @@ class CancelDeletionByUserIdTask extends Gs2RestSessionTask {
     }
 }
 
+class ExecuteDeletionTask extends Gs2RestSessionTask {
+
+    /**
+     * @var ExecuteDeletionRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * ExecuteDeletionTask constructor.
+     * @param Gs2RestSession $session
+     * @param ExecuteDeletionRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        ExecuteDeletionRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            ExecuteDeletionResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/account/me/deletion/execute";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $json = [];
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("POST")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
 class ExecuteDeletionByUserIdTask extends Gs2RestSessionTask {
 
     /**
@@ -2532,6 +2611,9 @@ class CreateTakeOverOpenIdConnectTask extends Gs2RestSessionTask {
         if ($this->request->getIdToken() !== null) {
             $json["idToken"] = $this->request->getIdToken();
         }
+        if ($this->request->getAuthorizationCode() !== null) {
+            $json["authorizationCode"] = $this->request->getAuthorizationCode();
+        }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
         }
@@ -2599,6 +2681,9 @@ class CreateTakeOverOpenIdConnectAndByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getIdToken() !== null) {
             $json["idToken"] = $this->request->getIdToken();
+        }
+        if ($this->request->getAuthorizationCode() !== null) {
+            $json["authorizationCode"] = $this->request->getAuthorizationCode();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -2859,6 +2944,143 @@ class UpdateTakeOverByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getPassword() !== null) {
             $json["password"] = $this->request->getPassword();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class UpdateTakeOverOpenIdConnectTask extends Gs2RestSessionTask {
+
+    /**
+     * @var UpdateTakeOverOpenIdConnectRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * UpdateTakeOverOpenIdConnectTask constructor.
+     * @param Gs2RestSession $session
+     * @param UpdateTakeOverOpenIdConnectRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        UpdateTakeOverOpenIdConnectRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            UpdateTakeOverOpenIdConnectResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/account/me/takeover/type/{type}/openIdConnect";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{type}", $this->request->getType() === null ? "null" : $this->request->getType(), $url);
+
+        $json = [];
+        if ($this->request->getIdToken() !== null) {
+            $json["idToken"] = $this->request->getIdToken();
+        }
+        if ($this->request->getAuthorizationCode() !== null) {
+            $json["authorizationCode"] = $this->request->getAuthorizationCode();
+        }
+        if ($this->request->getContextStack() !== null) {
+            $json["contextStack"] = $this->request->getContextStack();
+        }
+
+        $this->builder->setBody($json);
+
+        $this->builder->setMethod("PUT")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getAccessToken() !== null) {
+            $this->builder->setHeader("X-GS2-ACCESS-TOKEN", $this->request->getAccessToken());
+        }
+        if ($this->request->getDuplicationAvoider() !== null) {
+            $this->builder->setHeader("X-GS2-DUPLICATION-AVOIDER", $this->request->getDuplicationAvoider());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class UpdateTakeOverOpenIdConnectByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var UpdateTakeOverOpenIdConnectByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * UpdateTakeOverOpenIdConnectByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param UpdateTakeOverOpenIdConnectByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        UpdateTakeOverOpenIdConnectByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            UpdateTakeOverOpenIdConnectByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/account/{userId}/takeover/type/{type}/openIdConnect";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+        $url = str_replace("{type}", $this->request->getType() === null ? "null" : $this->request->getType(), $url);
+
+        $json = [];
+        if ($this->request->getIdToken() !== null) {
+            $json["idToken"] = $this->request->getIdToken();
+        }
+        if ($this->request->getAuthorizationCode() !== null) {
+            $json["authorizationCode"] = $this->request->getAuthorizationCode();
         }
         if ($this->request->getContextStack() !== null) {
             $json["contextStack"] = $this->request->getContextStack();
@@ -4152,6 +4374,194 @@ class DeleteDataOwnerByUserIdTask extends Gs2RestSessionTask {
         }
         if ($this->request->getTimeOffsetToken() !== null) {
             $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeRevocationResultsTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeRevocationResultsRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeRevocationResultsTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeRevocationResultsRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeRevocationResultsRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeRevocationResultsResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/revocation/result";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class DescribeRevocationResultsByUserIdTask extends Gs2RestSessionTask {
+
+    /**
+     * @var DescribeRevocationResultsByUserIdRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * DescribeRevocationResultsByUserIdTask constructor.
+     * @param Gs2RestSession $session
+     * @param DescribeRevocationResultsByUserIdRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        DescribeRevocationResultsByUserIdRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            DescribeRevocationResultsByUserIdResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/account/{userId}/revocation/result";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{userId}", $this->request->getUserId() === null|| strlen($this->request->getUserId()) == 0 ? "null" : $this->request->getUserId(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+        if ($this->request->getPageToken() !== null) {
+            $queryStrings["pageToken"] = $this->request->getPageToken();
+        }
+        if ($this->request->getLimit() !== null) {
+            $queryStrings["limit"] = $this->request->getLimit();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
+        }
+        if ($this->request->getTimeOffsetToken() !== null) {
+            $this->builder->setHeader("X-GS2-TIME-OFFSET-TOKEN", $this->request->getTimeOffsetToken());
+        }
+
+        return parent::executeImpl();
+    }
+}
+
+class GetRevocationResultTask extends Gs2RestSessionTask {
+
+    /**
+     * @var GetRevocationResultRequest
+     */
+    private $request;
+
+    /**
+     * @var Gs2RestSession
+     */
+    private $session;
+
+    /**
+     * GetRevocationResultTask constructor.
+     * @param Gs2RestSession $session
+     * @param GetRevocationResultRequest $request
+     */
+    public function __construct(
+        Gs2RestSession $session,
+        GetRevocationResultRequest $request
+    ) {
+        parent::__construct(
+            $session,
+            GetRevocationResultResult::class
+        );
+        $this->session = $session;
+        $this->request = $request;
+    }
+
+    public function executeImpl(): PromiseInterface {
+
+        $url = str_replace('{service}', "account", str_replace('{region}', $this->session->getRegion(), Gs2RestSession::$endpointHost)) . "/{namespaceName}/revocation/result/{scheduleKey}";
+
+        $url = str_replace("{namespaceName}", $this->request->getNamespaceName() === null|| strlen($this->request->getNamespaceName()) == 0 ? "null" : $this->request->getNamespaceName(), $url);
+        $url = str_replace("{scheduleKey}", $this->request->getScheduleKey() === null|| strlen($this->request->getScheduleKey()) == 0 ? "null" : $this->request->getScheduleKey(), $url);
+
+        $queryStrings = [];
+        if ($this->request->getContextStack() !== null) {
+            $queryStrings["contextStack"] = $this->request->getContextStack();
+        }
+
+        if (count($queryStrings) > 0) {
+            $url .= '?'. http_build_query($queryStrings);
+        }
+
+        $this->builder->setMethod("GET")
+            ->setUrl($url)
+            ->setHeader("Content-Type", "application/json")
+            ->setHttpResponseHandler($this);
+
+        if ($this->request->getRequestId() !== null) {
+            $this->builder->setHeader("X-GS2-REQUEST-ID", $this->request->getRequestId());
         }
 
         return parent::executeImpl();
@@ -5884,6 +6294,39 @@ class Gs2AccountRestClient extends AbstractGs2Client {
     }
 
     /**
+     * Execute the deletion of the Game Player Account without waiting for the grace period
+     *
+     * @param ExecuteDeletionRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#executedeletion
+     */
+    public function executeDeletionAsync(
+            ExecuteDeletionRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new ExecuteDeletionTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Execute the deletion of the Game Player Account without waiting for the grace period
+     *
+     * @param ExecuteDeletionRequest $request
+     * @return ExecuteDeletionResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#executedeletion
+     */
+    public function executeDeletion (
+            ExecuteDeletionRequest $request
+    ): ExecuteDeletionResult {
+        return $this->executeDeletionAsync(
+            $request
+        )->wait();
+    }
+
+    /**
      * Execute the deletion of the Game Player Account by User ID without waiting for the grace period
      *
      * @param ExecuteDeletionByUserIdRequest $request
@@ -6308,6 +6751,72 @@ class Gs2AccountRestClient extends AbstractGs2Client {
             UpdateTakeOverByUserIdRequest $request
     ): UpdateTakeOverByUserIdResult {
         return $this->updateTakeOverByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Provide the authorization code for OpenID Connect Takeover Information
+     *
+     * @param UpdateTakeOverOpenIdConnectRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#updatetakeoveropenidconnect
+     */
+    public function updateTakeOverOpenIdConnectAsync(
+            UpdateTakeOverOpenIdConnectRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new UpdateTakeOverOpenIdConnectTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Provide the authorization code for OpenID Connect Takeover Information
+     *
+     * @param UpdateTakeOverOpenIdConnectRequest $request
+     * @return UpdateTakeOverOpenIdConnectResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#updatetakeoveropenidconnect
+     */
+    public function updateTakeOverOpenIdConnect (
+            UpdateTakeOverOpenIdConnectRequest $request
+    ): UpdateTakeOverOpenIdConnectResult {
+        return $this->updateTakeOverOpenIdConnectAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Provide the authorization code for OpenID Connect Takeover Information by User ID
+     *
+     * @param UpdateTakeOverOpenIdConnectByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#updatetakeoveropenidconnectbyuserid
+     */
+    public function updateTakeOverOpenIdConnectByUserIdAsync(
+            UpdateTakeOverOpenIdConnectByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new UpdateTakeOverOpenIdConnectByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Provide the authorization code for OpenID Connect Takeover Information by User ID
+     *
+     * @param UpdateTakeOverOpenIdConnectByUserIdRequest $request
+     * @return UpdateTakeOverOpenIdConnectByUserIdResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#updatetakeoveropenidconnectbyuserid
+     */
+    public function updateTakeOverOpenIdConnectByUserId (
+            UpdateTakeOverOpenIdConnectByUserIdRequest $request
+    ): UpdateTakeOverOpenIdConnectByUserIdResult {
+        return $this->updateTakeOverOpenIdConnectByUserIdAsync(
             $request
         )->wait();
     }
@@ -6968,6 +7477,105 @@ class Gs2AccountRestClient extends AbstractGs2Client {
             DeleteDataOwnerByUserIdRequest $request
     ): DeleteDataOwnerByUserIdResult {
         return $this->deleteDataOwnerByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Authorization Revocation Results
+     *
+     * @param DescribeRevocationResultsRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#describerevocationresults
+     */
+    public function describeRevocationResultsAsync(
+            DescribeRevocationResultsRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeRevocationResultsTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Authorization Revocation Results
+     *
+     * @param DescribeRevocationResultsRequest $request
+     * @return DescribeRevocationResultsResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#describerevocationresults
+     */
+    public function describeRevocationResults (
+            DescribeRevocationResultsRequest $request
+    ): DescribeRevocationResultsResult {
+        return $this->describeRevocationResultsAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * List Authorization Revocation Results by specifying a user ID
+     *
+     * @param DescribeRevocationResultsByUserIdRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#describerevocationresultsbyuserid
+     */
+    public function describeRevocationResultsByUserIdAsync(
+            DescribeRevocationResultsByUserIdRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new DescribeRevocationResultsByUserIdTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * List Authorization Revocation Results by specifying a user ID
+     *
+     * @param DescribeRevocationResultsByUserIdRequest $request
+     * @return DescribeRevocationResultsByUserIdResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#describerevocationresultsbyuserid
+     */
+    public function describeRevocationResultsByUserId (
+            DescribeRevocationResultsByUserIdRequest $request
+    ): DescribeRevocationResultsByUserIdResult {
+        return $this->describeRevocationResultsByUserIdAsync(
+            $request
+        )->wait();
+    }
+
+    /**
+     * Get Authorization Revocation Result
+     *
+     * @param GetRevocationResultRequest $request
+     * @return PromiseInterface
+     * @see https://docs.gs2.io/api_reference/account/sdk/#getrevocationresult
+     */
+    public function getRevocationResultAsync(
+            GetRevocationResultRequest $request
+    ): PromiseInterface {
+        /** @noinspection PhpParamsInspection */
+        $task = new GetRevocationResultTask(
+            $this->session,
+            $request
+        );
+        return $this->session->execute($task);
+    }
+
+    /**
+     * Get Authorization Revocation Result
+     *
+     * @param GetRevocationResultRequest $request
+     * @return GetRevocationResultResult
+     * @see https://docs.gs2.io/api_reference/account/sdk/#getrevocationresult
+     */
+    public function getRevocationResult (
+            GetRevocationResultRequest $request
+    ): GetRevocationResultResult {
+        return $this->getRevocationResultAsync(
             $request
         )->wait();
     }

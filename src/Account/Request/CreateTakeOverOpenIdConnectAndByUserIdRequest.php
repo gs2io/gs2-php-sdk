@@ -33,6 +33,8 @@ class CreateTakeOverOpenIdConnectAndByUserIdRequest extends Gs2BasicRequest {
     private $type;
     /** @var string OpenID Connect ID Token */
     private $idToken;
+    /** @var string Authorization code */
+    private $authorizationCode;
     /** @var string Time offset token */
     private $timeOffsetToken;
     /** @var string */
@@ -101,6 +103,22 @@ class CreateTakeOverOpenIdConnectAndByUserIdRequest extends Gs2BasicRequest {
 		$this->idToken = $idToken;
 		return $this;
 	}
+    /** @return string|null Authorization code */
+	public function getAuthorizationCode(): ?string {
+		return $this->authorizationCode;
+	}
+    /** @param string|null $authorizationCode Authorization code */
+	public function setAuthorizationCode(?string $authorizationCode) {
+		$this->authorizationCode = $authorizationCode;
+	}
+    /**
+     * @param string|null $authorizationCode Authorization code
+     * @return CreateTakeOverOpenIdConnectAndByUserIdRequest
+     */
+	public function withAuthorizationCode(?string $authorizationCode): CreateTakeOverOpenIdConnectAndByUserIdRequest {
+		$this->authorizationCode = $authorizationCode;
+		return $this;
+	}
     /** @return string|null Time offset token */
 	public function getTimeOffsetToken(): ?string {
 		return $this->timeOffsetToken;
@@ -140,6 +158,7 @@ class CreateTakeOverOpenIdConnectAndByUserIdRequest extends Gs2BasicRequest {
             ->withUserId(array_key_exists('userId', $data) && $data['userId'] !== null ? $data['userId'] : null)
             ->withType(array_key_exists('type', $data) && $data['type'] !== null ? $data['type'] : null)
             ->withIdToken(array_key_exists('idToken', $data) && $data['idToken'] !== null ? $data['idToken'] : null)
+            ->withAuthorizationCode(array_key_exists('authorizationCode', $data) && $data['authorizationCode'] !== null ? $data['authorizationCode'] : null)
             ->withTimeOffsetToken(array_key_exists('timeOffsetToken', $data) && $data['timeOffsetToken'] !== null ? $data['timeOffsetToken'] : null);
     }
 
@@ -149,6 +168,7 @@ class CreateTakeOverOpenIdConnectAndByUserIdRequest extends Gs2BasicRequest {
             "userId" => $this->getUserId(),
             "type" => $this->getType(),
             "idToken" => $this->getIdToken(),
+            "authorizationCode" => $this->getAuthorizationCode(),
             "timeOffsetToken" => $this->getTimeOffsetToken(),
         );
     }

@@ -95,6 +95,10 @@ class Namespace_ implements IModel {
 	 */
 	private $executeDeletionScript;
 	/**
+     * @var RevocationSetting Authorization Revocation Setting
+	 */
+	private $revocationSetting;
+	/**
      * @var LogSetting Log Output Setting
 	 */
 	private $logSetting;
@@ -389,6 +393,22 @@ class Namespace_ implements IModel {
 		$this->executeDeletionScript = $executeDeletionScript;
 		return $this;
 	}
+    /** @return RevocationSetting|null Authorization Revocation Setting */
+	public function getRevocationSetting(): ?RevocationSetting {
+		return $this->revocationSetting;
+	}
+    /** @param RevocationSetting|null $revocationSetting Authorization Revocation Setting */
+	public function setRevocationSetting(?RevocationSetting $revocationSetting) {
+		$this->revocationSetting = $revocationSetting;
+	}
+    /**
+     * @param RevocationSetting|null $revocationSetting Authorization Revocation Setting
+     * @return Namespace_
+     */
+	public function withRevocationSetting(?RevocationSetting $revocationSetting): Namespace_ {
+		$this->revocationSetting = $revocationSetting;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -476,6 +496,7 @@ class Namespace_ implements IModel {
             ->withRequestDeletionScript(array_key_exists('requestDeletionScript', $data) && $data['requestDeletionScript'] !== null ? ScriptSetting::fromJson($data['requestDeletionScript']) : null)
             ->withCancelDeletionScript(array_key_exists('cancelDeletionScript', $data) && $data['cancelDeletionScript'] !== null ? ScriptSetting::fromJson($data['cancelDeletionScript']) : null)
             ->withExecuteDeletionScript(array_key_exists('executeDeletionScript', $data) && $data['executeDeletionScript'] !== null ? ScriptSetting::fromJson($data['executeDeletionScript']) : null)
+            ->withRevocationSetting(array_key_exists('revocationSetting', $data) && $data['revocationSetting'] !== null ? RevocationSetting::fromJson($data['revocationSetting']) : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -501,6 +522,7 @@ class Namespace_ implements IModel {
             "requestDeletionScript" => $this->getRequestDeletionScript() !== null ? $this->getRequestDeletionScript()->toJson() : null,
             "cancelDeletionScript" => $this->getCancelDeletionScript() !== null ? $this->getCancelDeletionScript()->toJson() : null,
             "executeDeletionScript" => $this->getExecuteDeletionScript() !== null ? $this->getExecuteDeletionScript()->toJson() : null,
+            "revocationSetting" => $this->getRevocationSetting() !== null ? $this->getRevocationSetting()->toJson() : null,
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

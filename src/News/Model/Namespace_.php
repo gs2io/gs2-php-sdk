@@ -43,6 +43,10 @@ class Namespace_ implements IModel {
 	 */
 	private $version;
 	/**
+     * @var int Maximum Number of Patterns to Build
+	 */
+	private $maxPatternCount;
+	/**
      * @var LogSetting Log Output Setting
 	 */
 	private $logSetting;
@@ -122,6 +126,22 @@ class Namespace_ implements IModel {
 		$this->version = $version;
 		return $this;
 	}
+    /** @return int|null Maximum Number of Patterns to Build */
+	public function getMaxPatternCount(): ?int {
+		return $this->maxPatternCount;
+	}
+    /** @param int|null $maxPatternCount Maximum Number of Patterns to Build */
+	public function setMaxPatternCount(?int $maxPatternCount) {
+		$this->maxPatternCount = $maxPatternCount;
+	}
+    /**
+     * @param int|null $maxPatternCount Maximum Number of Patterns to Build
+     * @return Namespace_
+     */
+	public function withMaxPatternCount(?int $maxPatternCount): Namespace_ {
+		$this->maxPatternCount = $maxPatternCount;
+		return $this;
+	}
     /** @return LogSetting|null Log Output Setting */
 	public function getLogSetting(): ?LogSetting {
 		return $this->logSetting;
@@ -196,6 +216,7 @@ class Namespace_ implements IModel {
             ->withName(array_key_exists('name', $data) && $data['name'] !== null ? $data['name'] : null)
             ->withDescription(array_key_exists('description', $data) && $data['description'] !== null ? $data['description'] : null)
             ->withVersion(array_key_exists('version', $data) && $data['version'] !== null ? $data['version'] : null)
+            ->withMaxPatternCount(array_key_exists('maxPatternCount', $data) && $data['maxPatternCount'] !== null ? $data['maxPatternCount'] : null)
             ->withLogSetting(array_key_exists('logSetting', $data) && $data['logSetting'] !== null ? LogSetting::fromJson($data['logSetting']) : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
@@ -208,6 +229,7 @@ class Namespace_ implements IModel {
             "name" => $this->getName(),
             "description" => $this->getDescription(),
             "version" => $this->getVersion(),
+            "maxPatternCount" => $this->getMaxPatternCount(),
             "logSetting" => $this->getLogSetting() !== null ? $this->getLogSetting()->toJson() : null,
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),

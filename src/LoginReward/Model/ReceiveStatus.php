@@ -55,6 +55,10 @@ class ReceiveStatus implements IModel {
 	 */
 	private $nextReceivableAt;
 	/**
+     * @var bool Streak broken
+	 */
+	private $streakBroken;
+	/**
      * @var int Creation Timestamp
 	 */
 	private $createdAt;
@@ -178,6 +182,22 @@ class ReceiveStatus implements IModel {
 		$this->nextReceivableAt = $nextReceivableAt;
 		return $this;
 	}
+    /** @return bool|null Streak broken */
+	public function getStreakBroken(): ?bool {
+		return $this->streakBroken;
+	}
+    /** @param bool|null $streakBroken Streak broken */
+	public function setStreakBroken(?bool $streakBroken) {
+		$this->streakBroken = $streakBroken;
+	}
+    /**
+     * @param bool|null $streakBroken Streak broken
+     * @return ReceiveStatus
+     */
+	public function withStreakBroken(?bool $streakBroken): ReceiveStatus {
+		$this->streakBroken = $streakBroken;
+		return $this;
+	}
     /** @return int|null Creation Timestamp */
 	public function getCreatedAt(): ?int {
 		return $this->createdAt;
@@ -244,6 +264,7 @@ class ReceiveStatus implements IModel {
             ->withLastReceivedAt(array_key_exists('lastReceivedAt', $data) && $data['lastReceivedAt'] !== null ? $data['lastReceivedAt'] : null)
             ->withReceivable(array_key_exists('receivable', $data) ? $data['receivable'] : null)
             ->withNextReceivableAt(array_key_exists('nextReceivableAt', $data) && $data['nextReceivableAt'] !== null ? $data['nextReceivableAt'] : null)
+            ->withStreakBroken(array_key_exists('streakBroken', $data) ? $data['streakBroken'] : null)
             ->withCreatedAt(array_key_exists('createdAt', $data) && $data['createdAt'] !== null ? $data['createdAt'] : null)
             ->withUpdatedAt(array_key_exists('updatedAt', $data) && $data['updatedAt'] !== null ? $data['updatedAt'] : null)
             ->withRevision(array_key_exists('revision', $data) && $data['revision'] !== null ? $data['revision'] : null);
@@ -263,6 +284,7 @@ class ReceiveStatus implements IModel {
             "lastReceivedAt" => $this->getLastReceivedAt(),
             "receivable" => $this->getReceivable(),
             "nextReceivableAt" => $this->getNextReceivableAt(),
+            "streakBroken" => $this->getStreakBroken(),
             "createdAt" => $this->getCreatedAt(),
             "updatedAt" => $this->getUpdatedAt(),
             "revision" => $this->getRevision(),

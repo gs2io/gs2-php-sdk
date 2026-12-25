@@ -55,6 +55,10 @@ class BonusModel implements IModel {
 	 */
 	private $repeat;
 	/**
+     * @var string Reset on missed day
+	 */
+	private $resetOnMissedDay;
+	/**
      * @var array Rewards
 	 */
 	private $rewards;
@@ -182,6 +186,22 @@ class BonusModel implements IModel {
 		$this->repeat = $repeat;
 		return $this;
 	}
+    /** @return string|null Reset on missed day */
+	public function getResetOnMissedDay(): ?string {
+		return $this->resetOnMissedDay;
+	}
+    /** @param string|null $resetOnMissedDay Reset on missed day */
+	public function setResetOnMissedDay(?string $resetOnMissedDay) {
+		$this->resetOnMissedDay = $resetOnMissedDay;
+	}
+    /**
+     * @param string|null $resetOnMissedDay Reset on missed day
+     * @return BonusModel
+     */
+	public function withResetOnMissedDay(?string $resetOnMissedDay): BonusModel {
+		$this->resetOnMissedDay = $resetOnMissedDay;
+		return $this;
+	}
     /** @return array|null Rewards */
 	public function getRewards(): ?array {
 		return $this->rewards;
@@ -259,6 +279,7 @@ class BonusModel implements IModel {
             ->withPeriodEventId(array_key_exists('periodEventId', $data) && $data['periodEventId'] !== null ? $data['periodEventId'] : null)
             ->withResetHour(array_key_exists('resetHour', $data) && $data['resetHour'] !== null ? $data['resetHour'] : null)
             ->withRepeat(array_key_exists('repeat', $data) && $data['repeat'] !== null ? $data['repeat'] : null)
+            ->withResetOnMissedDay(array_key_exists('resetOnMissedDay', $data) && $data['resetOnMissedDay'] !== null ? $data['resetOnMissedDay'] : null)
             ->withRewards(!array_key_exists('rewards', $data) || $data['rewards'] === null ? null : array_map(
                 function ($item) {
                     return Reward::fromJson($item);
@@ -289,6 +310,7 @@ class BonusModel implements IModel {
             "periodEventId" => $this->getPeriodEventId(),
             "resetHour" => $this->getResetHour(),
             "repeat" => $this->getRepeat(),
+            "resetOnMissedDay" => $this->getResetOnMissedDay(),
             "rewards" => $this->getRewards() === null ? null : array_map(
                 function ($item) {
                     return $item->toJson();

@@ -1082,6 +1082,9 @@ class CreateBonusModelMasterTask extends Gs2RestSessionTask {
         if ($this->request->getRepeat() !== null) {
             $json["repeat"] = $this->request->getRepeat();
         }
+        if ($this->request->getResetOnMissedDay() !== null) {
+            $json["resetOnMissedDay"] = $this->request->getResetOnMissedDay();
+        }
         if ($this->request->getRewards() !== null) {
             $array = [];
             foreach ($this->request->getRewards() as $item)
@@ -1240,6 +1243,9 @@ class UpdateBonusModelMasterTask extends Gs2RestSessionTask {
         }
         if ($this->request->getRepeat() !== null) {
             $json["repeat"] = $this->request->getRepeat();
+        }
+        if ($this->request->getResetOnMissedDay() !== null) {
+            $json["resetOnMissedDay"] = $this->request->getResetOnMissedDay();
         }
         if ($this->request->getRewards() !== null) {
             $array = [];

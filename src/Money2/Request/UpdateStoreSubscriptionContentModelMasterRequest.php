@@ -41,7 +41,7 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
     private $triggerName;
     /** @var string Mode to reflect the subscription period on the trigger */
     private $triggerExtendMode;
-    /** @var int Hour of the day to roll up the subscription period (UTC) */
+    /** @var int Hour of the day to roll up the subscription period (0-23, UTC) */
     private $rollupHour;
     /** @var string Mode for handling the trigger start time when the subscription period is updated */
     private $triggerStartMode;
@@ -163,16 +163,16 @@ class UpdateStoreSubscriptionContentModelMasterRequest extends Gs2BasicRequest {
 		$this->triggerExtendMode = $triggerExtendMode;
 		return $this;
 	}
-    /** @return int|null Hour of the day to roll up the subscription period (UTC) */
+    /** @return int|null Hour of the day to roll up the subscription period (0-23, UTC) */
 	public function getRollupHour(): ?int {
 		return $this->rollupHour;
 	}
-    /** @param int|null $rollupHour Hour of the day to roll up the subscription period (UTC) */
+    /** @param int|null $rollupHour Hour of the day to roll up the subscription period (0-23, UTC) */
 	public function setRollupHour(?int $rollupHour) {
 		$this->rollupHour = $rollupHour;
 	}
     /**
-     * @param int|null $rollupHour Hour of the day to roll up the subscription period (UTC)
+     * @param int|null $rollupHour Hour of the day to roll up the subscription period (0-23, UTC)
      * @return UpdateStoreSubscriptionContentModelMasterRequest
      */
 	public function withRollupHour(?int $rollupHour): UpdateStoreSubscriptionContentModelMasterRequest {

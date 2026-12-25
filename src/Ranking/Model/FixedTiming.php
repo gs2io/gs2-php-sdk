@@ -27,23 +27,23 @@ use Gs2\Core\Model\IModel;
  */
 class FixedTiming implements IModel {
 	/**
-     * @var int Hour
+     * @var int Hour (0-23, UTC)
 	 */
 	private $hour;
 	/**
      * @var int Minute
 	 */
 	private $minute;
-    /** @return int|null Hour */
+    /** @return int|null Hour (0-23, UTC) */
 	public function getHour(): ?int {
 		return $this->hour;
 	}
-    /** @param int|null $hour Hour */
+    /** @param int|null $hour Hour (0-23, UTC) */
 	public function setHour(?int $hour) {
 		$this->hour = $hour;
 	}
     /**
-     * @param int|null $hour Hour
+     * @param int|null $hour Hour (0-23, UTC)
      * @return FixedTiming
      */
 	public function withHour(?int $hour): FixedTiming {

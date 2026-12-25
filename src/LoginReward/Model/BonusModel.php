@@ -47,7 +47,7 @@ class BonusModel implements IModel {
 	 */
 	private $periodEventId;
 	/**
-     * @var int Reset Hour (UTC)
+     * @var int Reset Hour (0-23, UTC)
 	 */
 	private $resetHour;
 	/**
@@ -150,16 +150,16 @@ class BonusModel implements IModel {
 		$this->periodEventId = $periodEventId;
 		return $this;
 	}
-    /** @return int|null Reset Hour (UTC) */
+    /** @return int|null Reset Hour (0-23, UTC) */
 	public function getResetHour(): ?int {
 		return $this->resetHour;
 	}
-    /** @param int|null $resetHour Reset Hour (UTC) */
+    /** @param int|null $resetHour Reset Hour (0-23, UTC) */
 	public function setResetHour(?int $resetHour) {
 		$this->resetHour = $resetHour;
 	}
     /**
-     * @param int|null $resetHour Reset Hour (UTC)
+     * @param int|null $resetHour Reset Hour (0-23, UTC)
      * @return BonusModel
      */
 	public function withResetHour(?int $resetHour): BonusModel {

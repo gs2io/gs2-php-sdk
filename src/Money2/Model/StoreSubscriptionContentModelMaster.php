@@ -63,7 +63,7 @@ class StoreSubscriptionContentModelMaster implements IModel {
 	 */
 	private $triggerExtendMode;
 	/**
-     * @var int Hour of the day to roll up the subscription period (UTC)
+     * @var int Hour of the day to roll up the subscription period (0-23, UTC)
 	 */
 	private $rollupHour;
 	/**
@@ -230,16 +230,16 @@ class StoreSubscriptionContentModelMaster implements IModel {
 		$this->triggerExtendMode = $triggerExtendMode;
 		return $this;
 	}
-    /** @return int|null Hour of the day to roll up the subscription period (UTC) */
+    /** @return int|null Hour of the day to roll up the subscription period (0-23, UTC) */
 	public function getRollupHour(): ?int {
 		return $this->rollupHour;
 	}
-    /** @param int|null $rollupHour Hour of the day to roll up the subscription period (UTC) */
+    /** @param int|null $rollupHour Hour of the day to roll up the subscription period (0-23, UTC) */
 	public function setRollupHour(?int $rollupHour) {
 		$this->rollupHour = $rollupHour;
 	}
     /**
-     * @param int|null $rollupHour Hour of the day to roll up the subscription period (UTC)
+     * @param int|null $rollupHour Hour of the day to roll up the subscription period (0-23, UTC)
      * @return StoreSubscriptionContentModelMaster
      */
 	public function withRollupHour(?int $rollupHour): StoreSubscriptionContentModelMaster {

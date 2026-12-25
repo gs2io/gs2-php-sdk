@@ -55,7 +55,7 @@ class LimitModelMaster implements IModel {
 	 */
 	private $resetDayOfWeek;
 	/**
-     * @var int Reset Hour
+     * @var int Reset Hour (0-23, UTC)
 	 */
 	private $resetHour;
 	/**
@@ -190,16 +190,16 @@ class LimitModelMaster implements IModel {
 		$this->resetDayOfWeek = $resetDayOfWeek;
 		return $this;
 	}
-    /** @return int|null Reset Hour */
+    /** @return int|null Reset Hour (0-23, UTC) */
 	public function getResetHour(): ?int {
 		return $this->resetHour;
 	}
-    /** @param int|null $resetHour Reset Hour */
+    /** @param int|null $resetHour Reset Hour (0-23, UTC) */
 	public function setResetHour(?int $resetHour) {
 		$this->resetHour = $resetHour;
 	}
     /**
-     * @param int|null $resetHour Reset Hour
+     * @param int|null $resetHour Reset Hour (0-23, UTC)
      * @return LimitModelMaster
      */
 	public function withResetHour(?int $resetHour): LimitModelMaster {

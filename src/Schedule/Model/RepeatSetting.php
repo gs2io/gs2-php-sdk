@@ -47,11 +47,11 @@ class RepeatSetting implements IModel {
 	 */
 	private $endDayOfWeek;
 	/**
-     * @var int Begin Hour
+     * @var int Begin Hour (0-23, UTC)
 	 */
 	private $beginHour;
 	/**
-     * @var int End Hour
+     * @var int End Hour (0-24, UTC)
 	 */
 	private $endHour;
 	/**
@@ -146,32 +146,32 @@ class RepeatSetting implements IModel {
 		$this->endDayOfWeek = $endDayOfWeek;
 		return $this;
 	}
-    /** @return int|null Begin Hour */
+    /** @return int|null Begin Hour (0-23, UTC) */
 	public function getBeginHour(): ?int {
 		return $this->beginHour;
 	}
-    /** @param int|null $beginHour Begin Hour */
+    /** @param int|null $beginHour Begin Hour (0-23, UTC) */
 	public function setBeginHour(?int $beginHour) {
 		$this->beginHour = $beginHour;
 	}
     /**
-     * @param int|null $beginHour Begin Hour
+     * @param int|null $beginHour Begin Hour (0-23, UTC)
      * @return RepeatSetting
      */
 	public function withBeginHour(?int $beginHour): RepeatSetting {
 		$this->beginHour = $beginHour;
 		return $this;
 	}
-    /** @return int|null End Hour */
+    /** @return int|null End Hour (0-24, UTC) */
 	public function getEndHour(): ?int {
 		return $this->endHour;
 	}
-    /** @param int|null $endHour End Hour */
+    /** @param int|null $endHour End Hour (0-24, UTC) */
 	public function setEndHour(?int $endHour) {
 		$this->endHour = $endHour;
 	}
     /**
-     * @param int|null $endHour End Hour
+     * @param int|null $endHour End Hour (0-24, UTC)
      * @return RepeatSetting
      */
 	public function withEndHour(?int $endHour): RepeatSetting {

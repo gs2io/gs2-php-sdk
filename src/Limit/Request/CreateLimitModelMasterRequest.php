@@ -39,7 +39,7 @@ class CreateLimitModelMasterRequest extends Gs2BasicRequest {
     private $resetDayOfMonth;
     /** @var string Reset Day of Week */
     private $resetDayOfWeek;
-    /** @var int Reset Hour */
+    /** @var int Reset Hour (0-23, UTC) */
     private $resetHour;
     /** @var int Base date and time for counting elapsed days */
     private $anchorTimestamp;
@@ -157,16 +157,16 @@ class CreateLimitModelMasterRequest extends Gs2BasicRequest {
 		$this->resetDayOfWeek = $resetDayOfWeek;
 		return $this;
 	}
-    /** @return int|null Reset Hour */
+    /** @return int|null Reset Hour (0-23, UTC) */
 	public function getResetHour(): ?int {
 		return $this->resetHour;
 	}
-    /** @param int|null $resetHour Reset Hour */
+    /** @param int|null $resetHour Reset Hour (0-23, UTC) */
 	public function setResetHour(?int $resetHour) {
 		$this->resetHour = $resetHour;
 	}
     /**
-     * @param int|null $resetHour Reset Hour
+     * @param int|null $resetHour Reset Hour (0-23, UTC)
      * @return CreateLimitModelMasterRequest
      */
 	public function withResetHour(?int $resetHour): CreateLimitModelMasterRequest {

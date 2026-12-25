@@ -55,7 +55,7 @@ class MissionGroupModel implements IModel {
 	 */
 	private $resetDayOfWeek;
 	/**
-     * @var int Hour of Reset
+     * @var int Hour of Reset (0-23, UTC)
 	 */
 	private $resetHour;
 	/**
@@ -182,16 +182,16 @@ class MissionGroupModel implements IModel {
 		$this->resetDayOfWeek = $resetDayOfWeek;
 		return $this;
 	}
-    /** @return int|null Hour of Reset */
+    /** @return int|null Hour of Reset (0-23, UTC) */
 	public function getResetHour(): ?int {
 		return $this->resetHour;
 	}
-    /** @param int|null $resetHour Hour of Reset */
+    /** @param int|null $resetHour Hour of Reset (0-23, UTC) */
 	public function setResetHour(?int $resetHour) {
 		$this->resetHour = $resetHour;
 	}
     /**
-     * @param int|null $resetHour Hour of Reset
+     * @param int|null $resetHour Hour of Reset (0-23, UTC)
      * @return MissionGroupModel
      */
 	public function withResetHour(?int $resetHour): MissionGroupModel {

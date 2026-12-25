@@ -39,7 +39,7 @@ class CreateMissionGroupModelMasterRequest extends Gs2BasicRequest {
     private $resetDayOfMonth;
     /** @var string Day of the week to reset */
     private $resetDayOfWeek;
-    /** @var int Hour of Reset */
+    /** @var int Hour of Reset (0-23, UTC) */
     private $resetHour;
     /** @var int Base date and time for counting elapsed days */
     private $anchorTimestamp;
@@ -159,16 +159,16 @@ class CreateMissionGroupModelMasterRequest extends Gs2BasicRequest {
 		$this->resetDayOfWeek = $resetDayOfWeek;
 		return $this;
 	}
-    /** @return int|null Hour of Reset */
+    /** @return int|null Hour of Reset (0-23, UTC) */
 	public function getResetHour(): ?int {
 		return $this->resetHour;
 	}
-    /** @param int|null $resetHour Hour of Reset */
+    /** @param int|null $resetHour Hour of Reset (0-23, UTC) */
 	public function setResetHour(?int $resetHour) {
 		$this->resetHour = $resetHour;
 	}
     /**
-     * @param int|null $resetHour Hour of Reset
+     * @param int|null $resetHour Hour of Reset (0-23, UTC)
      * @return CreateMissionGroupModelMasterRequest
      */
 	public function withResetHour(?int $resetHour): CreateMissionGroupModelMasterRequest {
